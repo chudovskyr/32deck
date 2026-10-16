@@ -20,7 +20,7 @@ interface PlayerInputData {
     name: string;
 }
 
-export function createNewState(playersInput: PlayerInputData[]): GameState {
+export function createInitialState(playersInput: PlayerInputData[]): GameState {
     const playersOrder: string[] = [];
     const players: Record<string, PlayerData> = {};
 
