@@ -1,4 +1,4 @@
-import { type Card, type Suit } from './deck';
+import { createDeck, shuffleCards, type Card, type Suit } from './deck';
 
 interface PlayerData {
     hand: Card[];
@@ -14,4 +14,35 @@ interface GameState {
     drawPile: Card[];
     playPile: Card[];
     currentSuit: Suit;
+}
+
+interface PlayerInputData {
+    name: string;
+}
+
+export function createNewState(playersInput: PlayerInputData[]): GameState {
+    const playersOrder: string[] = [];
+    const players: Record<string, PlayerData> = {};
+
+    for (const playerInput of playersInput) {
+        const id = crypto.randomUUID();
+        playersOrder.push(id);
+        players[id] = {
+            hand: [],
+            name: playerInput.name,
+            id,
+        };
+    }
+
+    const deck = shuffleCards(createDeck());
+
+    return {
+        playPile: [],
+        drawPile: deck,
+        currentSuit: deck.at(-1)!.suit,
+
+        playersOrder,
+        players,
+        currentPlayerIndex: 0,
+    };
 }
