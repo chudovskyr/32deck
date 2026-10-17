@@ -18,28 +18,37 @@ interface GameState {
 
 interface PlayerInputData {
     name: string;
+    cardsToDeal: number;
 }
 
 export function createInitialState(playersInput: PlayerInputData[]): GameState {
+    const deck = shuffleCards(createDeck());
+
     const playersOrder: string[] = [];
     const players: Record<string, PlayerData> = {};
 
     for (const playerInput of playersInput) {
         const id = crypto.randomUUID();
         playersOrder.push(id);
+
+        if (playerInput.cardsToDeal > deck.length) {
+            throw new Error('Not enough cards in the deck');
+        }
+        const hand = deck.splice(0, playerInput.cardsToDeal);
+
         players[id] = {
-            hand: [],
-            name: playerInput.name,
             id,
+            hand,
+            name: playerInput.name,
         };
     }
 
-    const deck = shuffleCards(createDeck());
+    const playPile = [deck.pop()!];
 
     return {
-        playPile: [],
+        playPile,
         drawPile: deck,
-        currentSuit: deck.at(-1)!.suit,
+        currentSuit: playPile[0].suit,
 
         playersOrder,
         players,
