@@ -1,4 +1,4 @@
-import { createDeck, shuffleCards, type Card, type Suit } from './deck';
+import { createDeck, shuffleCards, type Card, type Suit } from './deck.ts';
 
 interface PlayerData {
     hand: Card[];
@@ -43,6 +43,9 @@ export function createInitialState(playersInput: PlayerInputData[]): GameState {
         };
     }
 
+    if (!deck.length) {
+        throw new Error('No cards left in the deck');
+    }
     const playPile = [deck.pop()!];
 
     return {
@@ -54,4 +57,65 @@ export function createInitialState(playersInput: PlayerInputData[]): GameState {
         players,
         currentPlayerIndex: 0,
     };
+}
+
+type Move = { playerId: string } & (
+    { type: 'draw' } | { type: 'play'; playedCardsIds: string[]; chosenSuit?: Suit }
+);
+
+function applyDraw(state: GameState): GameState {
+    const { drawPile, currentPlayerIndex, players, playersOrder } = state;
+
+    const playerData = players[playersOrder[currentPlayerIndex]];
+
+    const drawnCard = drawPile.pop();
+    if (drawnCard) {
+        playerData.hand.push(drawnCard);
+    }
+
+    return {
+        ...state,
+        currentPlayerIndex: (currentPlayerIndex + 1) % playersOrder.length,
+    };
+}
+
+function applyPlay(state: GameState, move: Extract<Move, { type: 'play' }>): GameState {
+    const { currentPlayerIndex, players, playersOrder, playPile } = state;
+    const { playedCardsIds } = move;
+
+    // validate: cards have the same rank, cards are on the hand, there is at least one card, cards are playable
+
+    const playerData = players[playersOrder[currentPlayerIndex]];
+
+    for (const cardId of playedCardsIds) {
+        // todo special cards
+        const cardIndex = playerData.hand.findIndex((card) => card.id === cardId);
+        if (cardIndex === -1) {
+            throw new Error(`Card ${cardId} not found`);
+        }
+        const [cardToPlay] = playerData.hand.splice(cardIndex, 1);
+        playPile.push(cardToPlay);
+    }
+
+    return {
+        ...state,
+        currentPlayerIndex: (currentPlayerIndex + 1) % playersOrder.length,
+    };
+}
+
+function assertNever(x: never): never {
+    throw new Error(`Unhandled case: ${JSON.stringify(x)}`);
+}
+
+function applyMove(state: GameState, move: Move): GameState {
+    const newState = structuredClone(state);
+
+    switch (move.type) {
+        case 'draw':
+            return applyDraw(newState);
+        case 'play':
+            return applyPlay(newState, move);
+        default:
+            assertNever(move);
+    }
 }
