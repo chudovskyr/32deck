@@ -27,7 +27,7 @@ export interface PlayerView {
     hand: Card[];
 
     drawPileLength: number;
-    playPile: Card[];
+    playPileTop: Card[]; // last few played cards, top card last
     currentSuit: Suit;
     currentPlayerId: string;
 
@@ -114,7 +114,7 @@ export function getPlayerView(state: GameState, playerId: string): PlayerView {
         name,
         hand,
         drawPileLength: drawPile.length,
-        playPile,
+        playPileTop: playPile.slice(-3),
         currentSuit,
         opponents,
         currentPlayerId: playersOrder[currentPlayerIndex],

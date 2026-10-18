@@ -10,7 +10,15 @@ export function PlayerScreen({
     playerView: PlayerView;
     sendMove: (move: Move) => void;
 }) {
-    const { name, hand, opponents, id: myId, playPile, currentSuit, currentPlayerId } = playerView;
+    const {
+        name,
+        hand,
+        opponents,
+        id: myId,
+        playPileTop,
+        currentSuit,
+        currentPlayerId,
+    } = playerView;
 
     function playCard(card: CardType) {
         const move: Move = {
@@ -29,8 +37,6 @@ export function PlayerScreen({
         sendMove(move);
     }
 
-    const topCard = playPile.at(-1)!;
-
     return (
         <section>
             <header>
@@ -41,14 +47,18 @@ export function PlayerScreen({
             <ul>
                 {opponents.map((opponent) => (
                     <li key={opponent.id}>
-                        <Opponent opponent={opponent} />
+                        <Opponent opponent={opponent} isCurrent={opponent.id === currentPlayerId} />
                     </li>
                 ))}
             </ul>
 
             <div>
                 <Card onClick={drawCard} />
-                <Card card={topCard} />
+                <div>
+                    {playPileTop.map((card) => (
+                        <Card key={card.id} card={card} />
+                    ))}
+                </div>
                 <p>Suit: {currentSuit}</p>
             </div>
 
