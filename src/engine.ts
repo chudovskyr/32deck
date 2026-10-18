@@ -22,9 +22,9 @@ export interface PlayerInputData {
 }
 
 export interface PlayerView {
-    id: string;
-    name: string;
-    hand: Card[];
+    myId: string;
+    myName: string;
+    myHand: Card[];
 
     drawPileLength: number;
     playPileTop: Card[]; // last few played cards, top card last
@@ -110,9 +110,9 @@ export function getPlayerView(state: GameState, playerId: string): PlayerView {
     );
 
     return {
-        id,
-        name,
-        hand,
+        myId: id,
+        myName: name,
+        myHand: hand,
         drawPileLength: drawPile.length,
         playPileTop: playPile.slice(-3),
         currentSuit,
