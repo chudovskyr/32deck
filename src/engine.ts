@@ -16,9 +16,27 @@ interface GameState {
     currentSuit: Suit;
 }
 
-interface PlayerInputData {
+export interface PlayerInputData {
     name: string;
     cardsToDeal: number;
+}
+
+export interface PlayerView {
+    id: string;
+    name: string;
+    hand: Card[];
+
+    drawPileLength: number;
+    playPile: Card[];
+    currentSuit: Suit;
+    currentPlayerIndex: number;
+    playersOrder: string[];
+
+    opponents: {
+        id: string;
+        name: string;
+        cardCount: number;
+    }[];
 }
 
 export function createInitialState(playersInput: PlayerInputData[]): GameState {
@@ -79,6 +97,27 @@ function applyDraw(state: GameState): GameState {
     };
 }
 
+export function getPlayerView(state: GameState, playerId: string): PlayerView {
+    const { playPile, drawPile, currentSuit, players, currentPlayerIndex, playersOrder } = state;
+    const { id, name, hand } = players[playerId];
+
+    const opponents = Object.values(players)
+        .filter((p) => p.id !== playerId)
+        .map((p) => ({ id: p.id, name: p.name, cardCount: p.hand.length }));
+
+    return {
+        id,
+        name,
+        hand,
+        drawPileLength: drawPile.length,
+        playPile,
+        currentSuit,
+        opponents,
+        currentPlayerIndex,
+        playersOrder,
+    };
+}
+
 function applyPlay(state: GameState, move: Extract<Move, { type: 'play' }>): GameState {
     const { currentPlayerIndex, players, playersOrder, playPile } = state;
     const { playedCardsIds } = move;
@@ -107,7 +146,7 @@ function assertNever(x: never): never {
     throw new Error(`Unhandled case: ${JSON.stringify(x)}`);
 }
 
-function applyMove(state: GameState, move: Move): GameState {
+export function applyMove(state: GameState, move: Move): GameState {
     const newState = structuredClone(state);
 
     switch (move.type) {
