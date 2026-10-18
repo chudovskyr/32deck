@@ -10,28 +10,56 @@ export function PlayerScreen({
     playerView: PlayerView;
     sendMove: (move: Move) => void;
 }) {
-    const { name, hand, opponents, id, playPile } = playerView;
+    const { name, hand, opponents, id: myId, playPile, currentSuit, currentPlayerId } = playerView;
 
     function playCard(card: CardType) {
         const move: Move = {
-            playerId: id,
+            playerId: myId,
             type: 'play',
             playedCardsIds: [card.id],
         };
         sendMove(move);
     }
 
+    function drawCard() {
+        const move: Move = {
+            playerId: myId,
+            type: 'draw',
+        };
+        sendMove(move);
+    }
+
+    const topCard = playPile.at(-1)!;
+
     return (
-        <>
-            <p>name: {name}</p>
-            {hand.map((card) => (
-                <Card key={card.id} card={card} onClick={() => playCard(card)}></Card>
-            ))}
-            {opponents.map((o) => (
-                <Opponent key={o.id}></Opponent>
-            ))}
-            <p>current top card</p>
-            <Card card={playPile[0]}></Card>
-        </>
+        <section>
+            <header>
+                <h2>{name}</h2>
+                {currentPlayerId === myId && <span>Your turn</span>}
+            </header>
+
+            <ul>
+                {opponents.map((opponent) => (
+                    <li key={opponent.id}>
+                        <Opponent opponent={opponent} />
+                    </li>
+                ))}
+            </ul>
+
+            <div>
+                <Card onClick={drawCard} />
+                <Card card={topCard} />
+                <p>Suit: {currentSuit}</p>
+            </div>
+
+            {/* my hand */}
+            <ul>
+                {hand.map((card) => (
+                    <li key={card.id}>
+                        <Card card={card} onClick={() => playCard(card)} />
+                    </li>
+                ))}
+            </ul>
+        </section>
     );
 }

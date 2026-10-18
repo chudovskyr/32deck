@@ -29,7 +29,7 @@ export interface PlayerView {
     drawPileLength: number;
     playPile: Card[];
     currentSuit: Suit;
-    currentPlayerIndex: number;
+    currentPlayerId: string;
 
     opponents: {
         id: string;
@@ -117,7 +117,7 @@ export function getPlayerView(state: GameState, playerId: string): PlayerView {
         playPile,
         currentSuit,
         opponents,
-        currentPlayerIndex,
+        currentPlayerId: playersOrder[currentPlayerIndex],
     };
 }
 
