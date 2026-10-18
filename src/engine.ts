@@ -150,7 +150,22 @@ function assertNever(x: never): never {
     throw new Error(`Unhandled case: ${JSON.stringify(x)}`);
 }
 
+// validate move
+export function getMoveError(state: GameState, move: Move): string | null {
+    const { playersOrder, currentPlayerIndex } = state;
+
+    if (move.playerId !== playersOrder[currentPlayerIndex]) {
+        return 'Not your turn';
+    }
+
+    return null;
+}
+
 export function applyMove(state: GameState, move: Move): GameState {
+    if (getMoveError(state, move)) {
+        return state;
+    }
+
     const newState = structuredClone(state);
 
     switch (move.type) {
