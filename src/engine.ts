@@ -141,6 +141,7 @@ function applyPlay(state: GameState, move: Extract<Move, { type: 'play' }>): Gam
 
     return {
         ...state,
+        currentSuit: move.chosenSuit ?? playPile.at(-1)!.suit,
         currentPlayerIndex: (currentPlayerIndex + 1) % playersOrder.length,
     };
 }
