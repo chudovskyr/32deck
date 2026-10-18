@@ -4,8 +4,12 @@ import { LocalGame } from './components/LocalGame';
 function App() {
     return (
         <>
-            <h1>32deck</h1>
-            <LocalGame />
+            <header>
+                <h1>32deck</h1>
+            </header>
+            <main>
+                <LocalGame />
+            </main>
         </>
     );
 }

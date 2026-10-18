@@ -19,20 +19,10 @@ export function LocalGame() {
     const { playersOrder } = gameState;
 
     function sendMove(move: Move) {
-        const newState = applyMove(gameState, move);
-        setGameState(newState);
+        setGameState((state) => applyMove(state, move));
     }
 
-    return (
-        <>
-            <PlayerScreen
-                playerView={getPlayerView(gameState, playersOrder[0])}
-                sendMove={sendMove}
-            ></PlayerScreen>
-            <PlayerScreen
-                playerView={getPlayerView(gameState, playersOrder[1])}
-                sendMove={sendMove}
-            ></PlayerScreen>
-        </>
-    );
+    return playersOrder.map((id) => (
+        <PlayerScreen key={id} playerView={getPlayerView(gameState, id)} sendMove={sendMove} />
+    ));
 }

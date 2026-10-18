@@ -1,5 +1,11 @@
 import type { Card } from '../deck';
 
-export function Card({ card, onClick }: { card: Card; onClick?: () => void }) {
-    return <button onClick={onClick}>{card.id}</button>;
+type Props = { card?: Card; onClick?: () => void };
+
+export function Card({ card, onClick }: Props) {
+    return (
+        <button onClick={onClick} disabled={!onClick}>
+            {card && `${card.rank} of ${card.suit}`}
+        </button>
+    );
 }
