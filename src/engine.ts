@@ -6,7 +6,7 @@ interface PlayerData {
     id: string;
 }
 
-interface GameState {
+export interface GameState {
     playersOrder: string[];
     currentPlayerIndex: number;
     players: Record<string, PlayerData>;
@@ -77,7 +77,7 @@ export function createInitialState(playersInput: PlayerInputData[]): GameState {
     };
 }
 
-type Move = { playerId: string } & (
+export type Move = { playerId: string } & (
     { type: 'draw' } | { type: 'play'; playedCardsIds: string[]; chosenSuit?: Suit }
 );
 
