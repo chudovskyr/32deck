@@ -30,7 +30,6 @@ export interface PlayerView {
     playPile: Card[];
     currentSuit: Suit;
     currentPlayerIndex: number;
-    playersOrder: string[];
 
     opponents: {
         id: string;
@@ -101,9 +100,14 @@ export function getPlayerView(state: GameState, playerId: string): PlayerView {
     const { playPile, drawPile, currentSuit, players, currentPlayerIndex, playersOrder } = state;
     const { id, name, hand } = players[playerId];
 
-    const opponents = Object.values(players)
-        .filter((p) => p.id !== playerId)
-        .map((p) => ({ id: p.id, name: p.name, cardCount: p.hand.length }));
+    // seat order starting with the player after me
+    const myIndex = playersOrder.indexOf(playerId);
+    const opponents = [...playersOrder.slice(myIndex + 1), ...playersOrder.slice(0, myIndex)].map(
+        (opponentId) => {
+            const opponent = players[opponentId];
+            return { id: opponent.id, name: opponent.name, cardCount: opponent.hand.length };
+        },
+    );
 
     return {
         id,
@@ -114,7 +118,6 @@ export function getPlayerView(state: GameState, playerId: string): PlayerView {
         currentSuit,
         opponents,
         currentPlayerIndex,
-        playersOrder,
     };
 }
 
