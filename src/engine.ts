@@ -80,6 +80,19 @@ export type Move = { playerId: string } & (
     { type: 'draw' } | { type: 'play'; playedCardsIds: string[]; chosenSuit?: Suit }
 );
 
+function getNextPlayerIndex(state: GameState): number {
+    const { playersOrder, currentPlayerIndex, players } = state;
+
+    for (let step = 1; step <= playersOrder.length; step++) {
+        const index = (currentPlayerIndex + step) % playersOrder.length;
+        if (players[playersOrder[index]].hand.length > 0) {
+            return index;
+        }
+    }
+
+    throw new Error('No player has cards left');
+}
+
 function applyDraw(state: GameState): GameState {
     const { drawPile, currentPlayerIndex, players, playersOrder } = state;
 
@@ -92,7 +105,7 @@ function applyDraw(state: GameState): GameState {
 
     return {
         ...state,
-        currentPlayerIndex: (currentPlayerIndex + 1) % playersOrder.length,
+        currentPlayerIndex: getNextPlayerIndex(state),
     };
 }
 
@@ -140,7 +153,7 @@ function applyPlay(state: GameState, move: Extract<Move, { type: 'play' }>): Gam
     return {
         ...state,
         currentSuit: move.chosenSuit ?? playPile.at(-1)!.suit,
-        currentPlayerIndex: (currentPlayerIndex + 1) % playersOrder.length,
+        currentPlayerIndex: getNextPlayerIndex(state),
     };
 }
 
