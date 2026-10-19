@@ -148,15 +148,14 @@ function assertNever(x: never): never {
     throw new Error(`Unhandled case: ${JSON.stringify(x)}`);
 }
 
-// can this card go on the table? (ober goes on anything)
-export function isPlayable(state: GameState, card: Card): boolean {
-    const topCard = state.playPile.at(-1)!;
-    return card.rank === 'ober' || card.suit === state.currentSuit || card.rank === topCard.rank;
+// can this card go on the table
+export function isPlayable(card: Card, topCard: Card, currentSuit: Suit): boolean {
+    return card.rank === 'ober' || card.suit === currentSuit || card.rank === topCard.rank;
 }
 
 // validate move
 export function getMoveError(state: GameState, move: Move): string | null {
-    const { playersOrder, currentPlayerIndex, players } = state;
+    const { playersOrder, currentPlayerIndex, players, playPile, currentSuit, drawPile } = state;
     const currentPlayerId = playersOrder[currentPlayerIndex];
 
     if (move.playerId !== currentPlayerId) {
@@ -164,6 +163,9 @@ export function getMoveError(state: GameState, move: Move): string | null {
     }
 
     if (move.type === 'draw') {
+        if (!drawPile.length) {
+            return 'No cards in the draw pile';
+        }
         return null;
     }
 
@@ -173,17 +175,18 @@ export function getMoveError(state: GameState, move: Move): string | null {
         return 'No cards played';
     }
 
-    if (new Set(playedCardsIds).size !== playedCardsIds.length) {
-        return 'Same card played twice';
-    }
-
     const { hand } = players[currentPlayerId];
-    const playedCards = playedCardsIds
-        .map((id) => hand.find((card) => card.id === id))
-        .filter((card) => card !== undefined);
 
-    if (playedCards.length !== playedCardsIds.length) {
-        return 'Card not in hand';
+    const playedCards: Card[] = [];
+    for (const id of playedCardsIds) {
+        const foundCard = hand.find((c) => c.id === id);
+        if (!foundCard) {
+            return `${id} not in hand`;
+        }
+        if (playedCards.includes(foundCard)) {
+            return `${id} played twice`;
+        }
+        playedCards.push(foundCard);
     }
 
     // only the first card has to match the table, the rest just share its rank
@@ -193,8 +196,17 @@ export function getMoveError(state: GameState, move: Move): string | null {
         return "Cards don't match in rank";
     }
 
-    if (!isPlayable(state, firstCard)) {
+    const topCard = playPile.at(-1)!;
+    if (!isPlayable(firstCard, topCard, currentSuit)) {
         return `${firstCard.id} doesn't match the table`;
+    }
+
+    const isOber = firstCard.rank === 'ober';
+    if (isOber && !move.chosenSuit) {
+        return 'Choose a suit for the ober';
+    }
+    if (!isOber && move.chosenSuit) {
+        return 'Only an ober can change the suit';
     }
 
     return null;
