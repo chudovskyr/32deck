@@ -125,8 +125,6 @@ function applyPlay(state: GameState, move: Extract<Move, { type: 'play' }>): Gam
     const { currentPlayerIndex, players, playersOrder, playPile } = state;
     const { playedCardsIds } = move;
 
-    // validate: cards have the same rank, cards are on the hand, there is at least one card, cards are playable
-
     const playerData = players[playersOrder[currentPlayerIndex]];
 
     for (const cardId of playedCardsIds) {
@@ -150,12 +148,53 @@ function assertNever(x: never): never {
     throw new Error(`Unhandled case: ${JSON.stringify(x)}`);
 }
 
+// can this card go on the table? (ober goes on anything)
+export function isPlayable(state: GameState, card: Card): boolean {
+    const topCard = state.playPile.at(-1)!;
+    return card.rank === 'ober' || card.suit === state.currentSuit || card.rank === topCard.rank;
+}
+
 // validate move
 export function getMoveError(state: GameState, move: Move): string | null {
-    const { playersOrder, currentPlayerIndex } = state;
+    const { playersOrder, currentPlayerIndex, players } = state;
+    const currentPlayerId = playersOrder[currentPlayerIndex];
 
-    if (move.playerId !== playersOrder[currentPlayerIndex]) {
+    if (move.playerId !== currentPlayerId) {
         return 'Not your turn';
+    }
+
+    if (move.type === 'draw') {
+        return null;
+    }
+
+    const { playedCardsIds } = move;
+
+    if (!playedCardsIds.length) {
+        return 'No cards played';
+    }
+
+    if (new Set(playedCardsIds).size !== playedCardsIds.length) {
+        return 'Same card played twice';
+    }
+
+    const { hand } = players[currentPlayerId];
+    const playedCards = playedCardsIds
+        .map((id) => hand.find((card) => card.id === id))
+        .filter((card) => card !== undefined);
+
+    if (playedCards.length !== playedCardsIds.length) {
+        return 'Card not in hand';
+    }
+
+    // only the first card has to match the table, the rest just share its rank
+    const [firstCard] = playedCards;
+
+    if (playedCards.some((card) => card.rank !== firstCard.rank)) {
+        return "Cards don't match in rank";
+    }
+
+    if (!isPlayable(state, firstCard)) {
+        return `${firstCard.id} doesn't match the table`;
     }
 
     return null;
