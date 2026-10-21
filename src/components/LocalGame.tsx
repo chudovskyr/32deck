@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { applyMove, getPlayerView, type Move } from '../engine';
-import { createGame, type GameState } from '../game';
+import { createGame, getPlayerView, makeMove, type GameState, type Move } from '../game';
 import { PlayerScreen } from './PlayerScreen';
 
 const PLAYERS = [
@@ -10,13 +9,12 @@ const PLAYERS = [
 
 export function LocalGame() {
     const [gameState, setGameState] = useState<GameState>(() => createGame(PLAYERS));
-    const { round } = gameState;
 
     function sendMove(move: Move) {
-        setGameState((game) => ({ ...game, round: applyMove(game.round, move) }));
+        setGameState((game) => makeMove(game, move));
     }
 
-    return round.playersOrder.map((id) => (
-        <PlayerScreen key={id} playerView={getPlayerView(round, id)} sendMove={sendMove} />
+    return PLAYERS.map(({ id }) => (
+        <PlayerScreen key={id} playerView={getPlayerView(gameState, id)} sendMove={sendMove} />
     ));
 }

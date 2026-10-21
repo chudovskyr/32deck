@@ -20,7 +20,7 @@ export interface RoundState {
     // pendingSkips: number;
 }
 
-export interface PlayerView {
+export interface RoundView {
     myId: string;
     myName: string;
     myHand: Card[];
@@ -116,7 +116,7 @@ function applyDraw(state: RoundState): RoundState {
     };
 }
 
-export function getPlayerView(state: RoundState, playerId: string): PlayerView {
+export function getRoundView(state: RoundState, playerId: string): RoundView {
     const { playPile, drawPile, currentSuit, players, currentPlayerIndex, playersOrder } = state;
     const { id, name, hand } = players[playerId];
 
