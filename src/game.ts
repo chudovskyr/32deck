@@ -79,7 +79,7 @@ export function getPlayerView(game: GameState, playerId: string): PlayerView {
         ...getRoundView(round, playerId),
         myName: getPlayer(game, playerId).name,
         opponents,
-        roundLoserId: getRoundLoser(game.round),
+        roundLoserId: getRoundLoser(round),
         gameLoserId: getGameLoser(game),
     };
 }
@@ -90,7 +90,7 @@ export function startNextRound(game: GameState): GameState {
         throw new Error('Round is not over');
     }
     // would start the next round with 0 cards
-    if (getPlayer(game, roundLoserId).cardsToDeal === 1) {
+    if (getGameLoser(game)) {
         throw new Error('Game is over');
     }
 
