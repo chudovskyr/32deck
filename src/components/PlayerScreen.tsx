@@ -1,5 +1,5 @@
 import type { Card as CardType } from '../deck';
-import type { Move, PlayerView } from '../engine';
+import type { Move, PlayerView } from '../game';
 import { Card } from './Card';
 import { Opponent } from './Opponent';
 

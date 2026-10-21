@@ -1,4 +1,4 @@
-import type { PlayerView } from '../engine';
+import type { PlayerView } from '../game';
 import { Card } from './Card';
 
 type Props = { opponent: PlayerView['opponents'][number]; isCurrent: boolean };

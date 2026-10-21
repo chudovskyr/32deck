@@ -1,28 +1,20 @@
 import { useState } from 'react';
-import {
-    applyMove,
-    createInitialState,
-    getPlayerView,
-    type GameState,
-    type Move,
-    type PlayerInputData,
-} from '../engine';
+import { createGame, getPlayerView, makeMove, type GameState, type Move } from '../game';
 import { PlayerScreen } from './PlayerScreen';
 
-const PLAYERS: PlayerInputData[] = [
-    { name: 'A', cardsToDeal: 5 },
-    { name: 'B', cardsToDeal: 5 },
+const PLAYERS = [
+    { id: 'a', name: 'A' },
+    { id: 'b', name: 'B' },
 ];
 
 export function LocalGame() {
-    const [gameState, setGameState] = useState<GameState>(() => createInitialState(PLAYERS));
-    const { playersOrder } = gameState;
+    const [gameState, setGameState] = useState<GameState>(() => createGame(PLAYERS));
 
     function sendMove(move: Move) {
-        setGameState((state) => applyMove(state, move));
+        setGameState((game) => makeMove(game, move));
     }
 
-    return playersOrder.map((id) => (
+    return PLAYERS.map(({ id }) => (
         <PlayerScreen key={id} playerView={getPlayerView(gameState, id)} sendMove={sendMove} />
     ));
 }
