@@ -3,44 +3,68 @@ import type { Move, PlayerView } from '../game';
 import { Card } from './Card';
 import { Opponent } from './Opponent';
 
-export function PlayerScreen({
-    playerView,
-    sendMove,
-}: {
+type Phase = 'playing' | 'roundOver' | 'gameOver';
+
+function getPhase({ gameLoserId, roundLoserId }: PlayerView): Phase {
+    if (gameLoserId) {
+        return 'gameOver';
+    }
+    if (roundLoserId) {
+        return 'roundOver';
+    }
+    return 'playing';
+}
+
+type Props = {
     playerView: PlayerView;
-    sendMove: (move: Move) => void;
-}) {
-    const { myName, myHand, opponents, myId, playPileTop, currentSuit, currentPlayerId } =
-        playerView;
+    onMove: (move: Move) => void;
+    onNextRound: () => void;
+    onNewGame: () => void;
+};
+
+export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Props) {
+    const {
+        myName,
+        myHand,
+        opponents,
+        myId,
+        playPileTop,
+        currentSuit,
+        currentPlayerId,
+        roundLoserId,
+        gameLoserId,
+    } = playerView;
+
+    const phase = getPhase(playerView);
+
+    function getLoserName(loserId: string | null) {
+        return loserId === myId ? 'You' : opponents.find((o) => o.id === loserId)?.name;
+    }
 
     function playCard(card: CardType) {
-        const move: Move = {
-            playerId: myId,
-            type: 'play',
-            playedCardsIds: [card.id],
-        };
-        sendMove(move);
+        onMove({ playerId: myId, type: 'play', playedCardsIds: [card.id] });
     }
 
     function drawCard() {
-        const move: Move = {
-            playerId: myId,
-            type: 'draw',
-        };
-        sendMove(move);
+        onMove({ playerId: myId, type: 'draw' });
     }
 
     return (
         <section>
             <header>
                 <h2>{myName}</h2>
-                {currentPlayerId === myId && <span>Your turn</span>}
+                {phase === 'playing' && currentPlayerId === myId && <span>Your turn</span>}
+                {phase === 'roundOver' && <span>{getLoserName(roundLoserId)} lost the round</span>}
+                {phase === 'gameOver' && <span>{getLoserName(gameLoserId)} lost the game</span>}
             </header>
 
             <ul>
                 {opponents.map((opponent) => (
                     <li key={opponent.id}>
-                        <Opponent opponent={opponent} isCurrent={opponent.id === currentPlayerId} />
+                        <Opponent
+                            opponent={opponent}
+                            isCurrent={phase === 'playing' && opponent.id === currentPlayerId}
+                        />
                     </li>
                 ))}
             </ul>
@@ -54,6 +78,9 @@ export function PlayerScreen({
                 </div>
                 <p>Suit: {currentSuit}</p>
             </div>
+
+            {phase === 'roundOver' && <button onClick={onNextRound}>Start next round</button>}
+            {phase === 'gameOver' && <button onClick={onNewGame}>Start new game</button>}
 
             {/* my hand */}
             <ul>
