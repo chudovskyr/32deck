@@ -20,11 +20,6 @@ export interface RoundState {
     // pendingSkips: number;
 }
 
-export interface PlayerInputData {
-    name: string;
-    cardsToDeal: number;
-}
-
 export interface PlayerView {
     myId: string;
     myName: string;
@@ -42,26 +37,28 @@ export interface PlayerView {
     }[];
 }
 
-export function createRound(playersInput: PlayerInputData[]): RoundState {
+export function createRound(
+    roundPlayers: { id: string; name: string; cardsToDeal: number }[],
+    startingPlayerId: string,
+): RoundState {
+    if (!roundPlayers.find((player) => player.id === startingPlayerId)) {
+        throw new Error(`Starting player ${startingPlayerId} is not in the round`);
+    }
+
     const deck = shuffleCards(createDeck());
 
     const playersOrder: string[] = [];
     const players: Record<string, PlayerData> = {};
 
-    for (const playerInput of playersInput) {
-        const id = crypto.randomUUID();
+    for (const { id, name, cardsToDeal } of roundPlayers) {
         playersOrder.push(id);
 
-        if (playerInput.cardsToDeal > deck.length) {
+        if (cardsToDeal > deck.length) {
             throw new Error('Not enough cards in the deck');
         }
-        const hand = deck.splice(0, playerInput.cardsToDeal);
+        const hand = deck.splice(0, cardsToDeal);
 
-        players[id] = {
-            id,
-            hand,
-            name: playerInput.name,
-        };
+        players[id] = { id, name, hand };
     }
 
     if (!deck.length) {
@@ -76,8 +73,14 @@ export function createRound(playersInput: PlayerInputData[]): RoundState {
 
         playersOrder,
         players,
-        currentPlayerIndex: 0,
+        currentPlayerIndex: playersOrder.indexOf(startingPlayerId),
     };
+}
+
+// the round is over when only one player has cards left, that player lost
+export function getRoundLoser(round: RoundState): string | null {
+    const playersWithCards = round.playersOrder.filter((id) => round.players[id].hand.length > 0);
+    return playersWithCards.length === 1 ? playersWithCards[0] : null;
 }
 
 export type Move = { playerId: string } & (
@@ -157,6 +160,7 @@ function applyPlay(state: RoundState, move: Extract<Move, { type: 'play' }>): Ro
     return {
         ...state,
         currentSuit: move.chosenSuit ?? playPile.at(-1)!.suit,
+        // no next turn once the round is over
         currentPlayerIndex: getNextPlayerIndex(state),
     };
 }
@@ -174,6 +178,10 @@ export function isPlayable(card: Card, topCard: Card, currentSuit: Suit): boolea
 export function getMoveError(state: RoundState, move: Move): string | null {
     const { playersOrder, currentPlayerIndex, players, playPile, currentSuit, drawPile } = state;
     const currentPlayerId = playersOrder[currentPlayerIndex];
+
+    if (getRoundLoser(state)) {
+        return 'Round is over';
+    }
 
     if (move.playerId !== currentPlayerId) {
         return 'Not your turn';
@@ -206,7 +214,7 @@ export function getMoveError(state: RoundState, move: Move): string | null {
         playedCards.push(foundCard);
     }
 
-    // only the first card has to match the table, the rest just share its rank
+    // only the first card has to match the table, the rest share its rank
     const [firstCard] = playedCards;
 
     if (playedCards.some((card) => card.rank !== firstCard.rank)) {
