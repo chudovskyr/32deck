@@ -10,12 +10,20 @@ import {
 
 export type { Move };
 
+export interface Player {
+    id: string;
+    name: string;
+    cardsToDeal: number; // the loser of a round gets one card fewer
+}
+
 export interface GameState {
-    cardsToDeal: Record<string, number>; // per player id, the loser of a round gets one card fewer
-    round: RoundState; // also holds player ids, names and seat order
+    players: Player[]; // seat order
+    round: RoundState;
 }
 
 export interface PlayerView extends RoundView {
+    myName: string;
+    opponents: { id: string; name: string; cardCount: number }[];
     roundLoserId: string | null;
     gameLoserId: string | null;
 }
@@ -29,19 +37,27 @@ export function createGame(players: { id: string; name: string }[]): GameState {
         throw new Error(`Game needs ${MIN_PLAYERS}-${MAX_PLAYERS} players`);
     }
 
-    const cardsToDeal = Object.fromEntries(players.map(({ id }) => [id, STARTING_CARDS]));
-    const roundPlayers = players.map((player) => ({ ...player, cardsToDeal: STARTING_CARDS }));
+    const gamePlayers = players.map((player) => ({ ...player, cardsToDeal: STARTING_CARDS }));
     const startingPlayer = players[Math.floor(Math.random() * players.length)];
 
     return {
-        cardsToDeal,
-        round: createRound(roundPlayers, startingPlayer.id),
+        players: gamePlayers,
+        round: createRound(gamePlayers, startingPlayer.id),
     };
+}
+
+function getPlayer(game: GameState, playerId: string): Player {
+    const player = game.players.find(({ id }) => id === playerId);
+    if (!player) {
+        throw new Error(`Player ${playerId} is not in the game`);
+    }
+    return player;
 }
 
 export function getGameLoser(game: GameState): string | null {
     const roundLoserId = getRoundLoser(game.round);
-    return roundLoserId && game.cardsToDeal[roundLoserId] === 1 ? roundLoserId : null;
+    // if someone with only 1 card remaining loses the last round, they are the game loser
+    return roundLoserId && getPlayer(game, roundLoserId).cardsToDeal === 1 ? roundLoserId : null;
 }
 
 export function makeMove(game: GameState, move: Move): GameState {
@@ -51,34 +67,39 @@ export function makeMove(game: GameState, move: Move): GameState {
 }
 
 export function getPlayerView(game: GameState, playerId: string): PlayerView {
+    const { players, round } = game;
+
+    // seat order starting with the player after me
+    const myIndex = players.findIndex(({ id }) => id === playerId);
+    const opponents = [...players.slice(myIndex + 1), ...players.slice(0, myIndex)].map(
+        ({ id, name }) => ({ id, name, cardCount: round.hands[id].length }),
+    );
+
     return {
-        ...getRoundView(game.round, playerId),
+        ...getRoundView(round, playerId),
+        myName: getPlayer(game, playerId).name,
+        opponents,
         roundLoserId: getRoundLoser(game.round),
         gameLoserId: getGameLoser(game),
     };
 }
 
 export function startNextRound(game: GameState): GameState {
-    const { round } = game;
-
-    const roundLoserId = getRoundLoser(round);
+    const roundLoserId = getRoundLoser(game.round);
     if (!roundLoserId) {
         throw new Error('Round is not over');
     }
-
-    const cardsToDeal = { ...game.cardsToDeal, [roundLoserId]: game.cardsToDeal[roundLoserId] - 1 };
-    if (cardsToDeal[roundLoserId] === 0) {
+    // would start the next round with 0 cards
+    if (getPlayer(game, roundLoserId).cardsToDeal === 1) {
         throw new Error('Game is over');
     }
 
-    const roundPlayers = round.playersOrder.map((id) => ({
-        id,
-        name: round.players[id].name,
-        cardsToDeal: cardsToDeal[id],
-    }));
+    const players = game.players.map((player) =>
+        player.id === roundLoserId ? { ...player, cardsToDeal: player.cardsToDeal - 1 } : player,
+    );
 
     return {
-        cardsToDeal,
-        round: createRound(roundPlayers, roundLoserId),
+        players,
+        round: createRound(players, roundLoserId),
     };
 }

@@ -1,15 +1,9 @@
 import { createDeck, shuffleCards, type Card, type Suit } from './deck.ts';
 
-interface PlayerData {
-    hand: Card[];
-    name: string;
-    id: string;
-}
-
 export interface RoundState {
-    playersOrder: string[];
+    playersOrder: string[]; // seat order, copied from the game when the round starts
     currentPlayerIndex: number;
-    players: Record<string, PlayerData>;
+    hands: Record<string, Card[]>; // per player id
 
     drawPile: Card[];
     playPile: Card[];
@@ -22,23 +16,16 @@ export interface RoundState {
 
 export interface RoundView {
     myId: string;
-    myName: string;
     myHand: Card[];
 
     drawPileLength: number;
     playPileTop: Card[]; // last few played cards, top card last
     currentSuit: Suit;
     currentPlayerId: string;
-
-    opponents: {
-        id: string;
-        name: string;
-        cardCount: number;
-    }[];
 }
 
 export function createRound(
-    roundPlayers: { id: string; name: string; cardsToDeal: number }[],
+    roundPlayers: { id: string; cardsToDeal: number }[],
     startingPlayerId: string,
 ): RoundState {
     if (!roundPlayers.find((player) => player.id === startingPlayerId)) {
@@ -48,17 +35,15 @@ export function createRound(
     const deck = shuffleCards(createDeck());
 
     const playersOrder: string[] = [];
-    const players: Record<string, PlayerData> = {};
+    const hands: Record<string, Card[]> = {};
 
-    for (const { id, name, cardsToDeal } of roundPlayers) {
+    for (const { id, cardsToDeal } of roundPlayers) {
         playersOrder.push(id);
 
         if (cardsToDeal > deck.length) {
             throw new Error('Not enough cards in the deck');
         }
-        const hand = deck.splice(0, cardsToDeal);
-
-        players[id] = { id, name, hand };
+        hands[id] = deck.splice(0, cardsToDeal);
     }
 
     if (!deck.length) {
@@ -72,14 +57,14 @@ export function createRound(
         currentSuit: playPile[0].suit,
 
         playersOrder,
-        players,
+        hands,
         currentPlayerIndex: playersOrder.indexOf(startingPlayerId),
     };
 }
 
 // the round is over when only one player has cards left, that player lost
 export function getRoundLoser(round: RoundState): string | null {
-    const playersWithCards = round.playersOrder.filter((id) => round.players[id].hand.length > 0);
+    const playersWithCards = round.playersOrder.filter((id) => round.hands[id].length > 0);
     return playersWithCards.length === 1 ? playersWithCards[0] : null;
 }
 
@@ -88,11 +73,11 @@ export type Move = { playerId: string } & (
 );
 
 function getNextPlayerIndex(state: RoundState): number {
-    const { playersOrder, currentPlayerIndex, players } = state;
+    const { playersOrder, currentPlayerIndex, hands } = state;
 
     for (let step = 1; step <= playersOrder.length; step++) {
         const index = (currentPlayerIndex + step) % playersOrder.length;
-        if (players[playersOrder[index]].hand.length > 0) {
+        if (hands[playersOrder[index]].length > 0) {
             return index;
         }
     }
@@ -101,13 +86,13 @@ function getNextPlayerIndex(state: RoundState): number {
 }
 
 function applyDraw(state: RoundState): RoundState {
-    const { drawPile, currentPlayerIndex, players, playersOrder } = state;
+    const { drawPile, currentPlayerIndex, hands, playersOrder } = state;
 
-    const playerData = players[playersOrder[currentPlayerIndex]];
+    const hand = hands[playersOrder[currentPlayerIndex]];
 
     const drawnCard = drawPile.pop();
     if (drawnCard) {
-        playerData.hand.push(drawnCard);
+        hand.push(drawnCard);
     }
 
     return {
@@ -117,43 +102,31 @@ function applyDraw(state: RoundState): RoundState {
 }
 
 export function getRoundView(state: RoundState, playerId: string): RoundView {
-    const { playPile, drawPile, currentSuit, players, currentPlayerIndex, playersOrder } = state;
-    const { id, name, hand } = players[playerId];
-
-    // seat order starting with the player after me
-    const myIndex = playersOrder.indexOf(playerId);
-    const opponents = [...playersOrder.slice(myIndex + 1), ...playersOrder.slice(0, myIndex)].map(
-        (opponentId) => {
-            const opponent = players[opponentId];
-            return { id: opponent.id, name: opponent.name, cardCount: opponent.hand.length };
-        },
-    );
+    const { playPile, drawPile, currentSuit, hands, currentPlayerIndex, playersOrder } = state;
 
     return {
-        myId: id,
-        myName: name,
-        myHand: hand,
+        myId: playerId,
+        myHand: hands[playerId],
         drawPileLength: drawPile.length,
         playPileTop: playPile.slice(-3),
         currentSuit,
-        opponents,
         currentPlayerId: playersOrder[currentPlayerIndex],
     };
 }
 
 function applyPlay(state: RoundState, move: Extract<Move, { type: 'play' }>): RoundState {
-    const { currentPlayerIndex, players, playersOrder, playPile } = state;
+    const { currentPlayerIndex, hands, playersOrder, playPile } = state;
     const { playedCardsIds } = move;
 
-    const playerData = players[playersOrder[currentPlayerIndex]];
+    const hand = hands[playersOrder[currentPlayerIndex]];
 
     for (const cardId of playedCardsIds) {
         // todo special cards
-        const cardIndex = playerData.hand.findIndex((card) => card.id === cardId);
+        const cardIndex = hand.findIndex((card) => card.id === cardId);
         if (cardIndex === -1) {
             throw new Error(`Card ${cardId} not found`);
         }
-        const [cardToPlay] = playerData.hand.splice(cardIndex, 1);
+        const [cardToPlay] = hand.splice(cardIndex, 1);
         playPile.push(cardToPlay);
     }
 
@@ -176,7 +149,7 @@ export function isPlayable(card: Card, topCard: Card, currentSuit: Suit): boolea
 
 // validate move
 export function getMoveError(state: RoundState, move: Move): string | null {
-    const { playersOrder, currentPlayerIndex, players, playPile, currentSuit, drawPile } = state;
+    const { playersOrder, currentPlayerIndex, hands, playPile, currentSuit, drawPile } = state;
     const currentPlayerId = playersOrder[currentPlayerIndex];
 
     if (getRoundLoser(state)) {
@@ -200,7 +173,7 @@ export function getMoveError(state: RoundState, move: Move): string | null {
         return 'No cards played';
     }
 
-    const { hand } = players[currentPlayerId];
+    const hand = hands[currentPlayerId];
 
     const playedCards: Card[] = [];
     for (const id of playedCardsIds) {
