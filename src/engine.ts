@@ -185,13 +185,18 @@ function getNextPlayerIndex(state: RoundState): number {
 
 // mutates state, only call on the clone from applyMove
 function applyDraw(state: RoundState): RoundState {
-    const { drawPile, currentPlayerIndex, hands, playersOrder } = state;
+    const { drawPile, currentPlayerIndex, hands, playersOrder, playPile } = state;
 
     const hand = hands[playersOrder[currentPlayerIndex]];
 
     const drawnCard = drawPile.pop();
     if (drawnCard) {
         hand.push(drawnCard);
+    }
+
+    if (!drawPile.length) {
+        const newDrawPile = playPile.splice(0, playPile.length - 1);
+        drawPile.push(...shuffleCards(newDrawPile));
     }
 
     return {
