@@ -6,7 +6,7 @@ interface PlayerData {
     id: string;
 }
 
-export interface GameState {
+export interface RoundState {
     playersOrder: string[];
     currentPlayerIndex: number;
     players: Record<string, PlayerData>;
@@ -14,6 +14,10 @@ export interface GameState {
     drawPile: Card[];
     playPile: Card[];
     currentSuit: Suit;
+
+    // todo
+    // pendingDraws: number;
+    // pendingSkips: number;
 }
 
 export interface PlayerInputData {
@@ -38,7 +42,7 @@ export interface PlayerView {
     }[];
 }
 
-export function createInitialState(playersInput: PlayerInputData[]): GameState {
+export function createRound(playersInput: PlayerInputData[]): RoundState {
     const deck = shuffleCards(createDeck());
 
     const playersOrder: string[] = [];
@@ -80,7 +84,7 @@ export type Move = { playerId: string } & (
     { type: 'draw' } | { type: 'play'; playedCardsIds: string[]; chosenSuit?: Suit }
 );
 
-function getNextPlayerIndex(state: GameState): number {
+function getNextPlayerIndex(state: RoundState): number {
     const { playersOrder, currentPlayerIndex, players } = state;
 
     for (let step = 1; step <= playersOrder.length; step++) {
@@ -93,7 +97,7 @@ function getNextPlayerIndex(state: GameState): number {
     throw new Error('No player has cards left');
 }
 
-function applyDraw(state: GameState): GameState {
+function applyDraw(state: RoundState): RoundState {
     const { drawPile, currentPlayerIndex, players, playersOrder } = state;
 
     const playerData = players[playersOrder[currentPlayerIndex]];
@@ -109,7 +113,7 @@ function applyDraw(state: GameState): GameState {
     };
 }
 
-export function getPlayerView(state: GameState, playerId: string): PlayerView {
+export function getPlayerView(state: RoundState, playerId: string): PlayerView {
     const { playPile, drawPile, currentSuit, players, currentPlayerIndex, playersOrder } = state;
     const { id, name, hand } = players[playerId];
 
@@ -134,7 +138,7 @@ export function getPlayerView(state: GameState, playerId: string): PlayerView {
     };
 }
 
-function applyPlay(state: GameState, move: Extract<Move, { type: 'play' }>): GameState {
+function applyPlay(state: RoundState, move: Extract<Move, { type: 'play' }>): RoundState {
     const { currentPlayerIndex, players, playersOrder, playPile } = state;
     const { playedCardsIds } = move;
 
@@ -167,7 +171,7 @@ export function isPlayable(card: Card, topCard: Card, currentSuit: Suit): boolea
 }
 
 // validate move
-export function getMoveError(state: GameState, move: Move): string | null {
+export function getMoveError(state: RoundState, move: Move): string | null {
     const { playersOrder, currentPlayerIndex, players, playPile, currentSuit, drawPile } = state;
     const currentPlayerId = playersOrder[currentPlayerIndex];
 
@@ -225,7 +229,7 @@ export function getMoveError(state: GameState, move: Move): string | null {
     return null;
 }
 
-export function applyMove(state: GameState, move: Move): GameState {
+export function applyMove(state: RoundState, move: Move): RoundState {
     if (getMoveError(state, move)) {
         return state;
     }

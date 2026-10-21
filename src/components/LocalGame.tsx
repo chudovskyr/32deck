@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import {
     applyMove,
-    createInitialState,
+    createRound,
     getPlayerView,
-    type GameState,
+    type RoundState,
     type Move,
     type PlayerInputData,
 } from '../engine';
@@ -15,7 +15,7 @@ const PLAYERS: PlayerInputData[] = [
 ];
 
 export function LocalGame() {
-    const [gameState, setGameState] = useState<GameState>(() => createInitialState(PLAYERS));
+    const [gameState, setGameState] = useState<RoundState>(() => createRound(PLAYERS));
     const { playersOrder } = gameState;
 
     function sendMove(move: Move) {
