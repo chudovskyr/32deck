@@ -1,7 +1,9 @@
-import type { Card as CardType } from '../deck';
+import { useState } from 'react';
+import type { Card as CardType, Suit } from '../deck';
 import { isPlayable, type Move, type PlayerView } from '../game';
 import { Card } from './Card';
 import { Opponent } from './Opponent';
+import { SuitPicker } from './SuitPicker';
 
 type Phase = 'playing' | 'roundOver' | 'gameOver';
 
@@ -35,20 +37,40 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
         gameLoserId,
     } = playerView;
 
+    const [pickingOberId, setPickingOberId] = useState<string | null>(null);
+
     const phase = getPhase(playerView);
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;
+    const isPickingSuit = pickingOberId !== null;
     const topCard = playPileTop.at(-1)!;
 
     function getLoserName(loserId: string | null) {
         return loserId === myId ? 'You' : opponents.find((o) => o.id === loserId)?.name;
     }
 
-    function playCard(card: CardType) {
-        onMove({ playerId: myId, type: 'play', playedCardsIds: [card.id] });
+    function playCard(cardId: string, suit?: Suit) {
+        onMove({ playerId: myId, type: 'play', playedCardsIds: [cardId], chosenSuit: suit });
     }
 
     function drawCard() {
         onMove({ playerId: myId, type: 'draw' });
+    }
+
+    function cancelSuitPicking() {
+        setPickingOberId(null);
+    }
+
+    function pickSuit(suit: Suit) {
+        playCard(pickingOberId!, suit);
+        setPickingOberId(null);
+    }
+
+    function handleCardClick(card: CardType) {
+        if (card.rank === 'ober') {
+            setPickingOberId(card.id);
+            return;
+        }
+        playCard(card.id);
     }
 
     return (
@@ -72,7 +94,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
             </ul>
 
             <div>
-                <Card onClick={isMyTurn ? drawCard : undefined} />
+                <Card onClick={isMyTurn && !isPickingSuit ? drawCard : undefined} />
                 <div>
                     {playPileTop.map((card) => (
                         <Card key={card.id} card={card} />
@@ -91,11 +113,14 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                         <Card
                             card={card}
                             onClick={
-                                isMyTurn && isPlayable(card, topCard, currentSuit)
-                                    ? () => playCard(card)
+                                isMyTurn && !isPickingSuit && isPlayable(card, topCard, currentSuit)
+                                    ? () => handleCardClick(card)
                                     : undefined
                             }
                         />
+                        {isMyTurn && pickingOberId === card.id && (
+                            <SuitPicker onPick={pickSuit} onCancel={cancelSuitPicking} />
+                        )}
                     </li>
                 ))}
             </ul>
