@@ -1,5 +1,5 @@
 import type { Card as CardType } from '../deck';
-import type { Move, PlayerView } from '../game';
+import { isPlayable, type Move, type PlayerView } from '../game';
 import { Card } from './Card';
 import { Opponent } from './Opponent';
 
@@ -36,6 +36,8 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
     } = playerView;
 
     const phase = getPhase(playerView);
+    const isMyTurn = phase === 'playing' && currentPlayerId === myId;
+    const topCard = playPileTop.at(-1)!;
 
     function getLoserName(loserId: string | null) {
         return loserId === myId ? 'You' : opponents.find((o) => o.id === loserId)?.name;
@@ -70,7 +72,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
             </ul>
 
             <div>
-                <Card onClick={drawCard} />
+                <Card onClick={isMyTurn ? drawCard : undefined} />
                 <div>
                     {playPileTop.map((card) => (
                         <Card key={card.id} card={card} />
@@ -86,7 +88,14 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
             <ul>
                 {myHand.map((card) => (
                     <li key={card.id}>
-                        <Card card={card} onClick={() => playCard(card)} />
+                        <Card
+                            card={card}
+                            onClick={
+                                isMyTurn && isPlayable(card, topCard, currentSuit)
+                                    ? () => playCard(card)
+                                    : undefined
+                            }
+                        />
                     </li>
                 ))}
             </ul>
