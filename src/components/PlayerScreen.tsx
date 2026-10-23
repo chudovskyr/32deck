@@ -37,47 +37,93 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
         gameLoserId,
     } = playerView;
 
-    const [pickingOberId, setPickingOberId] = useState<string | null>(null);
+    const [selectedCardsIds, setSelectedCardsIds] = useState<string[]>([]);
+    const [isPickingSuit, setIsPickingSuit] = useState(false);
 
     const phase = getPhase(playerView);
+    const rankInSelectedCards = myHand.find((c) => c.id === selectedCardsIds[0])?.rank || null;
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;
-    const isPickingSuit = pickingOberId !== null;
     const topCard = playPileTop.at(-1)!;
+    const suitPickerPlace: 'card' | 'playButton' =
+        myHand.filter((card) => card.rank === 'ober').length > 1 ? 'playButton' : 'card';
+    const isSuitPickingOnCard = isPickingSuit && suitPickerPlace === 'card';
+    const isSuitPickingOnButton = isPickingSuit && suitPickerPlace === 'playButton';
 
     function getLoserName(loserId: string | null) {
         return loserId === myId ? 'You' : opponents.find((o) => o.id === loserId)?.name;
     }
 
-    function playCard(cardId: string, suit?: Suit) {
-        onMove({ playerId: myId, type: 'play', playedCardsIds: [cardId], chosenSuit: suit });
+    function playCards(cardIds: string[], suit?: Suit) {
+        setIsPickingSuit(false);
+        setSelectedCardsIds([]);
+        onMove({ playerId: myId, type: 'play', playedCardsIds: cardIds, chosenSuit: suit });
     }
 
     function drawCard() {
+        setIsPickingSuit(false);
+        setSelectedCardsIds([]);
         onMove({ playerId: myId, type: 'draw' });
     }
 
     function cancelSuitPicking() {
-        setPickingOberId(null);
+        setIsPickingSuit(false);
+        if (isSuitPickingOnCard) {
+            setSelectedCardsIds([]);
+        }
     }
 
     function pickSuit(suit: Suit) {
-        playCard(pickingOberId!, suit);
-        setPickingOberId(null);
+        playCards(selectedCardsIds, suit);
+    }
+
+    function canBeClicked(card: CardType) {
+        if (selectedCardsIds.includes(card.id)) {
+            const filteredCardsIds = selectedCardsIds.filter((id) => id !== card.id);
+            if (!filteredCardsIds.length) {
+                return true;
+            }
+            const firstCard = myHand.find((c) => c.id === filteredCardsIds[0])!;
+            return isPlayable(firstCard, topCard, currentSuit);
+        }
+        if (selectedCardsIds.length) {
+            return rankInSelectedCards === card.rank;
+        }
+        return isPlayable(card, topCard, currentSuit);
     }
 
     function handleCardClick(card: CardType) {
-        if (card.rank === 'ober') {
-            setPickingOberId(card.id);
+        if (selectedCardsIds.includes(card.id)) {
+            setSelectedCardsIds((selectedIds) => selectedIds.filter((id) => id !== card.id));
             return;
         }
-        playCard(card.id);
+
+        if (selectedCardsIds.length || myHand.filter((c) => c.rank === card.rank).length > 1) {
+            setSelectedCardsIds((selectedIds) => [...selectedIds, card.id]);
+            return;
+        }
+
+        if (card.rank === 'ober') {
+            setSelectedCardsIds([card.id]);
+            setIsPickingSuit(true);
+            return;
+        }
+
+        playCards([card.id]);
+    }
+
+    function handlePlayButtonClick() {
+        if (rankInSelectedCards === 'ober') {
+            setIsPickingSuit(true);
+        } else {
+            playCards(selectedCardsIds);
+        }
     }
 
     return (
         <section>
             <header>
                 <h2>{myName}</h2>
-                {phase === 'playing' && currentPlayerId === myId && <span>Your turn</span>}
+                {isMyTurn && <span>Your turn</span>}
                 {phase === 'roundOver' && <span>{getLoserName(roundLoserId)} lost the round</span>}
                 {phase === 'gameOver' && <span>{getLoserName(gameLoserId)} lost the game</span>}
             </header>
@@ -107,23 +153,38 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
             {phase === 'gameOver' && <button onClick={onNewGame}>Start new game</button>}
 
             {/* my hand */}
-            <ul>
-                {myHand.map((card) => (
-                    <li key={card.id}>
-                        <Card
-                            card={card}
-                            onClick={
-                                isMyTurn && !isPickingSuit && isPlayable(card, topCard, currentSuit)
-                                    ? () => handleCardClick(card)
-                                    : undefined
-                            }
-                        />
-                        {isMyTurn && pickingOberId === card.id && (
-                            <SuitPicker onPick={pickSuit} onCancel={cancelSuitPicking} />
-                        )}
-                    </li>
-                ))}
-            </ul>
+            <div>
+                <ul>
+                    {myHand.map((card) => (
+                        <li key={card.id}>
+                            <Card
+                                card={card}
+                                onClick={
+                                    isMyTurn && !isPickingSuit && canBeClicked(card)
+                                        ? () => handleCardClick(card)
+                                        : undefined
+                                }
+                            />
+                            {selectedCardsIds.indexOf(card.id) !== -1 && !isSuitPickingOnCard && (
+                                <span>(Selected {selectedCardsIds.indexOf(card.id) + 1})</span>
+                            )}
+                            {isSuitPickingOnCard && card.id === selectedCardsIds[0] && (
+                                <SuitPicker onPick={pickSuit} onCancel={cancelSuitPicking} />
+                            )}
+                        </li>
+                    ))}
+                </ul>
+                <div>
+                    {selectedCardsIds.length > 0 && !isPickingSuit && (
+                        <button onClick={handlePlayButtonClick}>
+                            {rankInSelectedCards === 'ober' ? 'Pick suit' : 'Play cards'}
+                        </button>
+                    )}
+                    {isSuitPickingOnButton && (
+                        <SuitPicker onPick={pickSuit} onCancel={cancelSuitPicking} />
+                    )}
+                </div>
+            </div>
         </section>
     );
 }
