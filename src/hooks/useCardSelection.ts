@@ -34,6 +34,9 @@ export function useCardSelection({ hand, topCard, currentSuit, onPlay }: Params)
     }
 
     function canBeClicked(card: Card) {
+        if (pickingSuitAt !== null) {
+            return false;
+        }
         if (selectedCardsIds.includes(card.id)) {
             const filteredCardsIds = selectedCardsIds.filter((id) => id !== card.id);
             if (!filteredCardsIds.length) {
@@ -87,3 +90,5 @@ export function useCardSelection({ hand, topCard, currentSuit, onPlay }: Params)
         clearSelection,
     };
 }
+
+export type CardSelection = ReturnType<typeof useCardSelection>;

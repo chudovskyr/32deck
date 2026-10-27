@@ -1,0 +1,52 @@
+import type { Card as CardType } from '../deck';
+import type { CardSelection } from '../hooks/useCardSelection';
+import { Card } from './Card';
+import { SuitPicker } from './SuitPicker';
+
+type Props = {
+    cards: CardType[];
+    isMyTurn: boolean;
+    selection: CardSelection;
+};
+
+export function Hand({ cards, isMyTurn, selection }: Props) {
+    const suitPicker = (
+        <SuitPicker onPick={selection.pickSuit} onCancel={selection.clearSelection} />
+    );
+
+    return (
+        <div>
+            <ul>
+                {cards.map((card) => {
+                    const selectedIndex = selection.selectedCardsIds.indexOf(card.id);
+                    return (
+                        <li key={card.id}>
+                            <Card
+                                card={card}
+                                onClick={
+                                    isMyTurn && selection.canBeClicked(card)
+                                        ? () => selection.handleCardClick(card)
+                                        : undefined
+                                }
+                            />
+                            {selectedIndex !== -1 && selection.pickingSuitAt !== 'card' && (
+                                <span>(Selected {selectedIndex + 1})</span>
+                            )}
+                            {selection.pickingSuitAt === 'card' &&
+                                selectedIndex === 0 &&
+                                suitPicker}
+                        </li>
+                    );
+                })}
+            </ul>
+            <div>
+                {selection.selectedCardsIds.length > 0 && selection.pickingSuitAt === null && (
+                    <button onClick={selection.handlePlayButtonClick}>
+                        {selection.selectedRank === 'ober' ? 'Pick suit' : 'Play cards'}
+                    </button>
+                )}
+                {selection.pickingSuitAt === 'playButton' && suitPicker}
+            </div>
+        </div>
+    );
+}

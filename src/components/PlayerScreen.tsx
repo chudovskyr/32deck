@@ -1,7 +1,7 @@
 import { type Move, type PlayerView } from '../game';
 import { Card } from './Card';
+import { Hand } from './Hand';
 import { Opponent } from './Opponent';
-import { SuitPicker } from './SuitPicker';
 import { useCardSelection } from '../hooks/useCardSelection';
 
 type Phase = 'playing' | 'roundOver' | 'gameOver';
@@ -92,51 +92,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
             {phase === 'roundOver' && <button onClick={onNextRound}>Start next round</button>}
             {phase === 'gameOver' && <button onClick={onNewGame}>Start new game</button>}
 
-            {/* my hand */}
-            <div>
-                <ul>
-                    {myHand.map((card) => (
-                        <li key={card.id}>
-                            <Card
-                                card={card}
-                                onClick={
-                                    isMyTurn &&
-                                    selection.pickingSuitAt === null &&
-                                    selection.canBeClicked(card)
-                                        ? () => selection.handleCardClick(card)
-                                        : undefined
-                                }
-                            />
-                            {selection.selectedCardsIds.indexOf(card.id) !== -1 &&
-                                selection.pickingSuitAt !== 'card' && (
-                                    <span>
-                                        (Selected {selection.selectedCardsIds.indexOf(card.id) + 1})
-                                    </span>
-                                )}
-                            {selection.pickingSuitAt === 'card' &&
-                                card.id === selection.selectedCardsIds[0] && (
-                                    <SuitPicker
-                                        onPick={selection.pickSuit}
-                                        onCancel={selection.clearSelection}
-                                    />
-                                )}
-                        </li>
-                    ))}
-                </ul>
-                <div>
-                    {selection.selectedCardsIds.length > 0 && selection.pickingSuitAt === null && (
-                        <button onClick={selection.handlePlayButtonClick}>
-                            {selection.selectedRank === 'ober' ? 'Pick suit' : 'Play cards'}
-                        </button>
-                    )}
-                    {selection.pickingSuitAt === 'playButton' && (
-                        <SuitPicker
-                            onPick={selection.pickSuit}
-                            onCancel={selection.clearSelection}
-                        />
-                    )}
-                </div>
-            </div>
+            <Hand cards={myHand} isMyTurn={isMyTurn} selection={selection} />
         </section>
     );
 }
