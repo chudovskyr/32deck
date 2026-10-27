@@ -34,6 +34,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
         currentPlayerId,
         roundLoserId,
         gameLoserId,
+        pending,
     } = playerView;
 
     const phase = getPhase(playerView);
@@ -46,6 +47,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
         onPlay: (playedCardsIds, suit) => {
             onMove({ playerId: myId, type: 'play', playedCardsIds, chosenSuit: suit });
         },
+        pending,
     });
 
     function drawCard() {
