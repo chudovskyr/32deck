@@ -25,6 +25,7 @@ export interface RoundView {
     currentPlayerId: string;
 
     pending: Pending;
+    playableCardIds: string[]; // cards from my hand that can go on the table now, empty if not my turn
     canDraw: boolean;
     canSkip: boolean;
 }
@@ -86,6 +87,8 @@ export function getRoundLoser(round: RoundState): string | null {
 export function getRoundView(state: RoundState, playerId: string): RoundView {
     const { playPile, drawPile, currentSuit, hands, currentPlayerIndex, playersOrder, pending } =
         state;
+    const topCard = playPile.at(-1)!;
+    const isMyTurn = !getRoundLoser(state) && playersOrder[currentPlayerIndex] === playerId;
 
     return {
         myId: playerId,
@@ -95,13 +98,18 @@ export function getRoundView(state: RoundState, playerId: string): RoundView {
         currentSuit,
         currentPlayerId: playersOrder[currentPlayerIndex],
         pending,
+        playableCardIds: isMyTurn
+            ? hands[playerId]
+                  .filter((card) => isPlayable({ card, topCard, currentSuit, pending }))
+                  .map((card) => card.id)
+            : [],
         canDraw: !getMoveError(state, { playerId, type: 'draw' }),
         canSkip: !getMoveError(state, { playerId, type: 'skip' }),
     };
 }
 
 // can this card go on the table
-export function isPlayable({
+function isPlayable({
     card,
     topCard,
     currentSuit,

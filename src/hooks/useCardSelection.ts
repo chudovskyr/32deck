@@ -1,16 +1,13 @@
 import { useState } from 'react';
 import type { Card, Suit } from '../deck';
-import { isPlayable, type Pending } from '../engine';
 
 type Params = {
     hand: Card[];
-    topCard: Card;
-    currentSuit: Suit;
+    playableCardIds: string[];
     onPlay: (cardIds: string[], suit?: Suit) => void;
-    pending: Pending;
 };
 
-export function useCardSelection({ hand, topCard, currentSuit, onPlay, pending }: Params) {
+export function useCardSelection({ hand, playableCardIds, onPlay }: Params) {
     const [selectedCardsIds, setSelectedCardsIds] = useState<string[]>([]);
     const [isPickingSuit, setIsPickingSuit] = useState(false);
 
@@ -43,13 +40,13 @@ export function useCardSelection({ hand, topCard, currentSuit, onPlay, pending }
             if (!filteredCardsIds.length) {
                 return true;
             }
-            const firstCard = hand.find((c) => c.id === filteredCardsIds[0])!;
-            return isPlayable({ card: firstCard, topCard, currentSuit, pending });
+            // the card that becomes first must still be playable
+            return playableCardIds.includes(filteredCardsIds[0]);
         }
         if (selectedCardsIds.length) {
             return selectedRank === card.rank;
         }
-        return isPlayable({ card, topCard, currentSuit, pending });
+        return playableCardIds.includes(card.id);
     }
 
     function handleCardClick(card: Card) {

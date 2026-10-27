@@ -34,7 +34,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
         currentPlayerId,
         roundLoserId,
         gameLoserId,
-        pending,
+        playableCardIds,
         canDraw,
         canSkip,
     } = playerView;
@@ -44,12 +44,10 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
 
     const selection = useCardSelection({
         hand: myHand,
-        topCard: playPileTop.at(-1)!,
-        currentSuit,
+        playableCardIds,
         onPlay: (playedCardsIds, suit) => {
             onMove({ playerId: myId, type: 'play', playedCardsIds, chosenSuit: suit });
         },
-        pending,
     });
 
     function drawCard() {
