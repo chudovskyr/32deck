@@ -1,5 +1,6 @@
-import { createDeck, shuffleCards, type Card, type Suit } from './deck.ts';
+import { createDeck, shuffleCards, type Card, type Rank, type Suit } from './deck.ts';
 
+// null or count >= 1, count is never 0
 export type Pending = { type: 'draws' | 'skips'; count: number } | null;
 
 export interface RoundState {
@@ -24,6 +25,8 @@ export interface RoundView {
     currentPlayerId: string;
 
     pending: Pending;
+    canDraw: boolean;
+    canSkip: boolean;
 }
 
 export type Move = { playerId: string } & (
@@ -60,19 +63,6 @@ export function createRound(
     const playPile = [deck.pop()!];
     const topCard = playPile[0];
 
-    let pending: Pending = null;
-    if (topCard.rank === '7') {
-        pending = {
-            type: 'draws',
-            count: 3,
-        };
-    } else if (topCard.rank === 'ace') {
-        pending = {
-            type: 'skips',
-            count: 1,
-        };
-    }
-
     return {
         playPile,
         drawPile: deck,
@@ -82,7 +72,8 @@ export function createRound(
         hands,
         currentPlayerIndex: playersOrder.indexOf(startingPlayerId),
 
-        pending,
+        // the starting card's effect applies to the first player
+        pending: getPending(topCard.rank, 1, null),
     };
 }
 
@@ -121,17 +112,30 @@ export function isPlayable({
     currentSuit: Suit;
     pending: Pending;
 }): boolean {
-    if (pending?.type === 'draws' && pending.count > 0) {
+    if (pending?.type === 'draws') {
         return card.rank === '7';
     }
-    if (pending?.type === 'skips' && pending.count > 0) {
+    if (pending?.type === 'skips') {
         return card.rank === 'ace';
     }
     return card.rank === 'ober' || card.suit === currentSuit || card.rank === topCard.rank;
 }
 
-// there is something to draw, possibly after reshuffling the play pile
-function canDraw({ drawPile, playPile }: RoundState): boolean {
+// pending effect after `count` cards of `cardsCount` are played on top of `prev`
+function getPending(rank: Rank, cardsCount: number, prev: Pending): Pending {
+    if (rank === '7') {
+        const prevDraws = prev?.type === 'draws' ? prev.count : 0;
+        return { type: 'draws', count: prevDraws + 3 * cardsCount };
+    }
+    if (rank === 'ace') {
+        // a skipped player who plays aces isn't skipped, the remaining skips carry on
+        const prevSkips = prev?.type === 'skips' ? prev.count - 1 : 0;
+        return { type: 'skips', count: prevSkips + cardsCount };
+    }
+    return null;
+}
+
+function hasCardsToDraw({ drawPile, playPile }: RoundState): boolean {
     return drawPile.length > 0 || playPile.length > 1;
 }
 
@@ -151,10 +155,10 @@ export function getMoveError(state: RoundState, move: Move): string | null {
     }
 
     if (move.type === 'skip') {
-        if (pending?.type === 'skips' && pending.count > 0) {
+        if (pending?.type === 'skips') {
             return null;
         }
-        if (canDraw(state)) {
+        if (hasCardsToDraw(state)) {
             return "Can't skip, you can still draw";
         }
         const hasPlayableCards = hand.some((card) =>
@@ -164,10 +168,10 @@ export function getMoveError(state: RoundState, move: Move): string | null {
     }
 
     if (move.type === 'draw') {
-        if (pending?.type === 'skips' && pending.count > 0) {
+        if (pending?.type === 'skips') {
             return 'Play an ace or skip';
         }
-        if (!canDraw(state)) {
+        if (!hasCardsToDraw(state)) {
             return 'No cards left to draw';
         }
         return null;
@@ -199,10 +203,10 @@ export function getMoveError(state: RoundState, move: Move): string | null {
     }
 
     if (!isPlayable({ card: firstCard, topCard, currentSuit, pending })) {
-        if (pending?.type === 'draws' && pending.count > 0) {
+        if (pending?.type === 'draws') {
             return 'Play a 7 or draw';
         }
-        if (pending?.type === 'skips' && pending.count > 0) {
+        if (pending?.type === 'skips') {
             return 'Play an ace or skip';
         }
         return `${firstCard.id} doesn't match the table`;
@@ -262,7 +266,7 @@ function applyDraw(state: RoundState): RoundState {
 
     // refill before each card, 7 can empty the draw pile midway
     for (let i = 0; i < cardsToDraw; i++) {
-        if (!canDraw(state)) {
+        if (!hasCardsToDraw(state)) {
             break;
         }
         if (!drawPile.length) {
@@ -299,44 +303,21 @@ function applyPlay(state: RoundState, move: Extract<Move, { type: 'play' }>): Ro
 
     const hand = hands[playersOrder[currentPlayerIndex]];
 
-    let newPendingDraws = pending?.type === 'draws' ? pending.count : 0;
-    let newPendingSkips = pending?.type === 'skips' ? pending.count : 0;
-
     for (const cardId of playedCardsIds) {
         const cardIndex = hand.findIndex((card) => card.id === cardId);
         if (cardIndex === -1) {
             throw new Error(`Card ${cardId} not found`);
         }
         const [cardToPlay] = hand.splice(cardIndex, 1);
-
-        if (cardToPlay.rank === '7') {
-            newPendingDraws += 3;
-        }
-
-        if (cardToPlay.rank === 'ace') {
-            newPendingSkips += 1;
-        }
-
         playPile.push(cardToPlay);
     }
 
-    let newPending: Pending = null;
-    if (newPendingDraws) {
-        newPending = {
-            type: 'draws',
-            count: newPendingDraws,
-        };
-    } else if (newPendingSkips) {
-        newPending = {
-            type: 'skips',
-            count: (pending?.count ?? 0) > 0 ? newPendingSkips - 1 : newPendingSkips,
-        };
-    }
+    const topCard = playPile.at(-1)!;
 
     return {
         ...state,
-        currentSuit: move.chosenSuit ?? playPile.at(-1)!.suit,
-        pending: newPending,
+        currentSuit: move.chosenSuit ?? topCard.suit,
+        pending: getPending(topCard.rank, playedCardsIds.length, pending),
         currentPlayerIndex: getNextPlayerIndex(state),
     };
 }
