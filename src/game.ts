@@ -8,7 +8,7 @@ import {
     type RoundView,
 } from './engine.ts';
 
-export { isPlayable, type Move } from './engine.ts';
+export { type Move, type Pending } from './engine.ts';
 
 export interface Player {
     id: string;

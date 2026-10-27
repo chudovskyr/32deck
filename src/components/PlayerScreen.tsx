@@ -34,6 +34,9 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
         currentPlayerId,
         roundLoserId,
         gameLoserId,
+        playableCardIds,
+        canDraw,
+        canSkip,
     } = playerView;
 
     const phase = getPhase(playerView);
@@ -41,8 +44,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
 
     const selection = useCardSelection({
         hand: myHand,
-        topCard: playPileTop.at(-1)!,
-        currentSuit,
+        playableCardIds,
         onPlay: (playedCardsIds, suit) => {
             onMove({ playerId: myId, type: 'play', playedCardsIds, chosenSuit: suit });
         },
@@ -51,6 +53,11 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
     function drawCard() {
         selection.clearSelection();
         onMove({ playerId: myId, type: 'draw' });
+    }
+
+    function skipTurn() {
+        selection.clearSelection();
+        onMove({ playerId: myId, type: 'skip' });
     }
 
     function getLoserName(loserId: string | null) {
@@ -79,7 +86,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
 
             <div>
                 <Card
-                    onClick={isMyTurn && selection.pickingSuitAt === null ? drawCard : undefined}
+                    onClick={canDraw && selection.pickingSuitAt === null ? drawCard : undefined}
                 />
                 <div>
                     {playPileTop.map((card) => (
@@ -87,6 +94,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                     ))}
                 </div>
                 <p>Suit: {currentSuit}</p>
+                {canSkip && <button onClick={skipTurn}>Skip</button>}
             </div>
 
             {phase === 'roundOver' && <button onClick={onNextRound}>Start next round</button>}
