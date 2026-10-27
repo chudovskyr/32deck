@@ -104,6 +104,8 @@ export function getRoundView(state: RoundState, playerId: string): RoundView {
         currentSuit,
         currentPlayerId: playersOrder[currentPlayerIndex],
         pending,
+        canDraw: !getMoveError(state, { playerId, type: 'draw' }),
+        canSkip: !getMoveError(state, { playerId, type: 'skip' }),
     };
 }
 
