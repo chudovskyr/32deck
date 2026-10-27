@@ -1,9 +1,8 @@
-import { useState } from 'react';
-import type { Card as CardType, Suit } from '../deck';
-import { isPlayable, type Move, type PlayerView } from '../game';
+import { type Move, type PlayerView } from '../game';
 import { Card } from './Card';
 import { Opponent } from './Opponent';
 import { SuitPicker } from './SuitPicker';
+import { useCardSelection } from '../hooks/useCardSelection';
 
 type Phase = 'playing' | 'roundOver' | 'gameOver';
 
@@ -37,86 +36,25 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
         gameLoserId,
     } = playerView;
 
-    const [selectedCardsIds, setSelectedCardsIds] = useState<string[]>([]);
-    const [isPickingSuit, setIsPickingSuit] = useState(false);
-
     const phase = getPhase(playerView);
-    const rankInSelectedCards = myHand.find((c) => c.id === selectedCardsIds[0])?.rank || null;
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;
-    const topCard = playPileTop.at(-1)!;
-    const suitPickerPlace: 'card' | 'playButton' =
-        myHand.filter((card) => card.rank === 'ober').length > 1 ? 'playButton' : 'card';
-    const isSuitPickingOnCard = isPickingSuit && suitPickerPlace === 'card';
-    const isSuitPickingOnButton = isPickingSuit && suitPickerPlace === 'playButton';
 
-    function getLoserName(loserId: string | null) {
-        return loserId === myId ? 'You' : opponents.find((o) => o.id === loserId)?.name;
-    }
-
-    function playCards(cardIds: string[], suit?: Suit) {
-        setIsPickingSuit(false);
-        setSelectedCardsIds([]);
-        onMove({ playerId: myId, type: 'play', playedCardsIds: cardIds, chosenSuit: suit });
-    }
+    const selection = useCardSelection({
+        hand: myHand,
+        topCard: playPileTop.at(-1)!,
+        currentSuit,
+        onPlay: (playedCardsIds, suit) => {
+            onMove({ playerId: myId, type: 'play', playedCardsIds, chosenSuit: suit });
+        },
+    });
 
     function drawCard() {
-        setIsPickingSuit(false);
-        setSelectedCardsIds([]);
+        selection.clearSelection();
         onMove({ playerId: myId, type: 'draw' });
     }
 
-    function cancelSuitPicking() {
-        setIsPickingSuit(false);
-        if (isSuitPickingOnCard) {
-            setSelectedCardsIds([]);
-        }
-    }
-
-    function pickSuit(suit: Suit) {
-        playCards(selectedCardsIds, suit);
-    }
-
-    function canBeClicked(card: CardType) {
-        if (selectedCardsIds.includes(card.id)) {
-            const filteredCardsIds = selectedCardsIds.filter((id) => id !== card.id);
-            if (!filteredCardsIds.length) {
-                return true;
-            }
-            const firstCard = myHand.find((c) => c.id === filteredCardsIds[0])!;
-            return isPlayable(firstCard, topCard, currentSuit);
-        }
-        if (selectedCardsIds.length) {
-            return rankInSelectedCards === card.rank;
-        }
-        return isPlayable(card, topCard, currentSuit);
-    }
-
-    function handleCardClick(card: CardType) {
-        if (selectedCardsIds.includes(card.id)) {
-            setSelectedCardsIds((selectedIds) => selectedIds.filter((id) => id !== card.id));
-            return;
-        }
-
-        if (selectedCardsIds.length || myHand.filter((c) => c.rank === card.rank).length > 1) {
-            setSelectedCardsIds((selectedIds) => [...selectedIds, card.id]);
-            return;
-        }
-
-        if (card.rank === 'ober') {
-            setSelectedCardsIds([card.id]);
-            setIsPickingSuit(true);
-            return;
-        }
-
-        playCards([card.id]);
-    }
-
-    function handlePlayButtonClick() {
-        if (rankInSelectedCards === 'ober') {
-            setIsPickingSuit(true);
-        } else {
-            playCards(selectedCardsIds);
-        }
+    function getLoserName(loserId: string | null) {
+        return loserId === myId ? 'You' : opponents.find((o) => o.id === loserId)?.name;
     }
 
     return (
@@ -140,7 +78,9 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
             </ul>
 
             <div>
-                <Card onClick={isMyTurn && !isPickingSuit ? drawCard : undefined} />
+                <Card
+                    onClick={isMyTurn && selection.pickingSuitAt === null ? drawCard : undefined}
+                />
                 <div>
                     {playPileTop.map((card) => (
                         <Card key={card.id} card={card} />
@@ -160,28 +100,40 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                             <Card
                                 card={card}
                                 onClick={
-                                    isMyTurn && !isPickingSuit && canBeClicked(card)
-                                        ? () => handleCardClick(card)
+                                    isMyTurn &&
+                                    selection.pickingSuitAt === null &&
+                                    selection.canBeClicked(card)
+                                        ? () => selection.handleCardClick(card)
                                         : undefined
                                 }
                             />
-                            {selectedCardsIds.indexOf(card.id) !== -1 && !isSuitPickingOnCard && (
-                                <span>(Selected {selectedCardsIds.indexOf(card.id) + 1})</span>
-                            )}
-                            {isSuitPickingOnCard && card.id === selectedCardsIds[0] && (
-                                <SuitPicker onPick={pickSuit} onCancel={cancelSuitPicking} />
-                            )}
+                            {selection.selectedCardsIds.indexOf(card.id) !== -1 &&
+                                selection.pickingSuitAt !== 'card' && (
+                                    <span>
+                                        (Selected {selection.selectedCardsIds.indexOf(card.id) + 1})
+                                    </span>
+                                )}
+                            {selection.pickingSuitAt === 'card' &&
+                                card.id === selection.selectedCardsIds[0] && (
+                                    <SuitPicker
+                                        onPick={selection.pickSuit}
+                                        onCancel={selection.clearSelection}
+                                    />
+                                )}
                         </li>
                     ))}
                 </ul>
                 <div>
-                    {selectedCardsIds.length > 0 && !isPickingSuit && (
-                        <button onClick={handlePlayButtonClick}>
-                            {rankInSelectedCards === 'ober' ? 'Pick suit' : 'Play cards'}
+                    {selection.selectedCardsIds.length > 0 && selection.pickingSuitAt === null && (
+                        <button onClick={selection.handlePlayButtonClick}>
+                            {selection.selectedRank === 'ober' ? 'Pick suit' : 'Play cards'}
                         </button>
                     )}
-                    {isSuitPickingOnButton && (
-                        <SuitPicker onPick={pickSuit} onCancel={cancelSuitPicking} />
+                    {selection.pickingSuitAt === 'playButton' && (
+                        <SuitPicker
+                            onPick={selection.pickSuit}
+                            onCancel={selection.clearSelection}
+                        />
                     )}
                 </div>
             </div>
