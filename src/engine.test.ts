@@ -270,6 +270,100 @@ describe('getMoveError', () => {
         expect(error).toBe(`${playedCardId} doesn't match the table`);
     });
 
+    test.each<{ match: string; playedCardId: Card['id'] }>([
+        { match: 'current suit', playedCardId: 'hearts-8' },
+        { match: 'top card rank', playedCardId: 'leaves-9' },
+    ])('accepts play if card matches the $match', ({ playedCardId }) => {
+        const round = makeRound({
+            hands: {
+                a: [card(playedCardId)],
+                b: [card('bells-8')],
+                c: [card('acorns-8')],
+            },
+        });
+
+        const error = getMoveError(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: [playedCardId],
+        });
+
+        expect(error).toBe(null);
+    });
+
+    test('accepts an ober with a chosen suit on any card', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('acorns-ober')],
+                b: [card('bells-8')],
+                c: [card('acorns-8')],
+            },
+        });
+
+        const error = getMoveError(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: ['acorns-ober'],
+            chosenSuit: 'leaves',
+        });
+
+        expect(error).toBe(null);
+    });
+
+    test('accepts play of several cards of the same rank', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('hearts-8'), card('leaves-8')],
+                b: [card('bells-8')],
+                c: [card('acorns-8')],
+            },
+        });
+
+        const error = getMoveError(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: ['hearts-8', 'leaves-8'],
+        });
+
+        expect(error).toBe(null);
+    });
+
+    test('accepts play if card matches the suit chosen by an ober', () => {
+        const round = makeRound({
+            playPile: [card('hearts-ober')],
+            currentSuit: 'bells',
+            hands: {
+                a: [card('bells-8')],
+                b: [card('acorns-8')],
+                c: [card('leaves-8')],
+            },
+        });
+
+        const error = getMoveError(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: ['bells-8'],
+        });
+
+        expect(error).toBe(null);
+    });
+
+    test("rejects play if card matches the ober's suit instead of the chosen suit", () => {
+        const round = makeRound({
+            playPile: [card('hearts-ober')],
+            currentSuit: 'bells',
+        });
+
+        const playedCardId = 'hearts-8';
+        const error = getMoveError(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: [playedCardId],
+        });
+
+        expect(error).toBe(`${playedCardId} doesn't match the table`);
+    });
+
     test('rejects non-7 cards if draws are pending', () => {
         const round = makeRound({
             playPile: [card('bells-7')],
