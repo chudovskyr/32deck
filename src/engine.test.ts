@@ -1,6 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import type { Card, Rank, Suit } from './deck.ts';
-import { applyMove, getMoveError, type Move, type RoundState } from './engine.ts';
+import {
+    applyMove,
+    createRound,
+    getMoveError,
+    getRoundLoser,
+    getRoundView,
+    type Move,
+    type RoundState,
+} from './engine.ts';
 
 // 'hearts-7' transforms to { suit: 'hearts', rank: '7', id: 'hearts-7' }
 function card(id: Card['id']): Card {
@@ -879,6 +887,154 @@ describe('applyMove', () => {
 
         expect(newRound).toMatchObject({
             currentPlayerIndex: 0,
+        });
+    });
+});
+
+describe('createRound', () => {
+    test('deals the cards to the players, play pile and the draw pile', () => {
+        const round = createRound(
+            [
+                { id: 'a', cardsToDeal: 5 },
+                { id: 'b', cardsToDeal: 3 },
+            ],
+            'a',
+        );
+
+        expect(round.hands.a).toHaveLength(5);
+        expect(round.hands.b).toHaveLength(3);
+        expect(round.playPile).toHaveLength(1);
+        expect(round.drawPile).toHaveLength(23);
+    });
+
+    test('deals every card of the deck exactly once', () => {
+        const round = createRound(
+            [
+                { id: 'a', cardsToDeal: 5 },
+                { id: 'b', cardsToDeal: 3 },
+            ],
+            'a',
+        );
+
+        const allCards = [...round.hands.a, ...round.hands.b, ...round.playPile, ...round.drawPile];
+        const uniqueIds = new Set(allCards.map((card) => card.id));
+
+        expect(uniqueIds.size).toBe(32);
+    });
+
+    test('starts with the starting player and the suit of the top card', () => {
+        const round = createRound(
+            [
+                { id: 'a', cardsToDeal: 5 },
+                { id: 'b', cardsToDeal: 3 },
+            ],
+            'b',
+        );
+
+        expect(round).toMatchObject({
+            playersOrder: ['a', 'b'],
+            currentPlayerIndex: 1,
+            currentSuit: round.playPile[0].suit,
+        });
+    });
+
+    test('throws if the starting player is not in the round', () => {
+        expect(() => createRound([{ id: 'a', cardsToDeal: 5 }], 'x')).toThrow(
+            'Starting player x is not in the round',
+        );
+    });
+
+    test('throws if there are not enough cards to deal', () => {
+        const players = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, cardsToDeal: 7 }));
+
+        expect(() => createRound(players, 'a')).toThrow('Not enough cards in the deck');
+    });
+
+    test('throws if no card is left for the play pile', () => {
+        const players = ['a', 'b', 'c', 'd'].map((id) => ({ id, cardsToDeal: 8 }));
+
+        expect(() => createRound(players, 'a')).toThrow('No cards left in the deck');
+    });
+});
+
+describe('getRoundLoser', () => {
+    test('returns null when all players have cards', () => {
+        const round = makeRound();
+
+        expect(getRoundLoser(round)).toBe(null);
+    });
+
+    test('returns null when more than one have cards', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('hearts-8')],
+                b: [],
+                c: [card('acorns-8')],
+            },
+        });
+
+        expect(getRoundLoser(round)).toBe(null);
+    });
+
+    test('returns the only player with cards left', () => {
+        const round = makeRound({
+            hands: {
+                a: [],
+                b: [card('bells-8')],
+                c: [],
+            },
+        });
+
+        expect(getRoundLoser(round)).toBe('b');
+    });
+});
+
+describe('getRoundView', () => {
+    test('lists only the playable cards from my hand', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('hearts-8'), card('leaves-9'), card('acorns-10')],
+                b: [card('bells-8')],
+                c: [card('acorns-8')],
+            },
+        });
+
+        const view = getRoundView(round, 'a');
+
+        expect(view).toMatchObject({
+            playableCardIds: expect.arrayContaining(['hearts-8', 'leaves-9']),
+        });
+    });
+
+    test('lists no playable cards if it is not my turn', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('hearts-8')],
+                b: [card('hearts-10')],
+                c: [card('acorns-8')],
+            },
+        });
+
+        const view = getRoundView(round, 'b');
+
+        expect(view).toMatchObject({
+            playableCardIds: [],
+        });
+    });
+
+    test('lists no playable cards if the round is over', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('hearts-8')],
+                b: [],
+                c: [],
+            },
+        });
+
+        const view = getRoundView(round, 'a');
+
+        expect(view).toMatchObject({
+            playableCardIds: [],
         });
     });
 });
