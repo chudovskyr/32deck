@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Card, Rank, Suit } from './deck.ts';
-import { applyMove, getMoveError, type RoundState } from './engine.ts';
+import { applyMove, getMoveError, type Move, type RoundState } from './engine.ts';
 
 // 'hearts-7' transforms to { suit: 'hearts', rank: '7', id: 'hearts-7' }
 function card(id: Card['id']): Card {
@@ -68,19 +68,6 @@ describe('getMoveError', () => {
         expect(error).toBe("Can't skip, you can still draw");
     });
 
-    test('rejects skip if nothing to draw but a card is playable', () => {
-        const round = makeRound({
-            drawPile: [],
-        });
-
-        const error = getMoveError(round, {
-            playerId: 'a',
-            type: 'skip',
-        });
-
-        expect(error).toBe("Can't skip, you have a playable card");
-    });
-
     test('rejects skip if draws are pending and cards can be drawn', () => {
         const round = makeRound({
             pending: {
@@ -97,11 +84,9 @@ describe('getMoveError', () => {
         expect(error).toBe("Can't skip, you can still draw");
     });
 
-    test('accepts skip if nothing to draw and no card is playable', () => {
+    test('rejects skip if nothing to draw but a card is playable', () => {
         const round = makeRound({
             drawPile: [],
-            playPile: [card('bells-9')],
-            currentSuit: 'bells',
         });
 
         const error = getMoveError(round, {
@@ -109,32 +94,13 @@ describe('getMoveError', () => {
             type: 'skip',
         });
 
-        expect(error).toBe(null);
+        expect(error).toBe("Can't skip, you have a playable card");
     });
 
-    test('accepts skip if draws are pending, nothing to draw and no 7 in hand', () => {
+    test('rejects skip if draws are pending, draw pile empty and a 7 is playable', () => {
         const round = makeRound({
-            drawPile: [],
             playPile: [card('bells-7')],
-            currentSuit: 'bells',
-            pending: {
-                type: 'draws',
-                count: 3,
-            },
-        });
-
-        const error = getMoveError(round, {
-            playerId: 'a',
-            type: 'skip',
-        });
-
-        expect(error).toBe(null);
-    });
-
-    test('rejects skip if draws are pending and nothing to draw but a 7 in hand', () => {
-        const round = makeRound({
             drawPile: [],
-            playPile: [card('bells-7')],
             currentSuit: 'bells',
             pending: {
                 type: 'draws',
@@ -155,6 +121,58 @@ describe('getMoveError', () => {
         expect(error).toBe("Can't skip, you have a playable card");
     });
 
+    test('accepts skip if skips are pending', () => {
+        const round = makeRound({
+            playPile: [card('bells-ace')],
+            currentSuit: 'bells',
+            pending: {
+                type: 'skips',
+                count: 1,
+            },
+        });
+
+        const error = getMoveError(round, {
+            playerId: 'a',
+            type: 'skip',
+        });
+
+        expect(error).toBe(null);
+    });
+
+    test('accepts skip if nothing to draw and no card is playable', () => {
+        const round = makeRound({
+            drawPile: [],
+            playPile: [card('bells-9')],
+            currentSuit: 'bells',
+        });
+
+        const error = getMoveError(round, {
+            playerId: 'a',
+            type: 'skip',
+        });
+
+        expect(error).toBe(null);
+    });
+
+    test('accepts skip if draws are pending but nothing to draw or play', () => {
+        const round = makeRound({
+            drawPile: [],
+            playPile: [card('bells-7')],
+            currentSuit: 'bells',
+            pending: {
+                type: 'draws',
+                count: 3,
+            },
+        });
+
+        const error = getMoveError(round, {
+            playerId: 'a',
+            type: 'skip',
+        });
+
+        expect(error).toBe(null);
+    });
+
     test('accepts draw if draw pile is empty but play pile can be reshuffled', () => {
         const round = makeRound({
             drawPile: [],
@@ -167,6 +185,19 @@ describe('getMoveError', () => {
         });
 
         expect(error).toBe(null);
+    });
+
+    test('rejects draw if nothing to draw', () => {
+        const round = makeRound({
+            drawPile: [],
+        });
+
+        const error = getMoveError(round, {
+            playerId: 'a',
+            type: 'draw',
+        });
+
+        expect(error).toBe('No cards left to draw');
     });
 
     test('rejects draw if skips are pending', () => {
@@ -183,19 +214,6 @@ describe('getMoveError', () => {
         });
 
         expect(error).toBe('Play an ace or skip');
-    });
-
-    test('rejects draw if nothing to draw', () => {
-        const round = makeRound({
-            drawPile: [],
-        });
-
-        const error = getMoveError(round, {
-            playerId: 'a',
-            type: 'draw',
-        });
-
-        expect(error).toBe('No cards left to draw');
     });
 
     test('rejects play if no cards are played', () => {
@@ -254,22 +272,6 @@ describe('getMoveError', () => {
         expect(error).toBe("Cards don't match in rank");
     });
 
-    test('rejects play if card matches neither the current suit nor the top card rank', () => {
-        const round = makeRound({
-            playPile: [card('bells-9')],
-            currentSuit: 'bells',
-        });
-
-        const playedCardId = 'hearts-8';
-        const error = getMoveError(round, {
-            playerId: 'a',
-            type: 'play',
-            playedCardsIds: [playedCardId],
-        });
-
-        expect(error).toBe(`${playedCardId} doesn't match the table`);
-    });
-
     test.each<{ match: string; playedCardId: Card['id'] }>([
         { match: 'current suit', playedCardId: 'hearts-8' },
         { match: 'top card rank', playedCardId: 'leaves-9' },
@@ -291,6 +293,40 @@ describe('getMoveError', () => {
         expect(error).toBe(null);
     });
 
+    test('accepts play of several cards of the same rank', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('hearts-8'), card('leaves-8')],
+                b: [card('bells-8')],
+                c: [card('acorns-8')],
+            },
+        });
+
+        const error = getMoveError(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: ['hearts-8', 'leaves-8'],
+        });
+
+        expect(error).toBe(null);
+    });
+
+    test('rejects play if card matches neither suit nor rank', () => {
+        const round = makeRound({
+            playPile: [card('bells-9')],
+            currentSuit: 'bells',
+        });
+
+        const playedCardId = 'hearts-8';
+        const error = getMoveError(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: [playedCardId],
+        });
+
+        expect(error).toBe(`${playedCardId} doesn't match the table`);
+    });
+
     test('accepts an ober with a chosen suit on any card', () => {
         const round = makeRound({
             hands: {
@@ -305,24 +341,6 @@ describe('getMoveError', () => {
             type: 'play',
             playedCardsIds: ['acorns-ober'],
             chosenSuit: 'leaves',
-        });
-
-        expect(error).toBe(null);
-    });
-
-    test('accepts play of several cards of the same rank', () => {
-        const round = makeRound({
-            hands: {
-                a: [card('hearts-8'), card('leaves-8')],
-                b: [card('bells-8')],
-                c: [card('acorns-8')],
-            },
-        });
-
-        const error = getMoveError(round, {
-            playerId: 'a',
-            type: 'play',
-            playedCardsIds: ['hearts-8', 'leaves-8'],
         });
 
         expect(error).toBe(null);
@@ -348,7 +366,7 @@ describe('getMoveError', () => {
         expect(error).toBe(null);
     });
 
-    test("rejects play if card matches the ober's suit instead of the chosen suit", () => {
+    test('rejects play matching the ober suit instead of the chosen suit', () => {
         const round = makeRound({
             playPile: [card('hearts-ober')],
             currentSuit: 'bells',
@@ -364,6 +382,37 @@ describe('getMoveError', () => {
         expect(error).toBe(`${playedCardId} doesn't match the table`);
     });
 
+    test('rejects an ober without a chosen suit', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('hearts-ober')],
+                b: [card('bells-8')],
+                c: [card('acorns-8')],
+            },
+        });
+
+        const error = getMoveError(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: ['hearts-ober'],
+        });
+
+        expect(error).toBe('Choose a suit for the ober');
+    });
+
+    test('rejects a chosen suit on a non-ober card', () => {
+        const round = makeRound();
+
+        const error = getMoveError(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: ['hearts-8'],
+            chosenSuit: 'acorns',
+        });
+
+        expect(error).toBe('Only an ober can change the suit');
+    });
+
     test('rejects non-7 cards if draws are pending', () => {
         const round = makeRound({
             playPile: [card('bells-7')],
@@ -372,12 +421,19 @@ describe('getMoveError', () => {
                 count: 3,
             },
             currentSuit: 'bells',
+            hands: {
+                a: [card('hearts-ober')],
+                b: [card('bells-8')],
+                c: [card('acorns-8')],
+            },
         });
 
+        // an ober is otherwise always playable
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
+            playedCardsIds: ['hearts-ober'],
+            chosenSuit: 'leaves',
         });
 
         expect(error).toBe('Play a 7 or draw');
@@ -447,8 +503,88 @@ describe('getMoveError', () => {
 
         expect(error).toBe(null);
     });
+});
 
-    test('rejects an ober without a chosen suit', () => {
+describe('applyMove', () => {
+    test('returns the same state for an invalid move', () => {
+        const round = makeRound();
+
+        const newRound = applyMove(round, {
+            playerId: 'b',
+            type: 'skip',
+        });
+
+        expect(newRound).toEqual(makeRound());
+    });
+
+    test.each<Move>([
+        { playerId: 'a', type: 'play', playedCardsIds: ['hearts-8'] },
+        { playerId: 'a', type: 'draw' },
+    ])('$type does not mutate the original state', (move) => {
+        // empty draw pile, so draw has to reshuffle the play pile
+        const round = makeRound({
+            drawPile: [],
+            playPile: [card('leaves-9'), card('hearts-9')],
+        });
+        const roundBefore = structuredClone(round);
+
+        applyMove(round, move);
+
+        expect(round).toEqual(roundBefore);
+    });
+
+    test('play moves a card from the hand to the play pile', () => {
+        const round = makeRound();
+
+        const newRound = applyMove(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: ['hearts-8'],
+        });
+
+        expect(newRound).toMatchObject({
+            hands: { a: [] },
+            playPile: [card('hearts-9'), card('hearts-8')],
+        });
+    });
+
+    test('play passes the turn to the next player', () => {
+        const round = makeRound();
+
+        const newRound = applyMove(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: ['hearts-8'],
+        });
+
+        expect(newRound).toMatchObject({
+            currentPlayerIndex: 1,
+        });
+    });
+
+    test('play stacks several cards in order, the last sets the suit', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('hearts-8'), card('leaves-8')],
+                b: [card('bells-8')],
+                c: [card('acorns-8')],
+            },
+        });
+
+        const newRound = applyMove(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: ['hearts-8', 'leaves-8'],
+        });
+
+        expect(newRound).toMatchObject({
+            hands: { a: [] },
+            playPile: [card('hearts-9'), card('hearts-8'), card('leaves-8')],
+            currentSuit: 'leaves',
+        });
+    });
+
+    test('ober sets the current suit to the chosen suit', () => {
         const round = makeRound({
             hands: {
                 a: [card('hearts-ober')],
@@ -457,30 +593,238 @@ describe('getMoveError', () => {
             },
         });
 
-        const error = getMoveError(round, {
+        const newRound = applyMove(round, {
             playerId: 'a',
             type: 'play',
             playedCardsIds: ['hearts-ober'],
+            chosenSuit: 'bells',
         });
 
-        expect(error).toBe('Choose a suit for the ober');
+        expect(newRound).toMatchObject({
+            currentSuit: 'bells',
+        });
     });
 
-    test('rejects a chosen suit on a non-ober card', () => {
-        const round = makeRound();
+    test('7 adds to pending draws', () => {
+        const round = makeRound({
+            playPile: [card('bells-7')],
+            currentSuit: 'bells',
+            pending: {
+                type: 'draws',
+                count: 3,
+            },
+            hands: {
+                a: [card('leaves-7')],
+                b: [card('bells-8')],
+                c: [card('acorns-8')],
+            },
+        });
 
-        const error = getMoveError(round, {
+        const newRound = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
-            chosenSuit: 'acorns',
+            playedCardsIds: ['leaves-7'],
         });
 
-        expect(error).toBe('Only an ober can change the suit');
+        expect(newRound).toMatchObject({
+            pending: { type: 'draws', count: 6 },
+        });
     });
-});
 
-describe('applyMove', () => {
+    test('several 7s add 3 draws each', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('hearts-7'), card('leaves-7')],
+                b: [card('bells-8')],
+                c: [card('acorns-8')],
+            },
+        });
+
+        const newRound = applyMove(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: ['hearts-7', 'leaves-7'],
+        });
+
+        expect(newRound).toMatchObject({
+            pending: { type: 'draws', count: 6 },
+        });
+    });
+
+    test('several aces add a skip each', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('hearts-ace'), card('leaves-ace')],
+                b: [card('bells-8')],
+                c: [card('acorns-8')],
+            },
+        });
+
+        const newRound = applyMove(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: ['hearts-ace', 'leaves-ace'],
+        });
+
+        expect(newRound).toMatchObject({
+            pending: { type: 'skips', count: 2 },
+        });
+    });
+
+    test('ace played by a skipped player passes the skip', () => {
+        const round = makeRound({
+            playPile: [card('bells-ace')],
+            currentSuit: 'bells',
+            pending: {
+                type: 'skips',
+                count: 2,
+            },
+            hands: {
+                a: [card('hearts-ace')],
+                b: [card('bells-8')],
+                c: [card('acorns-8')],
+            },
+        });
+
+        const newRound = applyMove(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: ['hearts-ace'],
+        });
+
+        expect(newRound).toMatchObject({
+            pending: { type: 'skips', count: 2 },
+            currentPlayerIndex: 1,
+        });
+    });
+
+    test('draw takes one card if no draws are pending', () => {
+        const round = makeRound();
+
+        const newRound = applyMove(round, {
+            playerId: 'a',
+            type: 'draw',
+        });
+
+        expect(newRound).toMatchObject({
+            hands: { a: [card('hearts-8'), card('leaves-10')] },
+            drawPile: [],
+            currentPlayerIndex: 1,
+        });
+    });
+
+    test('draw takes all pending draws and clears them', () => {
+        const round = makeRound({
+            drawPile: [card('leaves-10'), card('leaves-king'), card('acorns-king')],
+            playPile: [card('bells-7')],
+            currentSuit: 'bells',
+            pending: {
+                type: 'draws',
+                count: 3,
+            },
+        });
+
+        const newRound = applyMove(round, {
+            playerId: 'a',
+            type: 'draw',
+        });
+
+        expect(newRound.hands.a).toHaveLength(4);
+        expect(newRound).toMatchObject({
+            hands: {
+                a: expect.arrayContaining([
+                    card('hearts-8'),
+                    card('leaves-10'),
+                    card('leaves-king'),
+                    card('acorns-king'),
+                ]),
+            },
+            drawPile: [],
+            pending: null,
+            currentPlayerIndex: 1,
+        });
+    });
+
+    test('draw reshuffles the play pile when the draw pile runs out', () => {
+        const round = makeRound({
+            drawPile: [card('leaves-10')],
+            playPile: [card('hearts-9'), card('leaves-9'), card('bells-7')],
+            currentSuit: 'bells',
+            pending: {
+                type: 'draws',
+                count: 3,
+            },
+        });
+
+        const newRound = applyMove(round, {
+            playerId: 'a',
+            type: 'draw',
+        });
+
+        // the reshuffled cards are in random order
+        expect(newRound.hands.a).toHaveLength(4);
+        expect(newRound).toMatchObject({
+            hands: {
+                a: expect.arrayContaining([
+                    card('hearts-8'),
+                    card('leaves-10'),
+                    card('hearts-9'),
+                    card('leaves-9'),
+                ]),
+            },
+            drawPile: [],
+            playPile: [card('bells-7')],
+        });
+    });
+
+    test('draw stops when cards run out before pending draws', () => {
+        const round = makeRound({
+            drawPile: [card('leaves-10')],
+            playPile: [card('hearts-9'), card('bells-7')],
+            currentSuit: 'bells',
+            pending: {
+                type: 'draws',
+                count: 6,
+            },
+        });
+
+        const newRound = applyMove(round, {
+            playerId: 'a',
+            type: 'draw',
+        });
+
+        expect(newRound).toMatchObject({
+            hands: {
+                a: [card('hearts-8'), card('leaves-10'), card('hearts-9')],
+            },
+            drawPile: [],
+            playPile: [card('bells-7')],
+            pending: null,
+            currentPlayerIndex: 1,
+        });
+    });
+
+    test('skip uses up one pending skip', () => {
+        const round = makeRound({
+            playPile: [card('bells-ace')],
+            currentSuit: 'bells',
+            pending: {
+                type: 'skips',
+                count: 2,
+            },
+        });
+
+        const newRound = applyMove(round, {
+            playerId: 'a',
+            type: 'skip',
+        });
+
+        expect(newRound).toMatchObject({
+            pending: { type: 'skips', count: 1 },
+            currentPlayerIndex: 1,
+        });
+    });
+
     test('skip clears pending draws if nothing to draw', () => {
         const round = makeRound({
             drawPile: [],
@@ -497,7 +841,44 @@ describe('applyMove', () => {
             type: 'skip',
         });
 
-        expect(newRound.pending).toBe(null);
-        expect(newRound.currentPlayerIndex).toBe(1);
+        expect(newRound).toMatchObject({
+            pending: null,
+            currentPlayerIndex: 1,
+        });
+    });
+
+    test('turn skips players with no cards left', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('hearts-8'), card('hearts-10')],
+                b: [],
+                c: [card('acorns-8')],
+            },
+        });
+
+        const newRound = applyMove(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardsIds: ['hearts-8'],
+        });
+
+        expect(newRound).toMatchObject({
+            currentPlayerIndex: 2,
+        });
+    });
+
+    test('turn wraps around from the last player to the first', () => {
+        const round = makeRound({
+            currentPlayerIndex: 2,
+        });
+
+        const newRound = applyMove(round, {
+            playerId: 'c',
+            type: 'draw',
+        });
+
+        expect(newRound).toMatchObject({
+            currentPlayerIndex: 0,
+        });
     });
 });
