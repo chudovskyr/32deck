@@ -1001,6 +1001,7 @@ describe('getRoundView', () => {
 
         const view = getRoundView(round, 'a');
 
+        expect(view.playableCardIds).toHaveLength(2);
         expect(view).toMatchObject({
             playableCardIds: expect.arrayContaining(['hearts-8', 'leaves-9']),
         });
