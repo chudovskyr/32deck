@@ -1,7 +1,7 @@
 import { createDeck, shuffleCards, type Card, type Rank, type Suit } from './deck.ts';
 
-// null or count >= 1, count is never 0
-export type Pending = { type: 'draws' | 'skips'; count: number } | null;
+// count is always >= 1
+export type Pending = { type: 'draws' | 'skips'; count: number };
 
 export interface RoundState {
     playersOrder: string[]; // seat order, copied from the game when the round starts
@@ -12,7 +12,7 @@ export interface RoundState {
     playPile: Card[];
     currentSuit: Suit;
 
-    pending: Pending;
+    pending: Pending | null;
 }
 
 export interface RoundView {
@@ -24,7 +24,7 @@ export interface RoundView {
     currentSuit: Suit;
     currentPlayerId: string;
 
-    pending: Pending;
+    pending: Pending | null;
     playableCardIds: string[]; // cards from my hand that can go on the table now, empty if not my turn
     canDraw: boolean;
     canSkip: boolean;
@@ -118,7 +118,7 @@ function isPlayable({
     card: Card;
     topCard: Card;
     currentSuit: Suit;
-    pending: Pending;
+    pending: Pending | null;
 }): boolean {
     if (pending?.type === 'draws') {
         return card.rank === '7';
@@ -130,7 +130,7 @@ function isPlayable({
 }
 
 // pending effect after `count` cards of `cardsCount` are played on top of `prev`
-function getPending(rank: Rank, cardsCount: number, prev: Pending): Pending {
+function getPending(rank: Rank, cardsCount: number, prev: Pending | null): Pending | null {
     if (rank === '7') {
         const prevDraws = prev?.type === 'draws' ? prev.count : 0;
         return { type: 'draws', count: prevDraws + 3 * cardsCount };

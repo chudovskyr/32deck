@@ -1,4 +1,4 @@
-import { type Move, type PlayerView } from '../game';
+import { type Move, type PlayerView, type Pending } from '../game';
 import { Card } from './Card';
 import { Hand } from './Hand';
 import { Opponent } from './Opponent';
@@ -14,6 +14,21 @@ function getPhase({ gameLoserId, roundLoserId }: PlayerView): Phase {
         return 'roundOver';
     }
     return 'playing';
+}
+
+function getPendingText(pending: Pending | null, phase: Phase, isMyTurn: boolean): string | null {
+    if (!pending || phase !== 'playing') {
+        return null;
+    }
+
+    if (isMyTurn) {
+        if (pending.type === 'skips') {
+            return 'Play ace or skip';
+        }
+        return `Play 7 or draw ${pending.count} cards`;
+    }
+
+    return `Pending ${pending.type}: ${pending.count}`;
 }
 
 type Props = {
@@ -37,10 +52,12 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
         playableCardIds,
         canDraw,
         canSkip,
+        pending,
     } = playerView;
 
     const phase = getPhase(playerView);
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;
+    const pendingText = getPendingText(pending, phase, isMyTurn);
 
     const selection = useCardSelection({
         hand: myHand,
@@ -94,6 +111,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                     ))}
                 </div>
                 <p>Suit: {currentSuit}</p>
+                {pendingText !== null && <p>{pendingText}</p>}
                 {canSkip && <button onClick={skipTurn}>Skip</button>}
             </div>
 
