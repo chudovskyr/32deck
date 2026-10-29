@@ -1,5 +1,6 @@
 import { createDeck, shuffleCards, type Card, type Rank, type Suit } from './deck.ts';
 
+// count is always >= 1
 export type Pending = { type: 'draws' | 'skips'; count: number };
 
 export interface RoundState {
