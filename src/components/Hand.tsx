@@ -2,6 +2,8 @@ import type { Card as CardType } from '../deck';
 import type { CardSelection } from '../hooks/useCardSelection';
 import { Card } from './Card';
 import { SuitPicker } from './SuitPicker';
+import styles from './Hand.module.css';
+import type React from 'react';
 
 type Props = {
     cards: CardType[];
@@ -16,11 +18,11 @@ export function Hand({ cards, isMyTurn, selection }: Props) {
 
     return (
         <div>
-            <ul>
+            <ul className={styles.hand} style={{ '--n': cards.length } as React.CSSProperties}>
                 {cards.map((card) => {
                     const selectedIndex = selection.selectedCardsIds.indexOf(card.id);
                     return (
-                        <li key={card.id}>
+                        <li key={card.id} className={styles.cardSlot}>
                             <Card
                                 card={card}
                                 onClick={

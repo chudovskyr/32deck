@@ -1,0 +1,26 @@
+.hand {
+    display: flex;
+    justify-content: center;
+    list-style: none;
+    padding: 0;
+}
+
+.cardSlot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: translate 120ms;
+}
+
+.cardSlot + .cardSlot {
+    margin-left: min(
+        var(--card-width) * -0.25,
+        (100% - var(--card-width)) / (var(--n) - 1) - var(--card-width)
+    );
+}
+
+/* @media (hover: hover) {
+    .cardSlot:has(button:enabled:hover) ~ .cardSlot {
+        translate: calc(var(--card-width) * 0.4) 0;
+    }
+} */
