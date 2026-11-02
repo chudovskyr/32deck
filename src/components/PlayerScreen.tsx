@@ -3,6 +3,7 @@ import { Card } from './Card';
 import { Hand } from './Hand';
 import { Opponent } from './Opponent';
 import { useCardSelection } from '../hooks/useCardSelection';
+import { PlayPile } from './PlayPile';
 
 type Phase = 'playing' | 'roundOver' | 'gameOver';
 
@@ -105,11 +106,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                 <Card
                     onClick={canDraw && selection.pickingSuitAt === null ? drawCard : undefined}
                 />
-                <div>
-                    {playPileTop.map((card) => (
-                        <Card key={card.id} card={card} />
-                    ))}
-                </div>
+                <PlayPile cards={playPileTop} />
                 <p>Suit: {currentSuit}</p>
                 {pendingText !== null && <p>{pendingText}</p>}
                 {canSkip && <button onClick={skipTurn}>Skip</button>}
