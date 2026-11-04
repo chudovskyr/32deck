@@ -18,9 +18,3 @@
         (100% - var(--card-width)) / (var(--n) - 1) - var(--card-width)
     );
 }
-
-/* @media (hover: hover) {
-    .cardSlot:has(button:enabled:hover) ~ .cardSlot {
-        translate: calc(var(--card-width) * 0.4) 0;
-    }
-} */
