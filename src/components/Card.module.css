@@ -21,3 +21,27 @@
     );
     background-size: 12px 12px;
 }
+
+.corner {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    display: flex;
+    gap: 4px;
+    font-weight: 700;
+}
+
+.name {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    translate: -50% -8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 120ms;
+}
+
+.card:hover .name {
+    opacity: 1;
+}
