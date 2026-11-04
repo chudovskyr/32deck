@@ -1,6 +1,6 @@
 import type { Card as CardType } from '../deck';
 import type { CardSelection } from '../hooks/useCardSelection';
-import { Card } from './Card';
+import { InteractiveCard } from './InteractiveCard';
 import { SuitPicker } from './SuitPicker';
 import styles from './Hand.module.css';
 import type { CSSProperties } from 'react';
@@ -23,7 +23,7 @@ export function Hand({ cards, isMyTurn, selection }: Props) {
                     const selectedIndex = selection.selectedCardsIds.indexOf(card.id);
                     return (
                         <li key={card.id} className={styles.cardSlot}>
-                            <Card
+                            <InteractiveCard
                                 card={card}
                                 onClick={
                                     isMyTurn && selection.canBeClicked(card)

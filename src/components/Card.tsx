@@ -1,12 +1,12 @@
-import type { Card } from '../deck';
+import type { Card as CardType } from '../deck';
 import styles from './Card.module.css';
 
-type Props = { card?: Card; onClick?: () => void };
+type Props = { card?: CardType };
 
-export function Card({ card, onClick }: Props) {
+export function Card({ card }: Props) {
     return (
-        <button className={styles.card} onClick={onClick} disabled={!onClick}>
+        <span className={styles.card} data-face={card ? 'up' : 'down'}>
             {card && `${card.rank} of ${card.suit}`}
-        </button>
+        </span>
     );
 }

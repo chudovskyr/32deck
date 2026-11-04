@@ -1,0 +1,44 @@
+.interactiveCard {
+    padding: 0;
+    border: none;
+    background: none;
+    border-radius: var(--card-radius);
+    cursor: pointer;
+    transition:
+        translate 120ms,
+        scale 50ms,
+        rotate 50ms;
+}
+
+.interactiveCard[aria-disabled='true'] {
+    cursor: default;
+    filter: brightness(0.6);
+}
+
+@media (hover: hover) {
+    .interactiveCard:not([aria-disabled='true']):hover {
+        translate: -8px -16px;
+        rotate: 1.5deg;
+    }
+}
+
+.interactiveCard:not([aria-disabled='true']):active {
+    scale: 0.95;
+}
+
+@keyframes shake {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+    20% {
+        translate: -4px 0;
+    }
+    40% {
+        translate: 4px 0;
+    }
+}
+
+.interactiveCard[data-shaking='true'] {
+    animation: shake 250ms;
+}

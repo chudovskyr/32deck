@@ -1,5 +1,5 @@
 import { type Move, type PlayerView, type Pending } from '../game';
-import { Card } from './Card';
+import { InteractiveCard } from './InteractiveCard';
 import { Hand } from './Hand';
 import { Opponent } from './Opponent';
 import { useCardSelection } from '../hooks/useCardSelection';
@@ -103,7 +103,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
             </ul>
 
             <div>
-                <Card
+                <InteractiveCard
                     onClick={canDraw && selection.pickingSuitAt === null ? drawCard : undefined}
                 />
                 <PlayPile cards={playPileTop} />
