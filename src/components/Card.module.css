@@ -8,3 +8,16 @@
     box-shadow: 4px 4px 4px rgb(0 0 0 / 0.4);
     position: relative;
 }
+
+.card[data-face='down']::before {
+    content: '';
+    position: absolute;
+    inset: 5.4% 7.7%;
+    border: 1px solid color-mix(in srgb, var(--color-fg) 40%, transparent);
+    border-radius: calc(var(--card-radius) - 4px);
+    background-image: radial-gradient(
+        color-mix(in srgb, var(--color-fg) 15%, transparent) 1.5px,
+        transparent 1.5px
+    );
+    background-size: 12px 12px;
+}
