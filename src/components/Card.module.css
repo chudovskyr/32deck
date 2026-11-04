@@ -8,7 +8,8 @@
     cursor: pointer;
     transition:
         translate 120ms,
-        scale 50ms;
+        scale 50ms,
+        rotate 50ms;
     position: relative;
 }
 
