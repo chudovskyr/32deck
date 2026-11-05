@@ -105,16 +105,18 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                     />
                 </div>
 
-                <span
-                    className={styles.turnChip}
-                    style={
-                        {
-                            '--angle': `${getSeatAngle(currentSeat, playerCount) + 15}deg`,
-                        } as CSSProperties
-                    }
-                >
-                    {currentPlayerId === myId ? 'your turn' : 'on turn'}
-                </span>
+                {phase === 'playing' && (
+                    <span
+                        className={styles.turnChip}
+                        style={
+                            {
+                                '--angle': `${getSeatAngle(currentSeat, playerCount) + 15}deg`,
+                            } as CSSProperties
+                        }
+                    >
+                        {currentPlayerId === myId ? 'your turn' : 'on turn'}
+                    </span>
+                )}
             </div>
 
             <div>
