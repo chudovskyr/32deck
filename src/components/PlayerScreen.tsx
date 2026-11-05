@@ -34,8 +34,8 @@ function getPendingText(pending: Pending | null, phase: Phase, isMyTurn: boolean
     return `Pending ${pending.type}: ${pending.count}`;
 }
 
-function getSeatAngle(seat: number, playerCount: number): string {
-    return `${90 + (seat / playerCount) * 360}deg`;
+function getSeatAngle(seat: number, playerCount: number): number {
+    return 90 + (seat / playerCount) * 360;
 }
 
 type Props = {
@@ -65,6 +65,9 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
     const phase = getPhase(playerView);
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;
     const pendingText = getPendingText(pending, phase, isMyTurn);
+    const currentSeat =
+        currentPlayerId === myId ? 0 : opponents.findIndex((opp) => opp.id === currentPlayerId) + 1;
+    const playerCount = opponents.length + 1;
 
     const selection = useCardSelection({
         hand: myHand,
@@ -92,27 +95,23 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
         <section>
             <header>
                 <h2>{myName}</h2>
-                {isMyTurn && <span>Your turn</span>}
                 {phase === 'roundOver' && <span>{getLoserName(roundLoserId)} lost the round</span>}
                 {phase === 'gameOver' && <span>{getLoserName(gameLoserId)} lost the game</span>}
             </header>
 
             <div className={styles.table}>
                 <ul className={styles.seats}>
-                    {opponents.map((opponent, i) => (
+                    {opponents.map((opp, i) => (
                         <li
-                            key={opponent.id}
+                            key={opp.id}
                             className={styles.seat}
                             style={
                                 {
-                                    '--angle': getSeatAngle(i + 1, opponents.length + 1),
+                                    '--angle': `${getSeatAngle(i + 1, playerCount)}deg`,
                                 } as CSSProperties
                             }
                         >
-                            <Opponent
-                                opponent={opponent}
-                                isCurrent={phase === 'playing' && opponent.id === currentPlayerId}
-                            />
+                            <Opponent opponent={opp} />
                         </li>
                     ))}
                 </ul>
@@ -123,6 +122,17 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                         onClick={canDraw && selection.pickingSuitAt === null ? drawCard : undefined}
                     />
                 </div>
+
+                <span
+                    className={styles.turnChip}
+                    style={
+                        {
+                            '--angle': `${getSeatAngle(currentSeat, playerCount) + 15}deg`,
+                        } as CSSProperties
+                    }
+                >
+                    {currentPlayerId === myId ? 'your turn' : 'on turn'}
+                </span>
             </div>
 
             <div>
@@ -134,7 +144,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
             {phase === 'roundOver' && <button onClick={onNextRound}>Start next round</button>}
             {phase === 'gameOver' && <button onClick={onNewGame}>Start new game</button>}
 
-            <Hand cards={myHand} isMyTurn={isMyTurn} selection={selection} />
+            <Hand cards={myHand} selection={selection} />
         </section>
     );
 }
