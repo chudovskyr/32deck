@@ -1,0 +1,28 @@
+.table {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(100%, 800px);
+    aspect-ratio: 2 / 1;
+    margin: 80px auto;
+    border: 3px solid var(--color-fg);
+    border-radius: 50%;
+}
+
+.seats {
+    display: contents;
+    list-style: none;
+}
+
+.seat {
+    position: absolute;
+    left: calc(50% + cos(var(--angle)) * 50%);
+    top: calc(50% + sin(var(--angle)) * 50%);
+    translate: -50% -50%;
+}
+
+.piles {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}

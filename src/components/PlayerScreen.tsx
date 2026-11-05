@@ -1,9 +1,11 @@
+import type { CSSProperties } from 'react';
 import { type Move, type PlayerView, type Pending } from '../game';
 import { InteractiveCard } from './InteractiveCard';
 import { Hand } from './Hand';
 import { Opponent } from './Opponent';
 import { useCardSelection } from '../hooks/useCardSelection';
 import { PlayPile } from './PlayPile';
+import styles from './PlayerScreen.module.css';
 
 type Phase = 'playing' | 'roundOver' | 'gameOver';
 
@@ -30,6 +32,10 @@ function getPendingText(pending: Pending | null, phase: Phase, isMyTurn: boolean
     }
 
     return `Pending ${pending.type}: ${pending.count}`;
+}
+
+function getSeatAngle(seat: number, playerCount: number): string {
+    return `${90 + (seat / playerCount) * 360}deg`;
 }
 
 type Props = {
@@ -91,22 +97,35 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                 {phase === 'gameOver' && <span>{getLoserName(gameLoserId)} lost the game</span>}
             </header>
 
-            <ul>
-                {opponents.map((opponent) => (
-                    <li key={opponent.id}>
-                        <Opponent
-                            opponent={opponent}
-                            isCurrent={phase === 'playing' && opponent.id === currentPlayerId}
-                        />
-                    </li>
-                ))}
-            </ul>
+            <div className={styles.table}>
+                <ul className={styles.seats}>
+                    {opponents.map((opponent, i) => (
+                        <li
+                            key={opponent.id}
+                            className={styles.seat}
+                            style={
+                                {
+                                    '--angle': getSeatAngle(i + 1, opponents.length + 1),
+                                } as CSSProperties
+                            }
+                        >
+                            <Opponent
+                                opponent={opponent}
+                                isCurrent={phase === 'playing' && opponent.id === currentPlayerId}
+                            />
+                        </li>
+                    ))}
+                </ul>
+
+                <div className={styles.piles}>
+                    <PlayPile cards={playPileTop} />
+                    <InteractiveCard
+                        onClick={canDraw && selection.pickingSuitAt === null ? drawCard : undefined}
+                    />
+                </div>
+            </div>
 
             <div>
-                <InteractiveCard
-                    onClick={canDraw && selection.pickingSuitAt === null ? drawCard : undefined}
-                />
-                <PlayPile cards={playPileTop} />
                 <p>Suit: {currentSuit}</p>
                 {pendingText !== null && <p>{pendingText}</p>}
                 {canSkip && <button onClick={skipTurn}>Skip</button>}
