@@ -7,11 +7,10 @@ import type { CSSProperties } from 'react';
 
 type Props = {
     cards: CardType[];
-    isMyTurn: boolean;
     selection: CardSelection;
 };
 
-export function Hand({ cards, isMyTurn, selection }: Props) {
+export function Hand({ cards, selection }: Props) {
     const suitPicker = (
         <SuitPicker onPick={selection.pickSuit} onCancel={selection.clearSelection} />
     );
@@ -26,7 +25,7 @@ export function Hand({ cards, isMyTurn, selection }: Props) {
                             <InteractiveCard
                                 card={card}
                                 onClick={
-                                    isMyTurn && selection.canBeClicked(card)
+                                    selection.canBeClicked(card)
                                         ? () => selection.handleCardClick(card)
                                         : undefined
                                 }
