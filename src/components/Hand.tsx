@@ -24,6 +24,7 @@ export function Hand({ cards, selection }: Props) {
                         <li key={card.id} className={styles.cardSlot}>
                             <InteractiveCard
                                 card={card}
+                                isSelected={selectedIndex !== -1}
                                 onClick={
                                     selection.canBeClicked(card)
                                         ? () => selection.handleCardClick(card)

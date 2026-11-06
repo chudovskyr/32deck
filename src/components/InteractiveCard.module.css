@@ -2,7 +2,6 @@
     padding: 0;
     border: none;
     background: none;
-    border-radius: var(--card-radius);
     cursor: pointer;
     transition:
         translate 120ms,
@@ -15,10 +14,17 @@
     filter: brightness(0.6);
 }
 
+.interactiveCard[aria-pressed='true'] {
+    translate: -8px -22px;
+}
+
 @media (hover: hover) {
     .interactiveCard:not([aria-disabled='true']):hover {
         translate: -8px -16px;
         rotate: 1.5deg;
+    }
+    .interactiveCard:not([aria-disabled='true'])[aria-pressed='true']:hover {
+        translate: -8px -24px;
     }
 }
 
@@ -29,13 +35,13 @@
 @keyframes shake {
     0%,
     100% {
-        translate: 0 0;
+        transform: translateX(0);
     }
     20% {
-        translate: -4px 0;
+        transform: translateX(-4px);
     }
     40% {
-        translate: 4px 0;
+        transform: translateX(4px);
     }
 }
 

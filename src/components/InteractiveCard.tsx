@@ -3,9 +3,9 @@ import type { Card as CardType } from '../deck';
 import { Card } from './Card';
 import styles from './InteractiveCard.module.css';
 
-type Props = { card?: CardType; onClick?: () => void }; // no onClick -> not playable right now
+type Props = { card?: CardType; isSelected?: boolean; onClick?: () => void }; // no onClick -> not playable right now
 
-export function InteractiveCard({ card, onClick }: Props) {
+export function InteractiveCard({ card, isSelected, onClick }: Props) {
     const [isShaking, setIsShaking] = useState(false);
 
     const canClick = onClick !== undefined;
@@ -23,6 +23,7 @@ export function InteractiveCard({ card, onClick }: Props) {
             className={styles.interactiveCard}
             onClick={handleClick}
             aria-disabled={!canClick}
+            aria-pressed={isSelected}
             data-shaking={isShaking}
             onAnimationEnd={() => setIsShaking(false)}
         >
