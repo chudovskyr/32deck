@@ -44,6 +44,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
         playableCardIds,
         canDraw,
         canSkip,
+        pending,
     } = playerView;
 
     const phase = getPhase(playerView);
@@ -106,6 +107,11 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                     <span className={`${styles.chip} ${styles.suitChip}`}>
                         {currentSuit} (suit)
                     </span>
+                    {pending && (
+                        <span className={`${styles.chip} ${styles.pendingChip}`}>
+                            {pending.type} +{pending.count}
+                        </span>
+                    )}
                 </div>
 
                 {phase === 'playing' && (
