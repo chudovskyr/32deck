@@ -6,10 +6,12 @@
 }
 
 .cardSlot {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     transition: translate 120ms;
+    --suit-picker-top: 40%;
 }
 
 .cardSlot + .cardSlot {
@@ -17,4 +19,9 @@
         var(--card-width) * -0.25,
         (100% - var(--card-width)) / (var(--n) - 1) - var(--card-width)
     );
+}
+
+.playButtonSlot {
+    position: relative;
+    text-align: center;
 }

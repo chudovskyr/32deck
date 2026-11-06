@@ -41,8 +41,8 @@ export function Hand({ cards, selection }: Props) {
                     );
                 })}
             </ul>
-            <div>
-                {selection.selectedCardsIds.length > 0 && selection.pickingSuitAt === null && (
+            <div className={styles.playButtonSlot}>
+                {selection.selectedCardsIds.length > 0 && selection.pickingSuitAt !== 'card' && (
                     <button onClick={selection.handlePlayButtonClick}>
                         {selection.selectedRank === 'ober' ? 'Pick suit' : 'Play cards'}
                     </button>
