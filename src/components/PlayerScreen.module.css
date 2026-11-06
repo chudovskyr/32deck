@@ -22,9 +22,19 @@
 }
 
 .piles {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 24px;
+}
+
+.chip {
+    border-radius: 999px;
+    background-color: var(--color-fg);
+    color: var(--color-bg);
+    font-weight: 700;
+    padding: 4px 12px;
+    text-align: center;
 }
 
 .turnChip {
@@ -32,9 +42,11 @@
     left: calc(50% + cos(var(--angle)) * 26%);
     top: calc(50% + sin(var(--angle)) * 26%);
     translate: -50% -50%;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background-color: var(--color-fg);
-    color: var(--color-bg);
-    font-weight: 700;
+}
+
+.suitChip {
+    position: absolute;
+    right: calc(100% + 24px);
+    top: 50%;
+    translate: 0 -50%;
 }

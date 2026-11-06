@@ -103,11 +103,14 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                     <InteractiveCard
                         onClick={canDraw && selection.pickingSuitAt === null ? drawCard : undefined}
                     />
+                    <span className={`${styles.chip} ${styles.suitChip}`}>
+                        {currentSuit} (suit)
+                    </span>
                 </div>
 
                 {phase === 'playing' && (
                     <span
-                        className={styles.turnChip}
+                        className={`${styles.chip} ${styles.turnChip}`}
                         style={
                             {
                                 '--angle': `${getSeatAngle(currentSeat, playerCount) + 15}deg`,
@@ -119,10 +122,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                 )}
             </div>
 
-            <div>
-                <p>Suit: {currentSuit}</p>
-                {canSkip && <button onClick={skipTurn}>Skip</button>}
-            </div>
+            {canSkip && <button onClick={skipTurn}>Skip</button>}
 
             {phase === 'roundOver' && <button onClick={onNextRound}>Start next round</button>}
             {phase === 'gameOver' && <button onClick={onNewGame}>Start new game</button>}
