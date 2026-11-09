@@ -1,0 +1,70 @@
+.table {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(100%, 800px);
+    aspect-ratio: 2 / 1;
+    margin: 80px auto;
+    border: 3px solid var(--color-fg);
+    border-radius: 50%;
+}
+
+.seats {
+    display: contents;
+    list-style: none;
+}
+
+.seat {
+    position: absolute;
+    left: calc(50% + cos(var(--angle)) * 50%);
+    top: calc(50% + sin(var(--angle)) * 50%);
+    translate: -50% -50%;
+}
+
+.piles {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.chip {
+    border-radius: 999px;
+    background-color: var(--color-fg);
+    color: var(--color-bg);
+    font-weight: 700;
+    padding: 4px 12px;
+    text-align: center;
+}
+
+.turnChip {
+    position: absolute;
+    left: calc(50% + cos(var(--angle)) * 26%);
+    top: calc(50% + sin(var(--angle)) * 26%);
+    translate: -50% -50%;
+}
+
+.suitChip {
+    position: absolute;
+    right: calc(100% + 24px);
+    top: 50%;
+    translate: 0 -50%;
+}
+
+.pendingChip {
+    position: absolute;
+    left: calc(100% + 24px);
+    top: 50%;
+    translate: 0 -50%;
+}
+
+.hints {
+    display: flex;
+    justify-content: center;
+    list-style: none;
+    padding: 0;
+    gap: 16px;
+    min-height: 24px;
+    margin: 12px 0;
+    font-style: italic;
+}

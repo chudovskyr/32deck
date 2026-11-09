@@ -81,6 +81,7 @@ export function useCardSelection({ hand, playableCardIds, onPlay }: Params) {
         selectedCardsIds,
         selectedRank,
         pickingSuitAt,
+        showPlayButton: selectedCardsIds.length > 0 && pickingSuitAt !== 'card',
         canBeClicked,
         handleCardClick,
         handlePlayButtonClick,

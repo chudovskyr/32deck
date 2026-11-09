@@ -1,0 +1,9 @@
+.playPile {
+    display: grid;
+    width: fit-content;
+}
+
+.pileCard {
+    grid-area: 1 / 1;
+    rotate: var(--tilt);
+}

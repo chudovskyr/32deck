@@ -1,4 +1,3 @@
-import './App.css';
 import { LocalGame } from './components/LocalGame';
 
 function App() {

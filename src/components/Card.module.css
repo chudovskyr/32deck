@@ -1,0 +1,47 @@
+.card {
+    display: block;
+    width: var(--card-width);
+    aspect-ratio: var(--card-ratio);
+    background-color: var(--color-bg);
+    border-radius: var(--card-radius);
+    border: var(--card-border-width, 3px) solid var(--color-fg);
+    box-shadow: 4px 4px 4px rgb(0 0 0 / 0.4);
+    position: relative;
+}
+
+.card[data-face='down']::before {
+    content: '';
+    position: absolute;
+    inset: 5.4% 7.7%;
+    border: 1px solid color-mix(in srgb, var(--color-fg) 40%, transparent);
+    border-radius: calc(var(--card-radius) - 4px);
+    background-image: radial-gradient(
+        color-mix(in srgb, var(--color-fg) 15%, transparent) 1.5px,
+        transparent 1.5px
+    );
+    background-size: 12px 12px;
+}
+
+.corner {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    display: flex;
+    gap: 4px;
+    font-weight: 700;
+}
+
+.name {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    translate: -50% -8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 120ms;
+}
+
+.card:hover .name {
+    opacity: 1;
+}
