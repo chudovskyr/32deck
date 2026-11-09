@@ -5,6 +5,7 @@ import { Hand } from './Hand';
 import { Opponent } from './Opponent';
 import { useCardSelection } from '../hooks/useCardSelection';
 import { PlayPile } from './PlayPile';
+import { ButtonBar } from './ButtonBar';
 import styles from './PlayerScreen.module.css';
 
 type Phase = 'playing' | 'roundOver' | 'gameOver';
@@ -128,10 +129,12 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                 )}
             </div>
 
-            {canSkip && <button onClick={skipTurn}>Skip</button>}
-
-            {phase === 'roundOver' && <button onClick={onNextRound}>Start next round</button>}
-            {phase === 'gameOver' && <button onClick={onNewGame}>Start new game</button>}
+            <ButtonBar
+                selection={selection}
+                onSkip={canSkip ? skipTurn : undefined}
+                onNextRound={phase === 'roundOver' ? onNextRound : undefined}
+                onNewGame={phase === 'gameOver' ? onNewGame : undefined}
+            />
 
             <Hand cards={myHand} selection={selection} />
         </section>
