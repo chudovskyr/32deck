@@ -32,16 +32,19 @@ export function useCardSelection({ hand, playableCardIds, onPlay }: Params) {
     }
 
     function canBeClicked(card: Card) {
+        // a suit is currently being picked so no cards can be clicked
         if (pickingSuitAt !== null) {
             return false;
         }
         if (selectedCardsIds.includes(card.id)) {
-            const filteredCardsIds = selectedCardsIds.filter((id) => id !== card.id);
-            if (!filteredCardsIds.length) {
+            // there's only one card in the selection so it can be deselected
+            if (selectedCardsIds.length === 1) {
                 return true;
             }
-            // the card that becomes first must still be playable
-            return playableCardIds.includes(filteredCardsIds[0]);
+
+            const restOfTheSelection = selectedCardsIds.filter((id) => id !== card.id);
+            // the card that becomes first in the rest of the selection must be playable
+            return playableCardIds.includes(restOfTheSelection[0]);
         }
         if (selectedCardsIds.length) {
             return selectedRank === card.rank;
@@ -50,12 +53,15 @@ export function useCardSelection({ hand, playableCardIds, onPlay }: Params) {
     }
 
     function handleCardClick(card: Card) {
+        // deselect card
         if (selectedCardsIds.includes(card.id)) {
             setSelectedCardsIds((selectedIds) => selectedIds.filter((id) => id !== card.id));
             return;
         }
 
-        if (selectedCardsIds.length || hand.filter((c) => c.rank === card.rank).length > 1) {
+        const hasMultipleCardsWithThisRank = hand.filter((c) => c.rank === card.rank).length >= 2;
+        // selection already exists or will start
+        if (selectedCardsIds.length || hasMultipleCardsWithThisRank) {
             setSelectedCardsIds((selectedIds) => [...selectedIds, card.id]);
             return;
         }
