@@ -57,3 +57,14 @@
     top: 50%;
     translate: 0 -50%;
 }
+
+.hints {
+    display: flex;
+    justify-content: center;
+    list-style: none;
+    padding: 0;
+    gap: 16px;
+    min-height: 24px;
+    margin: 12px 0;
+    font-style: italic;
+}

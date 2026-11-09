@@ -10,9 +10,6 @@ type Props = {
 };
 
 export function ButtonBar({ selection, onNextRound, onNewGame, onSkip }: Props) {
-    const showPlayButton =
-        selection.selectedCardsIds.length > 0 && selection.pickingSuitAt !== 'card';
-
     return (
         <div className={styles.buttonBar}>
             {onNextRound && (
@@ -30,7 +27,7 @@ export function ButtonBar({ selection, onNextRound, onNewGame, onSkip }: Props) 
                     skip
                 </button>
             )}
-            {showPlayButton && (
+            {selection.showPlayButton && (
                 <button onClick={selection.handlePlayButtonClick} className={styles.button}>
                     {selection.selectedRank === 'ober' ? 'pick suit' : 'play cards'}
                 </button>

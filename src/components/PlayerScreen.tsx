@@ -24,6 +24,16 @@ function getSeatAngle(seat: number, playerCount: number): number {
     return 90 + (seat / playerCount) * 360;
 }
 
+function getPendingHint({ pending, canDraw, canSkip }: PlayerView): string | null {
+    if (pending?.type === 'skips' && canSkip) {
+        return 'play ace or skip';
+    }
+    if (pending?.type === 'draws' && canDraw) {
+        return `play 7 or draw ${pending.count} cards`;
+    }
+    return null;
+}
+
 type Props = {
     playerView: PlayerView;
     onMove: (move: Move) => void;
@@ -60,6 +70,11 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
             onMove({ playerId: myId, type: 'play', playedCardsIds, chosenSuit: suit });
         },
     });
+
+    const hints: string[] = [
+        getPendingHint(playerView),
+        selection.showPlayButton ? 'you can play multiple cards' : null,
+    ].filter((hint) => hint !== null);
 
     function drawCard() {
         selection.clearSelection();
@@ -135,6 +150,12 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                 onNextRound={phase === 'roundOver' ? onNextRound : undefined}
                 onNewGame={phase === 'gameOver' ? onNewGame : undefined}
             />
+
+            <ul className={styles.hints}>
+                {hints.map((hint) => (
+                    <li key={hint}>[{hint}]</li>
+                ))}
+            </ul>
 
             <Hand cards={myHand} selection={selection} />
         </section>
