@@ -133,6 +133,9 @@ io.on('connection', (socket) => {
 
     socket.on('createRoom', (ownerName, callback) => {
         handleSafely(callback, () => {
+            if (socket.data.roomCode) {
+                return { ok: false, error: 'Already in a room' };
+            }
             const { roomCode, ownerId } = createRoom(ownerName, socket.id);
             socket.data = { roomCode, senderId: ownerId };
             return { ok: true, roomCode };
@@ -141,6 +144,9 @@ io.on('connection', (socket) => {
 
     socket.on('joinRoom', (roomCode, playerName, callback) => {
         handleSafely(callback, () => {
+            if (socket.data.roomCode) {
+                return { ok: false, error: 'Already in a room' };
+            }
             const code = roomCode.toLowerCase();
             const result = joinRoom(code, playerName, socket.id);
             if (!result.ok) {
