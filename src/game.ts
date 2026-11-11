@@ -7,6 +7,7 @@ import {
     type RoundState,
     type RoundView,
 } from './engine.ts';
+import type { Result } from './result.ts';
 
 export { type Move, type Pending } from './engine.ts';
 
@@ -30,19 +31,19 @@ export interface PlayerView extends RoundView {
 
 const STARTING_CARDS = 5;
 const MIN_PLAYERS = 2;
-const MAX_PLAYERS = 5;
+export const MAX_PLAYERS = 5;
 
-export function createGame(players: { id: string; name: string }[]): GameState {
+export function createGame(players: { id: string; name: string }[]): Result<{ game: GameState }> {
     if (players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) {
-        throw new Error(`Game needs ${MIN_PLAYERS}-${MAX_PLAYERS} players`);
+        return { ok: false, error: `Game needs ${MIN_PLAYERS}-${MAX_PLAYERS} players` };
     }
 
     const gamePlayers = players.map((player) => ({ ...player, cardsToDeal: STARTING_CARDS }));
     const startingPlayer = players[Math.floor(Math.random() * players.length)];
 
     return {
-        players: gamePlayers,
-        round: createRound(gamePlayers, startingPlayer.id),
+        ok: true,
+        game: { players: gamePlayers, round: createRound(gamePlayers, startingPlayer.id) },
     };
 }
 
@@ -56,14 +57,16 @@ function getPlayer(game: GameState, playerId: string): Player {
 
 export function getGameLoser(game: GameState): string | null {
     const roundLoserId = getRoundLoser(game.round);
-    // if someone with only 1 card remaining loses the last round, they are the game loser
+    // if someone loses the round and had only 1, they are loser of the game
     return roundLoserId && getPlayer(game, roundLoserId).cardsToDeal === 1 ? roundLoserId : null;
 }
 
-export function makeMove(game: GameState, move: Move): GameState {
-    const round = applyMove(game.round, move);
-    // same object on invalid move so React skips re-render
-    return round === game.round ? game : { ...game, round };
+export function makeMove(game: GameState, move: Move): Result<{ game: GameState }> {
+    const result = applyMove(game.round, move);
+    if (!result.ok) {
+        return result;
+    }
+    return { ok: true, game: { ...game, round: result.round } };
 }
 
 export function getPlayerView(game: GameState, playerId: string): PlayerView {
@@ -84,22 +87,19 @@ export function getPlayerView(game: GameState, playerId: string): PlayerView {
     };
 }
 
-export function startNextRound(game: GameState): GameState {
+export function startNextRound(game: GameState): Result<{ game: GameState }> {
     const roundLoserId = getRoundLoser(game.round);
     if (!roundLoserId) {
-        throw new Error('Round is not over');
+        return { ok: false, error: 'Round is not over' };
     }
     // would start the next round with 0 cards
     if (getGameLoser(game)) {
-        throw new Error('Game is over');
+        return { ok: false, error: 'Game is over' };
     }
 
     const players = game.players.map((player) =>
         player.id === roundLoserId ? { ...player, cardsToDeal: player.cardsToDeal - 1 } : player,
     );
 
-    return {
-        players,
-        round: createRound(players, roundLoserId),
-    };
+    return { ok: true, game: { players, round: createRound(players, roundLoserId) } };
 }
