@@ -1,4 +1,5 @@
 import { createDeck, shuffleCards, type Card, type Rank, type Suit } from './deck.ts';
+import type { Result } from './result.ts';
 
 // count is always >= 1
 export type Pending = { type: 'draws' | 'skips'; count: number };
@@ -6,7 +7,7 @@ export type Pending = { type: 'draws' | 'skips'; count: number };
 export interface RoundState {
     playersOrder: string[]; // seat order, copied from the game when the round starts
     currentPlayerIndex: number;
-    hands: Record<string, Card[]>; // per player id
+    hands: Record<string, Card[]>; // player id - hand
 
     drawPile: Card[];
     playPile: Card[];
@@ -49,7 +50,8 @@ export function createRound(
     const playersOrder: string[] = [];
     const hands: Record<string, Card[]> = {};
 
-    for (const { id, cardsToDeal } of roundPlayers) {
+    for (const roundPlayer of roundPlayers) {
+        const { id, cardsToDeal } = roundPlayer;
         playersOrder.push(id);
 
         if (cardsToDeal > deck.length) {
@@ -129,7 +131,7 @@ function isPlayable({
     return card.rank === 'ober' || card.suit === currentSuit || card.rank === topCard.rank;
 }
 
-// pending effect after `count` cards of `cardsCount` are played on top of `prev`
+// pending effect after `cardsCount` cards of `rank` are played on top of `prev`
 function getPending(rank: Rank, cardsCount: number, prev: Pending | null): Pending | null {
     if (rank === '7') {
         const prevDraws = prev?.type === 'draws' ? prev.count : 0;
@@ -231,20 +233,21 @@ export function getMoveError(state: RoundState, move: Move): string | null {
     return null;
 }
 
-export function applyMove(state: RoundState, move: Move): RoundState {
-    if (getMoveError(state, move)) {
-        return state;
+export function applyMove(state: RoundState, move: Move): Result<{ round: RoundState }> {
+    const error = getMoveError(state, move);
+    if (error) {
+        return { ok: false, error };
     }
 
-    const newState = structuredClone(state);
+    const newRound = structuredClone(state);
 
     switch (move.type) {
         case 'draw':
-            return applyDraw(newState);
+            return { ok: true, round: applyDraw(newRound) };
         case 'skip':
-            return applySkip(newState);
+            return { ok: true, round: applySkip(newRound) };
         case 'play':
-            return applyPlay(newState, move);
+            return { ok: true, round: applyPlay(newRound, move) };
         default:
             assertNever(move);
     }
