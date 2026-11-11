@@ -1,15 +1,178 @@
-import { Server } from 'socket.io';
+import { randomInt } from 'node:crypto';
+import { Server, type DefaultEventsMap } from 'socket.io';
+import { createGame, makeMove, MAX_PLAYERS, type GameState, type Move } from '../src/game.ts';
+import type { Result } from '../src/result.ts';
 import type { ClientToServerEvents, ServerToClientEvents } from '../src/socketEvents.ts';
 
+interface SocketData {
+    roomCode?: string;
+    senderId?: string; // player/socket connection
+}
+
+interface Room {
+    ownerId: string;
+    players: {
+        id: string;
+        name: string;
+        socketId: string;
+    }[];
+    game: GameState | null;
+}
+
 const port = Number(process.env.PORT ?? 3001);
-const io = new Server<ClientToServerEvents, ServerToClientEvents>(port, {
-    cors: { origin: 'http://localhost:5173' },
-});
+const io = new Server<ClientToServerEvents, ServerToClientEvents, DefaultEventsMap, SocketData>(
+    port,
+    {
+        cors: { origin: 'http://localhost:5173' },
+    },
+);
+
+const rooms = new Map<string, Room>();
+
+function createRoomCode(length: number): string {
+    const alphabet = 'abcdefghijklmnopqrstuvwxyz123456789';
+    let code: string;
+    do {
+        code = Array.from({ length }, () => alphabet[randomInt(alphabet.length)]).join('');
+    } while (rooms.has(code));
+    return code;
+}
+
+function createRoom(ownerName: string, socketId: string) {
+    const roomCode = createRoomCode(6);
+    const ownerId = crypto.randomUUID();
+    rooms.set(roomCode, {
+        ownerId: ownerId,
+        players: [{ id: ownerId, name: ownerName, socketId }],
+        game: null,
+    });
+    return { roomCode, ownerId };
+}
+
+function joinRoom(
+    roomCode: string,
+    playerName: string,
+    socketId: string,
+): Result<{ playerId: string }> {
+    const room = rooms.get(roomCode);
+    if (!room) {
+        return { ok: false, error: 'Room not found' };
+    }
+    if (room.game) {
+        return { ok: false, error: 'Game already started' };
+    }
+    if (room.players.length >= MAX_PLAYERS) {
+        return { ok: false, error: 'Room is full' };
+    }
+
+    const playerId = crypto.randomUUID();
+    room.players.push({ id: playerId, name: playerName, socketId });
+    return { ok: true, playerId };
+}
+
+function startGame(roomCode: string, senderId: string): Result {
+    const room = rooms.get(roomCode);
+    if (!room) {
+        return { ok: false, error: 'Room not found' };
+    }
+    if (senderId !== room.ownerId) {
+        return { ok: false, error: 'Only the owner can start the game' };
+    }
+    if (room.game) {
+        return { ok: false, error: 'Game already started' };
+    }
+
+    const result = createGame(room.players.map(({ id, name }) => ({ id, name })));
+    if (!result.ok) {
+        return result;
+    }
+    room.game = result.game;
+    return { ok: true };
+}
+
+function playMove(roomCode: string, senderId: string, move: Move): Result {
+    const room = rooms.get(roomCode);
+    if (!room?.game) {
+        return { ok: false, error: 'Game not started' };
+    }
+    if (move.playerId !== senderId) {
+        return { ok: false, error: 'You can only move for yourself' };
+    }
+
+    const result = makeMove(room.game, move);
+    if (!result.ok) {
+        return result;
+    }
+    room.game = result.game;
+    return { ok: true };
+}
+
+function handleSafely<Data extends object>(
+    callback: (result: Result<Data>) => void,
+    handle: () => Result<Data>,
+) {
+    if (typeof callback !== 'function') {
+        return;
+    }
+
+    let result: Result<Data>;
+    try {
+        result = handle();
+    } catch (error) {
+        console.error(error);
+        result = { ok: false, error: 'Server error' };
+    }
+
+    callback(result);
+}
 
 io.on('connection', (socket) => {
     socket.on('echo', (text, callback) => {
         callback(text);
     });
+
+    socket.on('createRoom', (ownerName, callback) => {
+        handleSafely(callback, () => {
+            const { roomCode, ownerId } = createRoom(ownerName, socket.id);
+            socket.data = { roomCode, senderId: ownerId };
+            return { ok: true, roomCode };
+        });
+    });
+
+    socket.on('joinRoom', (roomCode, playerName, callback) => {
+        handleSafely(callback, () => {
+            const code = roomCode.toLowerCase();
+            const result = joinRoom(code, playerName, socket.id);
+            if (!result.ok) {
+                return result;
+            }
+            socket.data = { roomCode: code, senderId: result.playerId };
+            return { ok: true };
+        });
+    });
+
+    socket.on('startGame', (callback) => {
+        handleSafely(callback, () => {
+            const { roomCode, senderId } = socket.data;
+            if (!roomCode || !senderId) {
+                return { ok: false, error: 'Not in a room' };
+            }
+            return startGame(roomCode, senderId);
+        });
+    });
+
+    socket.on('move', (move, callback) => {
+        handleSafely(callback, () => {
+            const { roomCode, senderId } = socket.data;
+            if (!roomCode || !senderId) {
+                return { ok: false, error: 'Not in a room' };
+            }
+            return playMove(roomCode, senderId, move);
+        });
+        // todo: emit each player's own view
+    });
+
+    // todo: startNextRound, disconnect
 });
 
-console.log(`Socket.IO server on port ${port}`);
+console.log(`server on port ${port} 🫡`);
