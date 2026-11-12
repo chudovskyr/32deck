@@ -5,6 +5,7 @@ import {
     getPlayerView,
     makeMove,
     MAX_PLAYERS,
+    startNextRound,
     type GameState,
     type Move,
 } from '../src/game.ts';
@@ -147,6 +148,23 @@ function playMove(roomCode: string, senderId: string, move: Move): Result {
     return { ok: true };
 }
 
+function nextRound(roomCode: string): Result {
+    const room = rooms.get(roomCode);
+    if (!room) {
+        return { ok: false, error: 'Room not found' };
+    }
+    if (!room.game) {
+        return { ok: false, error: 'Game not started' };
+    }
+
+    const result = startNextRound(room.game);
+    if (!result.ok) {
+        return result;
+    }
+    room.game = result.game;
+    return { ok: true };
+}
+
 function handleSafely<Data extends object>(
     callback: (result: Result<Data>) => void,
     handle: () => Result<Data>,
@@ -167,6 +185,12 @@ function handleSafely<Data extends object>(
 }
 
 io.on('connection', (socket) => {
+    socket.on('echo', (text, callback) => {
+        if (typeof callback === 'function') {
+            callback(text);
+        }
+    });
+
     socket.on('createRoom', (ownerName, callback) => {
         handleSafely(callback, () => {
             if (socket.data.roomCode) {
@@ -223,7 +247,21 @@ io.on('connection', (socket) => {
         });
     });
 
-    // todo: startNextRound, disconnect
+    socket.on('startNextRound', (callback) => {
+        handleSafely(callback, () => {
+            const { roomCode } = socket.data;
+            if (!roomCode) {
+                return { ok: false, error: 'Not in a room' };
+            }
+            const result = nextRound(roomCode);
+            if (result.ok) {
+                emitGameUpdate(roomCode);
+            }
+            return result;
+        });
+    });
+
+    // todo: disconnect
 });
 
 console.log(`✅ server on port ${port} 🫡`);

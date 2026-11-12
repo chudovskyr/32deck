@@ -21,6 +21,8 @@ export interface JoinRoomPayload {
 type Acknowledgement = (result: Result) => void;
 
 export interface ClientToServerEvents {
+    echo: (text: string, callback: (reply: string) => void) => void;
+
     createRoom: (ownerName: string, callback: Acknowledgement) => void;
 
     joinRoom: (payload: JoinRoomPayload, callback: Acknowledgement) => void;

@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
 import { socket } from '../socket';
 import type { JoinRoomPayload, RoomView } from '../socketEvents';
+import type { Move, PlayerView } from '../game';
 
 export function useOnlineGame() {
     const [room, setRoom] = useState<RoomView | null>(null);
+    const [playerView, setPlayerView] = useState<PlayerView | null>(null);
 
     useEffect(() => {
         socket.on('roomUpdated', setRoom);
+        socket.on('gameUpdated', setPlayerView);
         socket.connect();
 
         return () => {
             socket.off('roomUpdated', setRoom);
+            socket.off('gameUpdated', setPlayerView);
             socket.disconnect();
         };
     }, []);
@@ -23,5 +27,17 @@ export function useOnlineGame() {
         return socket.emitWithAck('joinRoom', payload);
     }
 
-    return { room, createRoom, joinRoom };
+    function startGame() {
+        return socket.emitWithAck('startGame');
+    }
+
+    function makeMove(move: Move) {
+        return socket.emitWithAck('move', move);
+    }
+
+    function startNextRound() {
+        return socket.emitWithAck('startNextRound');
+    }
+
+    return { room, playerView, createRoom, joinRoom, startGame, makeMove, startNextRound };
 }
