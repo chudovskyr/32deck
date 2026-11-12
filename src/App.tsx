@@ -1,18 +1,14 @@
 // import { LocalGame } from './components/LocalGame';
-import { RoomScreen } from './components/RoomScreen';
-import { StartScreen } from './components/StartScreen';
-import { useOnlineGame } from './hooks/useOnlineGame.ts';
+import { OnlineGame } from './components/OnlineGame';
 
 function App() {
-    const { room, createRoom, joinRoom, startGame } = useOnlineGame();
     return (
         <>
             <header>
                 <h1>32deck</h1>
             </header>
             <main>
-                {!room && <StartScreen onCreateRoom={createRoom} onJoinRoom={joinRoom} />}
-                {room && <RoomScreen room={room} onStartGame={startGame} />}
+                <OnlineGame />
                 {/* <LocalGame /> */}
             </main>
         </>

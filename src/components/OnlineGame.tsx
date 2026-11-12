@@ -1,0 +1,54 @@
+import type { Move } from '../game';
+import { useOnlineGame } from '../hooks/useOnlineGame';
+import { PlayerScreen } from './PlayerScreen';
+import { RoomScreen } from './RoomScreen';
+import { StartScreen } from './StartScreen';
+
+export function OnlineGame() {
+    const {
+        room,
+        playerView,
+        createRoom,
+        joinRoom,
+        startGame,
+        makeMove,
+        startNextRound,
+        returnToRoom,
+    } = useOnlineGame();
+
+    async function handleMove(move: Move) {
+        const result = await makeMove(move);
+        if (!result.ok) {
+            console.warn(result.error);
+        }
+    }
+
+    async function handleNextRound() {
+        const result = await startNextRound();
+        if (!result.ok) {
+            console.warn(result.error);
+        }
+    }
+
+    async function handlePlayAgain() {
+        const result = await returnToRoom();
+        if (!result.ok) {
+            console.warn(result.error);
+        }
+    }
+
+    if (!room) {
+        return <StartScreen onCreateRoom={createRoom} onJoinRoom={joinRoom} />;
+    }
+    if (!playerView) {
+        return <RoomScreen room={room} onStartGame={startGame} />;
+    }
+    return (
+        <PlayerScreen
+            playerView={playerView}
+            onMove={handleMove}
+            onNextRound={handleNextRound}
+            onPlayAgain={handlePlayAgain}
+        />
+    );
+}
