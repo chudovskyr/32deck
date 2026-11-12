@@ -70,6 +70,22 @@ function joinRoom(
     return { ok: true, playerId };
 }
 
+function emitRoomUpdate(roomCode: string) {
+    const room = rooms.get(roomCode);
+    if (!room) {
+        throw new Error(`Room ${roomCode} not found`);
+    }
+    const players = room.players.map((player) => ({ id: player.id, name: player.name }));
+    room.players.forEach((player) => {
+        io.to(player.socketId).emit('roomUpdated', {
+            roomCode,
+            ownerId: room.ownerId,
+            myId: player.id,
+            players,
+        });
+    });
+}
+
 function startGame(roomCode: string, senderId: string): Result {
     const room = rooms.get(roomCode);
     if (!room) {
@@ -92,7 +108,10 @@ function startGame(roomCode: string, senderId: string): Result {
 
 function playMove(roomCode: string, senderId: string, move: Move): Result {
     const room = rooms.get(roomCode);
-    if (!room?.game) {
+    if (!room) {
+        return { ok: false, error: 'Room not found' };
+    }
+    if (!room.game) {
         return { ok: false, error: 'Game not started' };
     }
     if (move.playerId !== senderId) {
@@ -138,11 +157,12 @@ io.on('connection', (socket) => {
             }
             const { roomCode, ownerId } = createRoom(ownerName, socket.id);
             socket.data = { roomCode, senderId: ownerId };
-            return { ok: true, roomCode };
+            emitRoomUpdate(roomCode);
+            return { ok: true };
         });
     });
 
-    socket.on('joinRoom', (roomCode, playerName, callback) => {
+    socket.on('joinRoom', ({ roomCode, playerName }, callback) => {
         handleSafely(callback, () => {
             if (socket.data.roomCode) {
                 return { ok: false, error: 'Already in a room' };
@@ -153,6 +173,7 @@ io.on('connection', (socket) => {
                 return result;
             }
             socket.data = { roomCode: code, senderId: result.playerId };
+            emitRoomUpdate(roomCode);
             return { ok: true };
         });
     });
@@ -181,4 +202,4 @@ io.on('connection', (socket) => {
     // todo: startNextRound, disconnect
 });
 
-console.log(`server on port ${port} 🫡`);
+console.log(`✅ server on port ${port} 🫡`);
