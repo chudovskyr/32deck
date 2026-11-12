@@ -1,4 +1,5 @@
 import type { Move } from './engine.ts';
+import type { PlayerView } from './game.ts';
 import type { Result } from './result.ts';
 
 export interface RoomView {
@@ -20,17 +21,19 @@ export interface JoinRoomPayload {
 type Acknowledgement = (result: Result) => void;
 
 export interface ClientToServerEvents {
-    echo: (text: string, callback: (reply: string) => void) => void;
-
     createRoom: (ownerName: string, callback: Acknowledgement) => void;
 
     joinRoom: (payload: JoinRoomPayload, callback: Acknowledgement) => void;
 
     startGame: (callback: Acknowledgement) => void;
 
+    startNextRound: (callback: Acknowledgement) => void;
+
     move: (move: Move, callback: Acknowledgement) => void;
 }
 
 export interface ServerToClientEvents {
     roomUpdated: (updatedLobby: RoomView) => void;
+
+    gameUpdated: (playerView: PlayerView) => void;
 }

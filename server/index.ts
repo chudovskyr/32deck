@@ -1,6 +1,13 @@
 import { randomInt } from 'node:crypto';
 import { Server, type DefaultEventsMap } from 'socket.io';
-import { createGame, makeMove, MAX_PLAYERS, type GameState, type Move } from '../src/game.ts';
+import {
+    createGame,
+    getPlayerView,
+    makeMove,
+    MAX_PLAYERS,
+    type GameState,
+    type Move,
+} from '../src/game.ts';
 import type { Result } from '../src/result.ts';
 import type { ClientToServerEvents, ServerToClientEvents } from '../src/socketEvents.ts';
 
@@ -86,6 +93,20 @@ function emitRoomUpdate(roomCode: string) {
     });
 }
 
+function emitGameUpdate(roomCode: string) {
+    const room = rooms.get(roomCode);
+    if (!room) {
+        throw new Error(`Room ${roomCode} not found`);
+    }
+    const { game } = room;
+    if (!game) {
+        throw new Error(`Room ${roomCode} has no game`);
+    }
+    room.players.forEach((player) => {
+        io.to(player.socketId).emit('gameUpdated', getPlayerView(game, player.id));
+    });
+}
+
 function startGame(roomCode: string, senderId: string): Result {
     const room = rooms.get(roomCode);
     if (!room) {
@@ -146,10 +167,6 @@ function handleSafely<Data extends object>(
 }
 
 io.on('connection', (socket) => {
-    socket.on('echo', (text, callback) => {
-        callback(text);
-    });
-
     socket.on('createRoom', (ownerName, callback) => {
         handleSafely(callback, () => {
             if (socket.data.roomCode) {
@@ -167,13 +184,13 @@ io.on('connection', (socket) => {
             if (socket.data.roomCode) {
                 return { ok: false, error: 'Already in a room' };
             }
-            const code = roomCode.toLowerCase();
-            const result = joinRoom(code, playerName, socket.id);
+            const lowercaseCode = roomCode.toLowerCase();
+            const result = joinRoom(lowercaseCode, playerName, socket.id);
             if (!result.ok) {
                 return result;
             }
-            socket.data = { roomCode: code, senderId: result.playerId };
-            emitRoomUpdate(roomCode);
+            socket.data = { roomCode: lowercaseCode, senderId: result.playerId };
+            emitRoomUpdate(lowercaseCode);
             return { ok: true };
         });
     });
@@ -184,7 +201,11 @@ io.on('connection', (socket) => {
             if (!roomCode || !senderId) {
                 return { ok: false, error: 'Not in a room' };
             }
-            return startGame(roomCode, senderId);
+            const result = startGame(roomCode, senderId);
+            if (result.ok) {
+                emitGameUpdate(roomCode);
+            }
+            return result;
         });
     });
 
@@ -194,9 +215,12 @@ io.on('connection', (socket) => {
             if (!roomCode || !senderId) {
                 return { ok: false, error: 'Not in a room' };
             }
-            return playMove(roomCode, senderId, move);
+            const result = playMove(roomCode, senderId, move);
+            if (result.ok) {
+                emitGameUpdate(roomCode);
+            }
+            return result;
         });
-        // todo: emit each player's own view
     });
 
     // todo: startNextRound, disconnect
