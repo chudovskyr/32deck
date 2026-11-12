@@ -1,20 +1,36 @@
 import type { Move } from './engine.ts';
 import type { Result } from './result.ts';
 
+export interface RoomView {
+    roomCode: string;
+    myId: string;
+    ownerId: string;
+    players: {
+        id: string;
+        name: string;
+    }[];
+}
+
+export interface JoinRoomPayload {
+    roomCode: string;
+    playerName: string;
+}
+
 // Socket.IO acknowledgement
-type Acknowledgement<Data extends object = object> = (result: Result<Data>) => void;
+type Acknowledgement = (result: Result) => void;
 
 export interface ClientToServerEvents {
     echo: (text: string, callback: (reply: string) => void) => void;
 
-    createRoom: (ownerName: string, callback: Acknowledgement<{ roomCode: string }>) => void;
+    createRoom: (ownerName: string, callback: Acknowledgement) => void;
 
-    joinRoom: (roomCode: string, playerName: string, callback: Acknowledgement) => void;
+    joinRoom: (payload: JoinRoomPayload, callback: Acknowledgement) => void;
 
     startGame: (callback: Acknowledgement) => void;
 
     move: (move: Move, callback: Acknowledgement) => void;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface ServerToClientEvents {}
+export interface ServerToClientEvents {
+    roomUpdated: (updatedLobby: RoomView) => void;
+}
