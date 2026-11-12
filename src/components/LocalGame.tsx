@@ -43,7 +43,7 @@ export function LocalGame() {
         setGameState(result.game);
     }
 
-    function handleNewGame() {
+    function handlePlayAgain() {
         setGameState(createLocalGame());
     }
 
@@ -53,7 +53,7 @@ export function LocalGame() {
             playerView={getPlayerView(gameState, id)}
             onMove={handleMove}
             onNextRound={handleNextRound}
-            onNewGame={handleNewGame}
+            onPlayAgain={handlePlayAgain}
         />
     ));
 }

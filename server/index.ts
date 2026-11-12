@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import { Server, type DefaultEventsMap } from 'socket.io';
 import {
     createGame,
+    getGameLoser,
     getPlayerView,
     makeMove,
     MAX_PLAYERS,
@@ -100,11 +101,9 @@ function emitGameUpdate(roomCode: string) {
         throw new Error(`Room ${roomCode} not found`);
     }
     const { game } = room;
-    if (!game) {
-        throw new Error(`Room ${roomCode} has no game`);
-    }
+    // if game is null, the players returned to room
     room.players.forEach((player) => {
-        io.to(player.socketId).emit('gameUpdated', getPlayerView(game, player.id));
+        io.to(player.socketId).emit('gameUpdated', game ? getPlayerView(game, player.id) : null);
     });
 }
 
@@ -125,6 +124,21 @@ function startGame(roomCode: string, senderId: string): Result {
         return result;
     }
     room.game = result.game;
+    return { ok: true };
+}
+
+function returnToRoom(roomCode: string): Result {
+    const room = rooms.get(roomCode);
+    if (!room) {
+        return { ok: false, error: 'Room not found' };
+    }
+    if (!room.game) {
+        return { ok: false, error: 'Game not started' };
+    }
+    if (!getGameLoser(room.game)) {
+        return { ok: false, error: 'Game is not over' };
+    }
+    room.game = null;
     return { ok: true };
 }
 
@@ -226,6 +240,20 @@ io.on('connection', (socket) => {
                 return { ok: false, error: 'Not in a room' };
             }
             const result = startGame(roomCode, senderId);
+            if (result.ok) {
+                emitGameUpdate(roomCode);
+            }
+            return result;
+        });
+    });
+
+    socket.on('returnToRoom', (callback) => {
+        handleSafely(callback, () => {
+            const { roomCode } = socket.data;
+            if (!roomCode) {
+                return { ok: false, error: 'Not in a room' };
+            }
+            const result = returnToRoom(roomCode);
             if (result.ok) {
                 emitGameUpdate(roomCode);
             }

@@ -38,10 +38,10 @@ type Props = {
     playerView: PlayerView;
     onMove: (move: Move) => void;
     onNextRound: () => void;
-    onNewGame: () => void;
+    onPlayAgain: () => void;
 };
 
-export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Props) {
+export function PlayerScreen({ playerView, onMove, onNextRound, onPlayAgain }: Props) {
     const {
         myName,
         myHand,
@@ -148,7 +148,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                 selection={selection}
                 onSkip={canSkip ? skipTurn : undefined}
                 onNextRound={phase === 'roundOver' ? onNextRound : undefined}
-                onNewGame={phase === 'gameOver' ? onNewGame : undefined}
+                onPlayAgain={phase === 'gameOver' ? onPlayAgain : undefined}
             />
 
             <ul className={styles.hints}>

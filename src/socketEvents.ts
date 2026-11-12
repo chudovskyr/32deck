@@ -29,13 +29,15 @@ export interface ClientToServerEvents {
 
     startGame: (callback: Acknowledgement) => void;
 
+    returnToRoom: (callback: Acknowledgement) => void;
+
     startNextRound: (callback: Acknowledgement) => void;
 
     move: (move: Move, callback: Acknowledgement) => void;
 }
 
 export interface ServerToClientEvents {
-    roomUpdated: (updatedLobby: RoomView) => void;
+    roomUpdated: (updatedRoom: RoomView) => void;
 
-    gameUpdated: (playerView: PlayerView) => void;
+    gameUpdated: (playerView: PlayerView | null) => void;
 }

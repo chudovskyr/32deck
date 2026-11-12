@@ -39,5 +39,18 @@ export function useOnlineGame() {
         return socket.emitWithAck('startNextRound');
     }
 
-    return { room, playerView, createRoom, joinRoom, startGame, makeMove, startNextRound };
+    function returnToRoom() {
+        return socket.emitWithAck('returnToRoom');
+    }
+
+    return {
+        room,
+        playerView,
+        createRoom,
+        joinRoom,
+        startGame,
+        makeMove,
+        startNextRound,
+        returnToRoom,
+    };
 }
