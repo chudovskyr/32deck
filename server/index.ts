@@ -179,6 +179,22 @@ function nextRound(roomCode: string): Result {
     return { ok: true };
 }
 
+function leaveRoom(roomCode: string, playerId: string) {
+    const room = rooms.get(roomCode);
+    if (!room) {
+        throw new Error(`Room ${roomCode} not found`);
+    }
+
+    room.players = room.players.filter(({ id }) => id !== playerId);
+    if (room.players.length === 0) {
+        rooms.delete(roomCode);
+        return;
+    }
+    if (room.ownerId === playerId) {
+        room.ownerId = room.players[0].id;
+    }
+}
+
 function handleSafely<Data extends object>(
     callback: (result: Result<Data>) => void,
     handle: () => Result<Data>,
@@ -289,7 +305,24 @@ io.on('connection', (socket) => {
         });
     });
 
-    // todo: disconnect
+    socket.on('disconnect', () => {
+        const { roomCode, senderId } = socket.data;
+        if (!roomCode || !senderId) {
+            return;
+        }
+        try {
+            // todo: keep the seat for rejoin
+            if (rooms.get(roomCode)?.game) {
+                return;
+            }
+            leaveRoom(roomCode, senderId);
+            if (rooms.has(roomCode)) {
+                emitRoomUpdate(roomCode);
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    });
 });
 
 console.log(`✅ server on port ${port} 🫡`);
