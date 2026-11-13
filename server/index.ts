@@ -18,13 +18,16 @@ interface SocketData {
     senderId?: string; // player/socket connection
 }
 
+interface Player {
+    id: string;
+    name: string;
+    socketId: string;
+    token: string;
+}
+
 interface Room {
     ownerId: string;
-    players: {
-        id: string;
-        name: string;
-        socketId: string;
-    }[];
+    players: Player[];
     game: GameState | null;
 }
 
@@ -38,6 +41,16 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents, DefaultEventsM
 
 const rooms = new Map<string, Room>();
 
+function findPlayerByToken(token: string) {
+    for (const [roomCode, room] of rooms) {
+        const player = room.players.find((player) => player.token === token);
+        if (player) {
+            return { roomCode, room, player };
+        }
+    }
+    return null;
+}
+
 function createRoomCode(length: number): string {
     const alphabet = 'abcdefghijklmnopqrstuvwxyz123456789';
     let code: string;
@@ -47,22 +60,18 @@ function createRoomCode(length: number): string {
     return code;
 }
 
-function createRoom(ownerName: string, socketId: string) {
+function createRoom(owner: Omit<Player, 'id'>) {
     const roomCode = createRoomCode(6);
     const ownerId = crypto.randomUUID();
     rooms.set(roomCode, {
-        ownerId: ownerId,
-        players: [{ id: ownerId, name: ownerName, socketId }],
+        ownerId,
+        players: [{ id: ownerId, ...owner }],
         game: null,
     });
     return { roomCode, ownerId };
 }
 
-function joinRoom(
-    roomCode: string,
-    playerName: string,
-    socketId: string,
-): Result<{ playerId: string }> {
+function joinRoom(roomCode: string, player: Omit<Player, 'id'>): Result<{ playerId: string }> {
     const room = rooms.get(roomCode);
     if (!room) {
         return { ok: false, error: 'Room not found' };
@@ -75,7 +84,7 @@ function joinRoom(
     }
 
     const playerId = crypto.randomUUID();
-    room.players.push({ id: playerId, name: playerName, socketId });
+    room.players.push({ id: playerId, ...player });
     return { ok: true, playerId };
 }
 
@@ -215,6 +224,11 @@ function handleSafely<Data extends object>(
 }
 
 io.on('connection', (socket) => {
+    const { token: sentToken } = socket.handshake.auth;
+    const token: string =
+        typeof sentToken === 'string' && sentToken.length === 36 ? sentToken : crypto.randomUUID();
+    socket.emit('session', token);
+
     socket.on('echo', (text, callback) => {
         if (typeof callback === 'function') {
             callback(text);
@@ -223,10 +237,14 @@ io.on('connection', (socket) => {
 
     socket.on('createRoom', (ownerName, callback) => {
         handleSafely(callback, () => {
-            if (socket.data.roomCode) {
+            if (findPlayerByToken(token)) {
                 return { ok: false, error: 'Already in a room' };
             }
-            const { roomCode, ownerId } = createRoom(ownerName, socket.id);
+            const { roomCode, ownerId } = createRoom({
+                name: ownerName,
+                socketId: socket.id,
+                token,
+            });
             socket.data = { roomCode, senderId: ownerId };
             emitRoomUpdate(roomCode);
             return { ok: true };
@@ -235,11 +253,15 @@ io.on('connection', (socket) => {
 
     socket.on('joinRoom', ({ roomCode, playerName }, callback) => {
         handleSafely(callback, () => {
-            if (socket.data.roomCode) {
+            if (findPlayerByToken(token)) {
                 return { ok: false, error: 'Already in a room' };
             }
             const lowercaseCode = roomCode.toLowerCase();
-            const result = joinRoom(lowercaseCode, playerName, socket.id);
+            const result = joinRoom(lowercaseCode, {
+                name: playerName,
+                socketId: socket.id,
+                token,
+            });
             if (!result.ok) {
                 return result;
             }

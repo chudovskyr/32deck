@@ -40,4 +40,6 @@ export interface ServerToClientEvents {
     roomUpdated: (updatedRoom: RoomView) => void;
 
     gameUpdated: (playerView: PlayerView | null) => void;
+
+    session: (token: string) => void;
 }
