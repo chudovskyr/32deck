@@ -8,6 +8,7 @@ export function OnlineGame() {
     const {
         room,
         playerView,
+        isReplaced,
         createRoom,
         joinRoom,
         startGame,
@@ -37,6 +38,9 @@ export function OnlineGame() {
         }
     }
 
+    if (isReplaced) {
+        return <p>new tab was opened</p>;
+    }
     if (!room) {
         return <StartScreen onCreateRoom={createRoom} onJoinRoom={joinRoom} />;
     }

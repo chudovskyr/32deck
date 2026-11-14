@@ -237,11 +237,41 @@ function handleSafely<Data extends object>(
     callback(result);
 }
 
+function isValidToken(sentToken: unknown): sentToken is string {
+    return typeof sentToken === 'string' && sentToken.length === 36;
+}
+
+function createToken() {
+    return crypto.randomUUID();
+}
+
 io.on('connection', (socket) => {
     const { token: sentToken } = socket.handshake.auth;
-    const token: string =
-        typeof sentToken === 'string' && sentToken.length === 36 ? sentToken : crypto.randomUUID();
-    socket.emit('session', token);
+    const token = isValidToken(sentToken) ? sentToken : createToken();
+    if (sentToken !== token) {
+        socket.emit('session', token);
+    }
+
+    const seat = findPlayerByToken(token);
+    if (seat) {
+        const { roomCode, room, player } = seat;
+        const oldSocketId = player.socketId;
+        player.socketId = socket.id;
+        socket.data = { roomCode, senderId: player.id };
+
+        if (oldSocketId) {
+            io.to(oldSocketId).emit('connectionReplaced');
+            io.to(oldSocketId).disconnectSockets();
+        }
+
+        // emit new room state to all
+        emitRoomUpdate(roomCode);
+        // emit game state only to this rejoined player (if there is one)
+        socket.emit('gameUpdated', room.game ? getPlayerView(room.game, player.id) : null);
+    } else {
+        socket.emit('roomUpdated', null);
+        socket.emit('gameUpdated', null);
+    }
 
     socket.on('echo', (text, callback) => {
         if (typeof callback === 'function') {
@@ -349,7 +379,7 @@ io.on('connection', (socket) => {
             if (!seat) {
                 return;
             }
-            // a newer socket in the same browser rewrote the socketId
+            // a newer socket from another tab rewrote the socketId
             if (seat.player.socketId !== socket.id) {
                 return;
             }

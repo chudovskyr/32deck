@@ -7,14 +7,22 @@ export function useOnlineGame() {
     const [room, setRoom] = useState<RoomView | null>(null);
     const [playerView, setPlayerView] = useState<PlayerView | null>(null);
 
+    const [isReplaced, setIsReplaced] = useState(false);
+
     useEffect(() => {
+        function handleConnectionReplaced() {
+            setIsReplaced(true);
+        }
+
         socket.on('roomUpdated', setRoom);
         socket.on('gameUpdated', setPlayerView);
+        socket.on('connectionReplaced', handleConnectionReplaced);
         socket.connect();
 
         return () => {
             socket.off('roomUpdated', setRoom);
             socket.off('gameUpdated', setPlayerView);
+            socket.off('connectionReplaced', handleConnectionReplaced);
             socket.disconnect();
         };
     }, []);
@@ -46,6 +54,7 @@ export function useOnlineGame() {
     return {
         room,
         playerView,
+        isReplaced,
         createRoom,
         joinRoom,
         startGame,
