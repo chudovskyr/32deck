@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { Server, type DefaultEventsMap } from 'socket.io';
+import { Server, Socket, type DefaultEventsMap } from 'socket.io';
 import {
     createGame,
     getGameLoser,
@@ -30,6 +30,8 @@ interface Room {
     players: Player[];
     game: GameState | null;
 }
+
+type GameSocket = Socket<ClientToServerEvents, ServerToClientEvents, DefaultEventsMap, SocketData>;
 
 const port = Number(process.env.PORT ?? 3001);
 const io = new Server<ClientToServerEvents, ServerToClientEvents, DefaultEventsMap, SocketData>(
@@ -245,33 +247,39 @@ function createToken() {
     return crypto.randomUUID();
 }
 
+function checkForRejoin(token: string, socket: GameSocket) {
+    const seat = findPlayerByToken(token);
+    if (!seat) {
+        socket.emit('roomUpdated', null);
+        socket.emit('gameUpdated', null);
+        return;
+    }
+
+    const { roomCode, room, player } = seat;
+    const oldSocketId = player.socketId;
+    player.socketId = socket.id;
+    socket.data = { roomCode, senderId: player.id };
+
+    if (oldSocketId) {
+        // make old tab inactive
+        io.to(oldSocketId).emit('connectionReplaced');
+        io.to(oldSocketId).disconnectSockets();
+    }
+
+    // emit new room state to all
+    emitRoomUpdate(roomCode);
+    // if the rejoined player was in a game, emit them the current game state
+    socket.emit('gameUpdated', room.game ? getPlayerView(room.game, player.id) : null);
+}
+
 io.on('connection', (socket) => {
     const { token: sentToken } = socket.handshake.auth;
+    // this token is valid through-out the whole life of this connection
     const token = isValidToken(sentToken) ? sentToken : createToken();
     if (sentToken !== token) {
         socket.emit('session', token);
     }
-
-    const seat = findPlayerByToken(token);
-    if (seat) {
-        const { roomCode, room, player } = seat;
-        const oldSocketId = player.socketId;
-        player.socketId = socket.id;
-        socket.data = { roomCode, senderId: player.id };
-
-        if (oldSocketId) {
-            io.to(oldSocketId).emit('connectionReplaced');
-            io.to(oldSocketId).disconnectSockets();
-        }
-
-        // emit new room state to all
-        emitRoomUpdate(roomCode);
-        // emit game state only to this rejoined player (if there is one)
-        socket.emit('gameUpdated', room.game ? getPlayerView(room.game, player.id) : null);
-    } else {
-        socket.emit('roomUpdated', null);
-        socket.emit('gameUpdated', null);
-    }
+    checkForRejoin(token, socket);
 
     socket.on('echo', (text, callback) => {
         if (typeof callback === 'function') {
@@ -329,21 +337,6 @@ io.on('connection', (socket) => {
         });
     });
 
-    socket.on('returnToRoom', (callback) => {
-        handleSafely(callback, () => {
-            const { roomCode } = socket.data;
-            if (!roomCode) {
-                return { ok: false, error: 'Not in a room' };
-            }
-            const result = returnToRoom(roomCode);
-            if (result.ok) {
-                emitRoomUpdate(roomCode);
-                emitGameUpdate(roomCode);
-            }
-            return result;
-        });
-    });
-
     socket.on('move', (move, callback) => {
         handleSafely(callback, () => {
             const { roomCode, senderId } = socket.data;
@@ -366,6 +359,22 @@ io.on('connection', (socket) => {
             }
             const result = nextRound(roomCode);
             if (result.ok) {
+                emitGameUpdate(roomCode);
+            }
+            return result;
+        });
+    });
+
+    // return to room after the game
+    socket.on('returnToRoom', (callback) => {
+        handleSafely(callback, () => {
+            const { roomCode } = socket.data;
+            if (!roomCode) {
+                return { ok: false, error: 'Not in a room' };
+            }
+            const result = returnToRoom(roomCode);
+            if (result.ok) {
+                emitRoomUpdate(roomCode);
                 emitGameUpdate(roomCode);
             }
             return result;
