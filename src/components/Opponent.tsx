@@ -2,14 +2,20 @@ import type { PlayerView } from '../game';
 import { Card } from './Card';
 import styles from './Opponent.module.css';
 
-type Props = { opponent: PlayerView['opponents'][number] };
+type Props = {
+    opponent: PlayerView['opponents'][number];
+    isOffline: boolean;
+};
 
-export function Opponent({ opponent }: Props) {
+export function Opponent({ opponent, isOffline }: Props) {
     const { name, cardCount } = opponent;
 
     return (
         <>
-            <h3>{name}</h3>
+            <h3>
+                {name}
+                {isOffline && ' (offline)'}
+            </h3>
             <div className={styles.cards}>
                 {Array.from({ length: cardCount }, (_, i) => (
                     <Card key={i} />

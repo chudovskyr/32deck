@@ -21,7 +21,7 @@ interface SocketData {
 interface Player {
     id: string;
     name: string;
-    socketId: string;
+    socketId: string | null; // null === offline, but can be rejoined
     token: string;
 }
 
@@ -93,8 +93,15 @@ function emitRoomUpdate(roomCode: string) {
     if (!room) {
         throw new Error(`Room ${roomCode} not found`);
     }
-    const players = room.players.map((player) => ({ id: player.id, name: player.name }));
+    const players = room.players.map(({ id, name, socketId }) => ({
+        id,
+        name,
+        online: socketId !== null,
+    }));
     room.players.forEach((player) => {
+        if (player.socketId === null) {
+            return;
+        }
         io.to(player.socketId).emit('roomUpdated', {
             roomCode,
             ownerId: room.ownerId,
@@ -112,6 +119,9 @@ function emitGameUpdate(roomCode: string) {
     const { game } = room;
     // if game is null, the players returned to room
     room.players.forEach((player) => {
+        if (player.socketId === null) {
+            return;
+        }
         io.to(player.socketId).emit('gameUpdated', game ? getPlayerView(game, player.id) : null);
     });
 }
@@ -148,6 +158,10 @@ function returnToRoom(roomCode: string): Result {
         return { ok: false, error: 'Game is not over' };
     }
     room.game = null;
+    // make offline players leave
+    room.players
+        .filter((player) => player.socketId === null)
+        .forEach((player) => leaveRoom(roomCode, player.id));
     return { ok: true };
 }
 
@@ -293,6 +307,7 @@ io.on('connection', (socket) => {
             }
             const result = returnToRoom(roomCode);
             if (result.ok) {
+                emitRoomUpdate(roomCode);
                 emitGameUpdate(roomCode);
             }
             return result;
@@ -328,16 +343,23 @@ io.on('connection', (socket) => {
     });
 
     socket.on('disconnect', () => {
-        const { roomCode, senderId } = socket.data;
-        if (!roomCode || !senderId) {
-            return;
-        }
         try {
-            // todo: keep the seat for rejoin
-            if (rooms.get(roomCode)?.game) {
+            const seat = findPlayerByToken(token);
+            // player never joined or created a room
+            if (!seat) {
                 return;
             }
-            leaveRoom(roomCode, senderId);
+            // a newer socket in the same browser rewrote the socketId
+            if (seat.player.socketId !== socket.id) {
+                return;
+            }
+
+            const { roomCode, room, player } = seat;
+            if (room.game) {
+                player.socketId = null; // make the player offline if they are in the game
+            } else {
+                leaveRoom(roomCode, player.id);
+            }
             if (rooms.has(roomCode)) {
                 emitRoomUpdate(roomCode);
             }

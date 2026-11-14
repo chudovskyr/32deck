@@ -43,9 +43,15 @@ export function OnlineGame() {
     if (!playerView) {
         return <RoomScreen room={room} onStartGame={startGame} />;
     }
+
+    const offlinePlayerIds = room.players
+        .filter((player) => !player.online)
+        .map((player) => player.id);
+
     return (
         <PlayerScreen
             playerView={playerView}
+            offlinePlayerIds={offlinePlayerIds}
             onMove={handleMove}
             onNextRound={handleNextRound}
             onPlayAgain={handlePlayAgain}

@@ -36,12 +36,19 @@ function getPendingHint({ pending, canDraw, canSkip }: PlayerView): string | nul
 
 type Props = {
     playerView: PlayerView;
+    offlinePlayerIds?: string[]; // online game only
     onMove: (move: Move) => void;
     onNextRound: () => void;
     onPlayAgain: () => void;
 };
 
-export function PlayerScreen({ playerView, onMove, onNextRound, onPlayAgain }: Props) {
+export function PlayerScreen({
+    playerView,
+    offlinePlayerIds = [],
+    onMove,
+    onNextRound,
+    onPlayAgain,
+}: Props) {
     const {
         myName,
         myHand,
@@ -110,7 +117,10 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onPlayAgain }: P
                                 } as CSSProperties
                             }
                         >
-                            <Opponent opponent={opp} />
+                            <Opponent
+                                opponent={opp}
+                                isOffline={offlinePlayerIds.includes(opp.id)}
+                            />
                         </li>
                     ))}
                 </ul>

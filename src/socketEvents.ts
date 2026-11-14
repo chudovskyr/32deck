@@ -9,6 +9,7 @@ export interface RoomView {
     players: {
         id: string;
         name: string;
+        online: boolean;
     }[];
 }
 
