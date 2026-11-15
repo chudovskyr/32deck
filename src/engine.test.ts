@@ -6,6 +6,7 @@ import {
     getMoveError,
     getRoundLoser,
     getRoundView,
+    removePlayer,
     type Move,
     type RoundState,
 } from './engine.ts';
@@ -1074,5 +1075,80 @@ describe('getRoundView', () => {
         expect(view).toMatchObject({
             playableCardIds: [],
         });
+    });
+});
+
+describe('removePlayer', () => {
+    function currentPlayerId(round: RoundState): string {
+        return round.playersOrder[round.currentPlayerIndex];
+    }
+
+    test('shuffles their hand into the draw pile and removes them', () => {
+        const round = removePlayer(makeRound(), 'b');
+
+        expect(round.playersOrder).toEqual(['a', 'c']);
+        expect(round.hands).not.toHaveProperty('b');
+        expect(round.drawPile).toHaveLength(2);
+        expect(round.drawPile).toEqual(
+            expect.arrayContaining([card('leaves-10'), card('bells-8')]),
+        );
+    });
+
+    test('on their turn, the next player takes it and the pending effect passes on', () => {
+        const pending = { type: 'draws', count: 3 } as const;
+        const round = removePlayer(makeRound({ pending }), 'a');
+
+        expect(currentPlayerId(round)).toBe('b');
+        expect(round.pending).toEqual(pending);
+    });
+
+    test('on their turn, players with no cards are skipped', () => {
+        const round = removePlayer(
+            makeRound({ hands: { a: [card('hearts-8')], b: [], c: [card('acorns-8')] } }),
+            'a',
+        );
+
+        expect(currentPlayerId(round)).toBe('c');
+    });
+
+    test('on their turn as the last seat, the turn wraps around to the first', () => {
+        const round = removePlayer(makeRound({ currentPlayerIndex: 2 }), 'c');
+
+        expect(currentPlayerId(round)).toBe('a');
+    });
+
+    test('keeps the current player when someone before them is removed', () => {
+        const round = removePlayer(makeRound({ currentPlayerIndex: 2 }), 'a');
+
+        expect(currentPlayerId(round)).toBe('c');
+    });
+
+    test('keeps the current player when someone after them is removed', () => {
+        const round = removePlayer(makeRound(), 'c');
+
+        expect(currentPlayerId(round)).toBe('a');
+    });
+
+    test('removes a player who has no cards left', () => {
+        const round = removePlayer(
+            makeRound({ hands: { a: [card('hearts-8')], b: [], c: [card('acorns-8')] } }),
+            'b',
+        );
+
+        expect(round.playersOrder).toEqual(['a', 'c']);
+        expect(round.drawPile).toHaveLength(1);
+    });
+
+    test('ends the round when only one player with cards is left', () => {
+        const round = removePlayer(
+            makeRound({ hands: { a: [card('hearts-8')], b: [card('bells-8')], c: [] } }),
+            'a',
+        );
+
+        expect(getRoundLoser(round)).toBe('b');
+    });
+
+    test('throws if the player is not in the round', () => {
+        expect(() => removePlayer(makeRound(), 'x')).toThrow('Player x is not in the round');
     });
 });

@@ -3,6 +3,7 @@ import {
     createRound,
     getRoundLoser,
     getRoundView,
+    removePlayer as removeRoundPlayer,
     type Move,
     type RoundState,
     type RoundView,
@@ -67,6 +68,22 @@ export function makeMove(game: GameState, move: Move): Result<{ game: GameState 
         return result;
     }
     return { ok: true, game: { ...game, round: result.round } };
+}
+
+export function removePlayer(game: GameState, playerId: string): GameState {
+    const seatIndex = game.players.findIndex(({ id }) => id === playerId);
+    if (seatIndex === -1) {
+        throw new Error(`Player ${playerId} is not in the game`);
+    }
+    const players = game.players.filter(({ id }) => id !== playerId);
+
+    // todo: removing a player shouldn't start a new round
+    if (getRoundLoser(game.round) === playerId) {
+        const nextSeatId = players[seatIndex % players.length].id;
+        return { players, round: createRound(players, nextSeatId) };
+    }
+
+    return { players, round: removeRoundPlayer(game.round, playerId) };
 }
 
 export function getPlayerView(game: GameState, playerId: string): PlayerView {

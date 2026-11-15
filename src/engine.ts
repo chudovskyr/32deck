@@ -80,7 +80,7 @@ export function createRound(
     };
 }
 
-// the round is over when only one player has cards left, that player lost
+// the round is over when only one player has cards left
 export function getRoundLoser(round: RoundState): string | null {
     const playersWithCards = round.playersOrder.filter((id) => round.hands[id].length > 0);
     return playersWithCards.length === 1 ? playersWithCards[0] : null;
@@ -251,6 +251,24 @@ export function applyMove(state: RoundState, move: Move): Result<{ round: RoundS
         default:
             assertNever(move);
     }
+}
+
+export function removePlayer(state: RoundState, playerId: string): RoundState {
+    const { playersOrder, currentPlayerIndex } = state;
+    if (!playersOrder.includes(playerId)) {
+        throw new Error(`Player ${playerId} is not in the round`);
+    }
+
+    const isTheirTurn = playersOrder[currentPlayerIndex] === playerId;
+    const nextPlayerId = playersOrder[isTheirTurn ? getNextPlayerIndex(state) : currentPlayerIndex];
+
+    const newRound = structuredClone(state);
+    newRound.drawPile = shuffleCards([...newRound.drawPile, ...newRound.hands[playerId]]);
+    delete newRound.hands[playerId];
+    newRound.playersOrder = newRound.playersOrder.filter((id) => id !== playerId);
+    newRound.currentPlayerIndex = newRound.playersOrder.indexOf(nextPlayerId);
+
+    return newRound;
 }
 
 function getNextPlayerIndex(state: RoundState): number {
