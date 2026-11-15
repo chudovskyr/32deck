@@ -24,9 +24,12 @@ interface Room {
     ownerId: string;
     players: Player[];
     game: GameState | null;
+    deleteTimer: NodeJS.Timeout | null; // starts when everyone goes offline
 }
 
 type GameSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
+
+const ABANDONED_ROOM_TTL_MS = 5 * 60 * 1000;
 
 const port = Number(process.env.PORT ?? 3001);
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(port, {
@@ -79,6 +82,7 @@ function createRoom(owner: Omit<Player, 'id'>): Result<{ roomCode: string }> {
         ownerId,
         players: [{ id: ownerId, ...owner }],
         game: null,
+        deleteTimer: null,
     });
     roomCodeByToken.set(owner.token, roomCode);
     return { ok: true, roomCode };
@@ -237,6 +241,36 @@ function leaveRoom(roomCode: string, player: Player) {
     }
 }
 
+function deleteRoom(roomCode: string) {
+    const room = rooms.get(roomCode);
+    if (!room) {
+        throw new Error(`Room ${roomCode} not found`);
+    }
+
+    room.players.forEach((player) => roomCodeByToken.delete(player.token));
+    rooms.delete(roomCode);
+}
+
+function startDeleteTimerIfAbandoned(roomCode: string, room: Room) {
+    if (room.players.some((player) => player.socketId !== null)) {
+        return;
+    }
+    room.deleteTimer = setTimeout(() => {
+        try {
+            deleteRoom(roomCode);
+        } catch (error) {
+            console.error(error);
+        }
+    }, ABANDONED_ROOM_TTL_MS);
+}
+
+function clearDeleteTimer(room: Room) {
+    if (room.deleteTimer) {
+        clearTimeout(room.deleteTimer);
+        room.deleteTimer = null;
+    }
+}
+
 function handleSafely<Data extends object>(
     callback: (result: Result<Data>) => void,
     handle: () => Result<Data>,
@@ -275,6 +309,7 @@ function checkForRejoin(token: string, socket: GameSocket) {
     const { roomCode, room, player } = seat;
     const oldSocketId = player.socketId;
     player.socketId = socket.id;
+    clearDeleteTimer(room);
 
     if (oldSocketId) {
         // make old tab inactive
@@ -409,6 +444,7 @@ io.on('connection', (socket) => {
             const { roomCode, room, player } = seat;
             if (room.game) {
                 player.socketId = null; // make the player offline if they are in the game
+                startDeleteTimerIfAbandoned(roomCode, room);
             } else {
                 leaveRoom(roomCode, player);
             }
