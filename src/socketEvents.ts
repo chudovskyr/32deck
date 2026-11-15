@@ -32,6 +32,8 @@ export interface ClientToServerEvents {
 
     returnToRoom: (callback: Acknowledgement) => void;
 
+    leaveRoom: (callback: Acknowledgement) => void;
+
     startNextRound: (callback: Acknowledgement) => void;
 
     move: (move: Move, callback: Acknowledgement) => void;

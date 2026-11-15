@@ -6,6 +6,8 @@ import {
     getPlayerView,
     makeMove,
     MAX_PLAYERS,
+    MIN_PLAYERS,
+    removePlayer as removeGamePlayer,
     startNextRound,
     type GameState,
     type Move,
@@ -27,6 +29,12 @@ interface Room {
     deleteTimer: NodeJS.Timeout | null; // starts when everyone goes offline
 }
 
+interface Seat {
+    roomCode: string;
+    room: Room;
+    player: Player;
+}
+
 type GameSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 
 const ABANDONED_ROOM_TTL_MS = 5 * 60 * 1000;
@@ -39,7 +47,7 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(port, {
 const rooms = new Map<string, Room>();
 const roomCodeByToken = new Map<string, string>();
 
-function findSeatByToken(token: string) {
+function findSeatByToken(token: string): Seat | null {
     const roomCode = roomCodeByToken.get(token);
     if (!roomCode) {
         return null;
@@ -57,7 +65,7 @@ function findSeatByToken(token: string) {
     return { roomCode, room, player };
 }
 
-function findSocketSeat(token: string, socketId: string) {
+function findSocketSeat(token: string, socketId: string): Seat | null {
     const seat = findSeatByToken(token);
     return seat?.player.socketId === socketId ? seat : null;
 }
@@ -179,12 +187,31 @@ function returnToRoom(roomCode: string): Result {
     if (!getGameLoser(room.game)) {
         return { ok: false, error: 'Game is not over' };
     }
+    endGame(roomCode, room);
+    return { ok: true };
+}
+
+function endGame(roomCode: string, room: Room) {
     room.game = null;
-    // make offline players leave
     room.players
         .filter((player) => player.socketId === null)
         .forEach((player) => leaveRoom(roomCode, player));
-    return { ok: true };
+}
+
+function removePlayer({ roomCode, room, player }: Seat) {
+    if (room.game) {
+        room.game = removeGamePlayer(room.game, player.id);
+    }
+    leaveRoom(roomCode, player);
+
+    if (!rooms.has(roomCode) || !room.game) {
+        return;
+    }
+    if (room.game.players.length < MIN_PLAYERS) {
+        endGame(roomCode, room);
+    } else {
+        startDeleteTimerIfAbandoned(roomCode, room);
+    }
 }
 
 function playMove(roomCode: string, senderId: string, move: Move): Result {
@@ -434,6 +461,24 @@ io.on('connection', (socket) => {
         });
     });
 
+    socket.on('leaveRoom', (callback) => {
+        handleSafely(callback, () => {
+            const seat = findSocketSeat(token, socket.id);
+            if (!seat) {
+                return { ok: false, error: 'Not in a room' };
+            }
+            const { roomCode } = seat;
+            removePlayer(seat);
+            if (rooms.has(roomCode)) {
+                emitRoomUpdate(roomCode);
+                emitGameUpdate(roomCode);
+            }
+            socket.emit('roomUpdated', null);
+            socket.emit('gameUpdated', null);
+            return { ok: true };
+        });
+    });
+
     socket.on('disconnect', () => {
         try {
             const seat = findSocketSeat(token, socket.id);
@@ -443,9 +488,11 @@ io.on('connection', (socket) => {
 
             const { roomCode, room, player } = seat;
             if (room.game) {
-                player.socketId = null; // make the player offline if they are in the game
+                // they are in a game, make them offline
+                player.socketId = null;
                 startDeleteTimerIfAbandoned(roomCode, room);
             } else {
+                // they are just in a room, game wasn't started
                 leaveRoom(roomCode, player);
             }
             if (rooms.has(roomCode)) {

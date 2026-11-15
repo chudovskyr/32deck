@@ -15,6 +15,7 @@ export function OnlineGame() {
         makeMove,
         startNextRound,
         returnToRoom,
+        leaveRoom,
     } = useOnlineGame();
 
     async function handleMove(move: Move) {
@@ -38,6 +39,16 @@ export function OnlineGame() {
         }
     }
 
+    async function handleLeave() {
+        if (playerView && !window.confirm('Leave the game?')) {
+            return;
+        }
+        const result = await leaveRoom();
+        if (!result.ok) {
+            console.warn(result.error);
+        }
+    }
+
     if (isReplaced) {
         return <p>new tab was opened</p>;
     }
@@ -45,7 +56,7 @@ export function OnlineGame() {
         return <StartScreen onCreateRoom={createRoom} onJoinRoom={joinRoom} />;
     }
     if (!playerView) {
-        return <RoomScreen room={room} onStartGame={startGame} />;
+        return <RoomScreen room={room} onStartGame={startGame} onLeave={handleLeave} />;
     }
 
     const offlinePlayerIds = room.players
@@ -59,6 +70,7 @@ export function OnlineGame() {
             onMove={handleMove}
             onNextRound={handleNextRound}
             onPlayAgain={handlePlayAgain}
+            onLeave={handleLeave}
         />
     );
 }

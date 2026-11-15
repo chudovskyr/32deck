@@ -51,6 +51,10 @@ export function useOnlineGame() {
         return socket.emitWithAck('returnToRoom');
     }
 
+    function leaveRoom() {
+        return socket.emitWithAck('leaveRoom');
+    }
+
     return {
         room,
         playerView,
@@ -61,5 +65,6 @@ export function useOnlineGame() {
         makeMove,
         startNextRound,
         returnToRoom,
+        leaveRoom,
     };
 }

@@ -40,6 +40,7 @@ type Props = {
     onMove: (move: Move) => void;
     onNextRound: () => void;
     onPlayAgain: () => void;
+    onLeave?: () => void;
 };
 
 export function PlayerScreen({
@@ -48,6 +49,7 @@ export function PlayerScreen({
     onMove,
     onNextRound,
     onPlayAgain,
+    onLeave,
 }: Props) {
     const {
         myName,
@@ -103,6 +105,7 @@ export function PlayerScreen({
                 <h2>{myName}</h2>
                 {phase === 'roundOver' && <span>{getLoserName(roundLoserId)} lost the round</span>}
                 {phase === 'gameOver' && <span>{getLoserName(gameLoserId)} lost the game</span>}
+                {onLeave && <button onClick={onLeave}>leave</button>}
             </header>
 
             <div className={styles.table}>

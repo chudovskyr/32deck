@@ -6,9 +6,10 @@ import type { RoomView } from '../socketEvents';
 type Props = {
     room: RoomView;
     onStartGame: () => Promise<Result>;
+    onLeave: () => void;
 };
 
-export function RoomScreen({ room, onStartGame }: Props) {
+export function RoomScreen({ room, onStartGame, onLeave }: Props) {
     const { roomCode, myId, ownerId, players } = room;
     const [error, setError] = useState<string | null>(null);
     const [isPending, setIsPending] = useState(false);
@@ -55,6 +56,8 @@ export function RoomScreen({ room, onStartGame }: Props) {
                 <p>waiting for {ownerName} to start the game</p>
             )}
             {error !== null && <p role="alert">error: {error}</p>}
+
+            <button onClick={onLeave}>leave</button>
         </>
     );
 }
