@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { Server, Socket, type DefaultEventsMap } from 'socket.io';
+import { Server, type Socket } from 'socket.io';
 import {
     createGame,
     getGameLoser,
@@ -12,11 +12,6 @@ import {
 } from '../src/game.ts';
 import type { Result } from '../src/result.ts';
 import type { ClientToServerEvents, ServerToClientEvents } from '../src/socketEvents.ts';
-
-interface SocketData {
-    roomCode?: string;
-    senderId?: string; // player/socket connection
-}
 
 interface Player {
     id: string;
@@ -31,26 +26,37 @@ interface Room {
     game: GameState | null;
 }
 
-type GameSocket = Socket<ClientToServerEvents, ServerToClientEvents, DefaultEventsMap, SocketData>;
+type GameSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 
 const port = Number(process.env.PORT ?? 3001);
-const io = new Server<ClientToServerEvents, ServerToClientEvents, DefaultEventsMap, SocketData>(
-    port,
-    {
-        cors: { origin: 'http://localhost:5173' },
-    },
-);
+const io = new Server<ClientToServerEvents, ServerToClientEvents>(port, {
+    cors: { origin: 'http://localhost:5173' },
+});
 
 const rooms = new Map<string, Room>();
+const roomCodeByToken = new Map<string, string>();
 
-function findPlayerByToken(token: string) {
-    for (const [roomCode, room] of rooms) {
-        const player = room.players.find((player) => player.token === token);
-        if (player) {
-            return { roomCode, room, player };
-        }
+function findSeatByToken(token: string) {
+    const roomCode = roomCodeByToken.get(token);
+    if (!roomCode) {
+        return null;
     }
-    return null;
+
+    const room = rooms.get(roomCode);
+    if (!room) {
+        throw new Error('Room not found');
+    }
+
+    const player = room.players.find((player) => player.token === token);
+    if (!player) {
+        throw new Error('Player not found');
+    }
+    return { roomCode, room, player };
+}
+
+function findSocketSeat(token: string, socketId: string) {
+    const seat = findSeatByToken(token);
+    return seat?.player.socketId === socketId ? seat : null;
 }
 
 function createRoomCode(length: number): string {
@@ -62,7 +68,11 @@ function createRoomCode(length: number): string {
     return code;
 }
 
-function createRoom(owner: Omit<Player, 'id'>) {
+function createRoom(owner: Omit<Player, 'id'>): Result<{ roomCode: string }> {
+    if (roomCodeByToken.has(owner.token)) {
+        return { ok: false, error: 'Already in a room' };
+    }
+
     const roomCode = createRoomCode(6);
     const ownerId = crypto.randomUUID();
     rooms.set(roomCode, {
@@ -70,10 +80,15 @@ function createRoom(owner: Omit<Player, 'id'>) {
         players: [{ id: ownerId, ...owner }],
         game: null,
     });
-    return { roomCode, ownerId };
+    roomCodeByToken.set(owner.token, roomCode);
+    return { ok: true, roomCode };
 }
 
-function joinRoom(roomCode: string, player: Omit<Player, 'id'>): Result<{ playerId: string }> {
+function joinRoom(roomCode: string, player: Omit<Player, 'id'>): Result {
+    if (roomCodeByToken.has(player.token)) {
+        return { ok: false, error: 'Already in a room' };
+    }
+
     const room = rooms.get(roomCode);
     if (!room) {
         return { ok: false, error: 'Room not found' };
@@ -87,7 +102,8 @@ function joinRoom(roomCode: string, player: Omit<Player, 'id'>): Result<{ player
 
     const playerId = crypto.randomUUID();
     room.players.push({ id: playerId, ...player });
-    return { ok: true, playerId };
+    roomCodeByToken.set(player.token, roomCode);
+    return { ok: true };
 }
 
 function emitRoomUpdate(roomCode: string) {
@@ -163,7 +179,7 @@ function returnToRoom(roomCode: string): Result {
     // make offline players leave
     room.players
         .filter((player) => player.socketId === null)
-        .forEach((player) => leaveRoom(roomCode, player.id));
+        .forEach((player) => leaveRoom(roomCode, player));
     return { ok: true };
 }
 
@@ -204,18 +220,19 @@ function nextRound(roomCode: string): Result {
     return { ok: true };
 }
 
-function leaveRoom(roomCode: string, playerId: string) {
+function leaveRoom(roomCode: string, player: Player) {
     const room = rooms.get(roomCode);
     if (!room) {
         throw new Error(`Room ${roomCode} not found`);
     }
 
-    room.players = room.players.filter(({ id }) => id !== playerId);
+    room.players = room.players.filter(({ id }) => id !== player.id);
+    roomCodeByToken.delete(player.token);
     if (room.players.length === 0) {
         rooms.delete(roomCode);
         return;
     }
-    if (room.ownerId === playerId) {
+    if (room.ownerId === player.id) {
         room.ownerId = room.players[0].id;
     }
 }
@@ -248,7 +265,7 @@ function createToken() {
 }
 
 function checkForRejoin(token: string, socket: GameSocket) {
-    const seat = findPlayerByToken(token);
+    const seat = findSeatByToken(token);
     if (!seat) {
         socket.emit('roomUpdated', null);
         socket.emit('gameUpdated', null);
@@ -258,7 +275,6 @@ function checkForRejoin(token: string, socket: GameSocket) {
     const { roomCode, room, player } = seat;
     const oldSocketId = player.socketId;
     player.socketId = socket.id;
-    socket.data = { roomCode, senderId: player.id };
 
     if (oldSocketId) {
         // make old tab inactive
@@ -274,12 +290,16 @@ function checkForRejoin(token: string, socket: GameSocket) {
 
 io.on('connection', (socket) => {
     const { token: sentToken } = socket.handshake.auth;
-    // this token is valid through-out the whole life of this connection
+    // this token is valid throughout the whole life of this connection
     const token = isValidToken(sentToken) ? sentToken : createToken();
     if (sentToken !== token) {
         socket.emit('session', token);
     }
-    checkForRejoin(token, socket);
+    try {
+        checkForRejoin(token, socket);
+    } catch (error) {
+        console.error(error);
+    }
 
     socket.on('echo', (text, callback) => {
         if (typeof callback === 'function') {
@@ -289,47 +309,42 @@ io.on('connection', (socket) => {
 
     socket.on('createRoom', (ownerName, callback) => {
         handleSafely(callback, () => {
-            if (findPlayerByToken(token)) {
-                return { ok: false, error: 'Already in a room' };
-            }
-            const { roomCode, ownerId } = createRoom({
+            const result = createRoom({
                 name: ownerName,
-                socketId: socket.id,
-                token,
-            });
-            socket.data = { roomCode, senderId: ownerId };
-            emitRoomUpdate(roomCode);
-            return { ok: true };
-        });
-    });
-
-    socket.on('joinRoom', ({ roomCode, playerName }, callback) => {
-        handleSafely(callback, () => {
-            if (findPlayerByToken(token)) {
-                return { ok: false, error: 'Already in a room' };
-            }
-            const lowercaseCode = roomCode.toLowerCase();
-            const result = joinRoom(lowercaseCode, {
-                name: playerName,
                 socketId: socket.id,
                 token,
             });
             if (!result.ok) {
                 return result;
             }
-            socket.data = { roomCode: lowercaseCode, senderId: result.playerId };
-            emitRoomUpdate(lowercaseCode);
+            emitRoomUpdate(result.roomCode);
             return { ok: true };
+        });
+    });
+
+    socket.on('joinRoom', ({ roomCode, playerName }, callback) => {
+        handleSafely(callback, () => {
+            const lowercaseCode = roomCode.toLowerCase();
+            const result = joinRoom(lowercaseCode, {
+                name: playerName,
+                socketId: socket.id,
+                token,
+            });
+            if (result.ok) {
+                emitRoomUpdate(lowercaseCode);
+            }
+            return result;
         });
     });
 
     socket.on('startGame', (callback) => {
         handleSafely(callback, () => {
-            const { roomCode, senderId } = socket.data;
-            if (!roomCode || !senderId) {
+            const seat = findSocketSeat(token, socket.id);
+            if (!seat) {
                 return { ok: false, error: 'Not in a room' };
             }
-            const result = startGame(roomCode, senderId);
+            const { roomCode, player } = seat;
+            const result = startGame(roomCode, player.id);
             if (result.ok) {
                 emitGameUpdate(roomCode);
             }
@@ -339,11 +354,12 @@ io.on('connection', (socket) => {
 
     socket.on('move', (move, callback) => {
         handleSafely(callback, () => {
-            const { roomCode, senderId } = socket.data;
-            if (!roomCode || !senderId) {
+            const seat = findSocketSeat(token, socket.id);
+            if (!seat) {
                 return { ok: false, error: 'Not in a room' };
             }
-            const result = playMove(roomCode, senderId, move);
+            const { roomCode, player } = seat;
+            const result = playMove(roomCode, player.id, move);
             if (result.ok) {
                 emitGameUpdate(roomCode);
             }
@@ -353,10 +369,11 @@ io.on('connection', (socket) => {
 
     socket.on('startNextRound', (callback) => {
         handleSafely(callback, () => {
-            const { roomCode } = socket.data;
-            if (!roomCode) {
+            const seat = findSocketSeat(token, socket.id);
+            if (!seat) {
                 return { ok: false, error: 'Not in a room' };
             }
+            const { roomCode } = seat;
             const result = nextRound(roomCode);
             if (result.ok) {
                 emitGameUpdate(roomCode);
@@ -368,10 +385,11 @@ io.on('connection', (socket) => {
     // return to room after the game
     socket.on('returnToRoom', (callback) => {
         handleSafely(callback, () => {
-            const { roomCode } = socket.data;
-            if (!roomCode) {
+            const seat = findSocketSeat(token, socket.id);
+            if (!seat) {
                 return { ok: false, error: 'Not in a room' };
             }
+            const { roomCode } = seat;
             const result = returnToRoom(roomCode);
             if (result.ok) {
                 emitRoomUpdate(roomCode);
@@ -383,13 +401,8 @@ io.on('connection', (socket) => {
 
     socket.on('disconnect', () => {
         try {
-            const seat = findPlayerByToken(token);
-            // player never joined or created a room
+            const seat = findSocketSeat(token, socket.id);
             if (!seat) {
-                return;
-            }
-            // a newer socket from another tab rewrote the socketId
-            if (seat.player.socketId !== socket.id) {
                 return;
             }
 
@@ -397,7 +410,7 @@ io.on('connection', (socket) => {
             if (room.game) {
                 player.socketId = null; // make the player offline if they are in the game
             } else {
-                leaveRoom(roomCode, player.id);
+                leaveRoom(roomCode, player);
             }
             if (rooms.has(roomCode)) {
                 emitRoomUpdate(roomCode);
