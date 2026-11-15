@@ -20,13 +20,15 @@ interface Player {
     name: string;
     socketId: string | null; // null === offline, but can be rejoined
     token: string;
+    removeTimer: NodeJS.Timeout | null; // runs while offline, removes the player when it fires
 }
+
+type NewPlayer = Omit<Player, 'id' | 'removeTimer'>;
 
 interface Room {
     ownerId: string;
     players: Player[];
     game: GameState | null;
-    deleteTimer: NodeJS.Timeout | null; // starts when everyone goes offline
 }
 
 interface Seat {
@@ -37,7 +39,7 @@ interface Seat {
 
 type GameSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 
-const ABANDONED_ROOM_TTL_MS = 5 * 60 * 1000;
+const OFFLINE_TIMEOUT_MS = 60 * 1000;
 
 const port = Number(process.env.PORT ?? 3001);
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(port, {
@@ -79,7 +81,7 @@ function createRoomCode(length: number): string {
     return code;
 }
 
-function createRoom(owner: Omit<Player, 'id'>): Result<{ roomCode: string }> {
+function createRoom(owner: NewPlayer): Result<{ roomCode: string }> {
     if (roomCodeByToken.has(owner.token)) {
         return { ok: false, error: 'Already in a room' };
     }
@@ -88,15 +90,14 @@ function createRoom(owner: Omit<Player, 'id'>): Result<{ roomCode: string }> {
     const ownerId = crypto.randomUUID();
     rooms.set(roomCode, {
         ownerId,
-        players: [{ id: ownerId, ...owner }],
+        players: [{ id: ownerId, ...owner, removeTimer: null }],
         game: null,
-        deleteTimer: null,
     });
     roomCodeByToken.set(owner.token, roomCode);
     return { ok: true, roomCode };
 }
 
-function joinRoom(roomCode: string, player: Omit<Player, 'id'>): Result {
+function joinRoom(roomCode: string, player: NewPlayer): Result {
     if (roomCodeByToken.has(player.token)) {
         return { ok: false, error: 'Already in a room' };
     }
@@ -113,7 +114,7 @@ function joinRoom(roomCode: string, player: Omit<Player, 'id'>): Result {
     }
 
     const playerId = crypto.randomUUID();
-    room.players.push({ id: playerId, ...player });
+    room.players.push({ id: playerId, ...player, removeTimer: null });
     roomCodeByToken.set(player.token, roomCode);
     return { ok: true };
 }
@@ -209,8 +210,33 @@ function removePlayer({ roomCode, room, player }: Seat) {
     }
     if (room.game.players.length < MIN_PLAYERS) {
         endGame(roomCode, room);
-    } else {
-        startDeleteTimerIfAbandoned(roomCode, room);
+    }
+}
+
+function setOffline({ player }: Seat) {
+    player.socketId = null;
+    player.removeTimer = setTimeout(() => {
+        try {
+            const seat = findSeatByToken(player.token);
+            if (!seat) {
+                return;
+            }
+            const { roomCode } = seat;
+            removePlayer(seat);
+            if (rooms.has(roomCode)) {
+                emitRoomUpdate(roomCode);
+                emitGameUpdate(roomCode);
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }, OFFLINE_TIMEOUT_MS);
+}
+
+function clearRemoveTimer(player: Player) {
+    if (player.removeTimer) {
+        clearTimeout(player.removeTimer);
+        player.removeTimer = null;
     }
 }
 
@@ -257,6 +283,7 @@ function leaveRoom(roomCode: string, player: Player) {
         throw new Error(`Room ${roomCode} not found`);
     }
 
+    clearRemoveTimer(player);
     room.players = room.players.filter(({ id }) => id !== player.id);
     roomCodeByToken.delete(player.token);
     if (room.players.length === 0) {
@@ -265,36 +292,6 @@ function leaveRoom(roomCode: string, player: Player) {
     }
     if (room.ownerId === player.id) {
         room.ownerId = room.players[0].id;
-    }
-}
-
-function deleteRoom(roomCode: string) {
-    const room = rooms.get(roomCode);
-    if (!room) {
-        throw new Error(`Room ${roomCode} not found`);
-    }
-
-    room.players.forEach((player) => roomCodeByToken.delete(player.token));
-    rooms.delete(roomCode);
-}
-
-function startDeleteTimerIfAbandoned(roomCode: string, room: Room) {
-    if (room.players.some((player) => player.socketId !== null)) {
-        return;
-    }
-    room.deleteTimer = setTimeout(() => {
-        try {
-            deleteRoom(roomCode);
-        } catch (error) {
-            console.error(error);
-        }
-    }, ABANDONED_ROOM_TTL_MS);
-}
-
-function clearDeleteTimer(room: Room) {
-    if (room.deleteTimer) {
-        clearTimeout(room.deleteTimer);
-        room.deleteTimer = null;
     }
 }
 
@@ -336,7 +333,7 @@ function checkForRejoin(token: string, socket: GameSocket) {
     const { roomCode, room, player } = seat;
     const oldSocketId = player.socketId;
     player.socketId = socket.id;
-    clearDeleteTimer(room);
+    clearRemoveTimer(player);
 
     if (oldSocketId) {
         // make old tab inactive
@@ -486,14 +483,11 @@ io.on('connection', (socket) => {
                 return;
             }
 
-            const { roomCode, room, player } = seat;
+            const { roomCode, room } = seat;
             if (room.game) {
-                // they are in a game, make them offline
-                player.socketId = null;
-                startDeleteTimerIfAbandoned(roomCode, room);
+                setOffline(seat);
             } else {
-                // they are just in a room, game wasn't started
-                leaveRoom(roomCode, player);
+                removePlayer(seat);
             }
             if (rooms.has(roomCode)) {
                 emitRoomUpdate(roomCode);
