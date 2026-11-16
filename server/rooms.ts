@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import {
     createGame,
     getGameLoser,
@@ -65,7 +65,7 @@ export function findSocketSeat(token: string, socketId: string): Seat | null {
 
 // the only way to enter a room
 function addSeat(room: Room, newPlayer: NewPlayer): Seat {
-    const player: Player = { id: crypto.randomUUID(), ...newPlayer, removeTimer: null };
+    const player: Player = { id: randomUUID(), ...newPlayer, removeTimer: null };
     room.players.push(player);
     roomCodeByToken.set(player.token, room.code);
     return { room, player };
