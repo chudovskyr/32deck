@@ -36,12 +36,21 @@ function getPendingHint({ pending, canDraw, canSkip }: PlayerView): string | nul
 
 type Props = {
     playerView: PlayerView;
+    offlinePlayerIds?: string[]; // online game only
     onMove: (move: Move) => void;
     onNextRound: () => void;
-    onNewGame: () => void;
+    onPlayAgain: () => void;
+    onLeave?: () => void;
 };
 
-export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Props) {
+export function PlayerScreen({
+    playerView,
+    offlinePlayerIds = [],
+    onMove,
+    onNextRound,
+    onPlayAgain,
+    onLeave,
+}: Props) {
     const {
         myName,
         myHand,
@@ -96,6 +105,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                 <h2>{myName}</h2>
                 {phase === 'roundOver' && <span>{getLoserName(roundLoserId)} lost the round</span>}
                 {phase === 'gameOver' && <span>{getLoserName(gameLoserId)} lost the game</span>}
+                {onLeave && <button onClick={onLeave}>leave</button>}
             </header>
 
             <div className={styles.table}>
@@ -110,7 +120,10 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                                 } as CSSProperties
                             }
                         >
-                            <Opponent opponent={opp} />
+                            <Opponent
+                                opponent={opp}
+                                isOffline={offlinePlayerIds.includes(opp.id)}
+                            />
                         </li>
                     ))}
                 </ul>
@@ -148,7 +161,7 @@ export function PlayerScreen({ playerView, onMove, onNextRound, onNewGame }: Pro
                 selection={selection}
                 onSkip={canSkip ? skipTurn : undefined}
                 onNextRound={phase === 'roundOver' ? onNextRound : undefined}
-                onNewGame={phase === 'gameOver' ? onNewGame : undefined}
+                onPlayAgain={phase === 'gameOver' ? onPlayAgain : undefined}
             />
 
             <ul className={styles.hints}>

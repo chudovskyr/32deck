@@ -6,10 +6,10 @@ type Props = {
     selection: CardSelection;
     onSkip?: () => void;
     onNextRound?: () => void;
-    onNewGame?: () => void;
+    onPlayAgain?: () => void;
 };
 
-export function ButtonBar({ selection, onNextRound, onNewGame, onSkip }: Props) {
+export function ButtonBar({ selection, onNextRound, onPlayAgain, onSkip }: Props) {
     return (
         <div className={styles.buttonBar}>
             {onNextRound && (
@@ -17,9 +17,9 @@ export function ButtonBar({ selection, onNextRound, onNewGame, onSkip }: Props) 
                     start next round
                 </button>
             )}
-            {onNewGame && (
-                <button className={styles.button} onClick={onNewGame}>
-                    start new game
+            {onPlayAgain && (
+                <button className={styles.button} onClick={onPlayAgain}>
+                    play again
                 </button>
             )}
             {onSkip && (

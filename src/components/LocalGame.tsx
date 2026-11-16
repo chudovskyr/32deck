@@ -14,19 +14,37 @@ const PLAYERS = [
     { id: 'b', name: 'B' },
 ];
 
+function createLocalGame(): GameState {
+    const result = createGame(PLAYERS);
+    if (!result.ok) {
+        throw new Error(result.error);
+    }
+    return result.game;
+}
+
 export function LocalGame() {
-    const [gameState, setGameState] = useState<GameState>(() => createGame(PLAYERS));
+    const [gameState, setGameState] = useState(createLocalGame);
 
     function handleMove(move: Move) {
-        setGameState((game) => makeMove(game, move));
+        const result = makeMove(gameState, move);
+        if (!result.ok) {
+            console.warn(result.error);
+            return;
+        }
+        setGameState(result.game);
     }
 
     function handleNextRound() {
-        setGameState((game) => startNextRound(game));
+        const result = startNextRound(gameState);
+        if (!result.ok) {
+            console.warn(result.error);
+            return;
+        }
+        setGameState(result.game);
     }
 
-    function handleNewGame() {
-        setGameState(createGame(PLAYERS));
+    function handlePlayAgain() {
+        setGameState(createLocalGame());
     }
 
     return PLAYERS.map(({ id }) => (
@@ -35,7 +53,7 @@ export function LocalGame() {
             playerView={getPlayerView(gameState, id)}
             onMove={handleMove}
             onNextRound={handleNextRound}
-            onNewGame={handleNewGame}
+            onPlayAgain={handlePlayAgain}
         />
     ));
 }

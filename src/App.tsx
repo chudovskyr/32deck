@@ -1,4 +1,5 @@
-import { LocalGame } from './components/LocalGame';
+// import { LocalGame } from './components/LocalGame';
+import { OnlineGame } from './components/OnlineGame';
 
 function App() {
     return (
@@ -7,7 +8,8 @@ function App() {
                 <h1>32deck</h1>
             </header>
             <main>
-                <LocalGame />
+                <OnlineGame />
+                {/* <LocalGame /> */}
             </main>
         </>
     );

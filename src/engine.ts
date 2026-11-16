@@ -1,4 +1,5 @@
 import { createDeck, shuffleCards, type Card, type Rank, type Suit } from './deck.ts';
+import type { Result } from './result.ts';
 
 // count is always >= 1
 export type Pending = { type: 'draws' | 'skips'; count: number };
@@ -6,7 +7,7 @@ export type Pending = { type: 'draws' | 'skips'; count: number };
 export interface RoundState {
     playersOrder: string[]; // seat order, copied from the game when the round starts
     currentPlayerIndex: number;
-    hands: Record<string, Card[]>; // per player id
+    hands: Record<string, Card[]>; // player id - hand
 
     drawPile: Card[];
     playPile: Card[];
@@ -49,7 +50,8 @@ export function createRound(
     const playersOrder: string[] = [];
     const hands: Record<string, Card[]> = {};
 
-    for (const { id, cardsToDeal } of roundPlayers) {
+    for (const roundPlayer of roundPlayers) {
+        const { id, cardsToDeal } = roundPlayer;
         playersOrder.push(id);
 
         if (cardsToDeal > deck.length) {
@@ -78,7 +80,7 @@ export function createRound(
     };
 }
 
-// the round is over when only one player has cards left, that player lost
+// the round is over when only one player has cards left
 export function getRoundLoser(round: RoundState): string | null {
     const playersWithCards = round.playersOrder.filter((id) => round.hands[id].length > 0);
     return playersWithCards.length === 1 ? playersWithCards[0] : null;
@@ -129,7 +131,7 @@ function isPlayable({
     return card.rank === 'ober' || card.suit === currentSuit || card.rank === topCard.rank;
 }
 
-// pending effect after `count` cards of `cardsCount` are played on top of `prev`
+// pending effect after `cardsCount` cards of `rank` are played on top of `prev`
 function getPending(rank: Rank, cardsCount: number, prev: Pending | null): Pending | null {
     if (rank === '7') {
         const prevDraws = prev?.type === 'draws' ? prev.count : 0;
@@ -231,23 +233,42 @@ export function getMoveError(state: RoundState, move: Move): string | null {
     return null;
 }
 
-export function applyMove(state: RoundState, move: Move): RoundState {
-    if (getMoveError(state, move)) {
-        return state;
+export function applyMove(state: RoundState, move: Move): Result<{ round: RoundState }> {
+    const error = getMoveError(state, move);
+    if (error) {
+        return { ok: false, error };
     }
 
-    const newState = structuredClone(state);
+    const newRound = structuredClone(state);
 
     switch (move.type) {
         case 'draw':
-            return applyDraw(newState);
+            return { ok: true, round: applyDraw(newRound) };
         case 'skip':
-            return applySkip(newState);
+            return { ok: true, round: applySkip(newRound) };
         case 'play':
-            return applyPlay(newState, move);
+            return { ok: true, round: applyPlay(newRound, move) };
         default:
             assertNever(move);
     }
+}
+
+export function removePlayer(state: RoundState, playerId: string): RoundState {
+    const { playersOrder, currentPlayerIndex } = state;
+    if (!playersOrder.includes(playerId)) {
+        throw new Error(`Player ${playerId} is not in the round`);
+    }
+
+    const isTheirTurn = playersOrder[currentPlayerIndex] === playerId;
+    const nextPlayerId = playersOrder[isTheirTurn ? getNextPlayerIndex(state) : currentPlayerIndex];
+
+    const newRound = structuredClone(state);
+    newRound.drawPile = shuffleCards([...newRound.drawPile, ...newRound.hands[playerId]]);
+    delete newRound.hands[playerId];
+    newRound.playersOrder = newRound.playersOrder.filter((id) => id !== playerId);
+    newRound.currentPlayerIndex = newRound.playersOrder.indexOf(nextPlayerId);
+
+    return newRound;
 }
 
 function getNextPlayerIndex(state: RoundState): number {

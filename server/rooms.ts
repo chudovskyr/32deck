@@ -1,0 +1,245 @@
+import { randomInt, randomUUID } from 'node:crypto';
+import {
+    createGame,
+    getGameLoser,
+    getPlayerView,
+    makeMove,
+    MIN_PLAYERS,
+    removePlayer,
+    startNextRound,
+    type GameState,
+    type Move,
+} from '../src/game.ts';
+import type { Result } from '../src/result.ts';
+import type { OnlineState } from '../src/socketEvents.ts';
+
+interface Player {
+    id: string;
+    name: string;
+    socketId: string | null; // null === offline, but can be rejoined
+    token: string; // for rejoining
+    removeTimer: NodeJS.Timeout | null; // starts when player goes offline and removes them
+}
+
+type NewPlayer = Omit<Player, 'id' | 'removeTimer'>;
+
+export interface Room {
+    code: string;
+    ownerId: string;
+    players: Player[];
+    game: GameState | null;
+}
+
+export interface Seat {
+    room: Room;
+    player: Player;
+}
+
+const OFFLINE_TIMEOUT_MS = 60 * 1000;
+
+const rooms = new Map<string, Room>();
+const roomCodeByToken = new Map<string, string>();
+
+function findSeatByToken(token: string): Seat | null {
+    const roomCode = roomCodeByToken.get(token);
+    if (!roomCode) {
+        return null;
+    }
+
+    const room = rooms.get(roomCode);
+    if (!room) {
+        throw new Error('Room not found');
+    }
+
+    const player = room.players.find((player) => player.token === token);
+    if (!player) {
+        throw new Error('Player not found');
+    }
+    return { room, player };
+}
+
+export function findSocketSeat(token: string, socketId: string): Seat | null {
+    const seat = findSeatByToken(token);
+    return seat?.player.socketId === socketId ? seat : null;
+}
+
+// the only way to enter a room
+function addSeat(room: Room, newPlayer: NewPlayer): Seat {
+    const player: Player = { id: randomUUID(), ...newPlayer, removeTimer: null };
+    room.players.push(player);
+    roomCodeByToken.set(player.token, room.code);
+    return { room, player };
+}
+
+// the only way to leave a room
+export function removeSeat({ room, player }: Seat) {
+    clearRemoveTimer(player);
+    room.players = room.players.filter(({ id }) => id !== player.id);
+    roomCodeByToken.delete(player.token);
+
+    if (room.players.length === 0) {
+        rooms.delete(room.code);
+        return;
+    }
+    if (room.ownerId === player.id) {
+        room.ownerId = room.players[0].id;
+    }
+    if (room.game) {
+        room.game = removePlayer(room.game, player.id);
+        if (room.game.players.length < MIN_PLAYERS) {
+            endGame(room);
+        }
+    }
+}
+
+function endGame(room: Room) {
+    room.game = null;
+    room.players
+        .filter((player) => player.socketId === null)
+        .forEach((player) => removeSeat({ room, player }));
+}
+
+function createRoomCode(length: number): string {
+    const alphabet = 'abcdefghijklmnopqrstuvwxyz123456789';
+    let code: string;
+    do {
+        code = Array.from({ length }, () => alphabet[randomInt(alphabet.length)]).join('');
+    } while (rooms.has(code));
+    return code;
+}
+
+export function createRoom(owner: NewPlayer): Result<{ seat: Seat }> {
+    if (roomCodeByToken.has(owner.token)) {
+        return { ok: false, error: 'Already in a room' };
+    }
+
+    const room: Room = { code: createRoomCode(6), ownerId: '', players: [], game: null };
+    rooms.set(room.code, room);
+    const seat = addSeat(room, owner);
+    room.ownerId = seat.player.id;
+    return { ok: true, seat };
+}
+
+export function joinRoom(roomCode: string, newPlayer: NewPlayer): Result<{ seat: Seat }> {
+    if (roomCodeByToken.has(newPlayer.token)) {
+        return { ok: false, error: 'Already in a room' };
+    }
+
+    const room = rooms.get(roomCode);
+    if (!room) {
+        return { ok: false, error: 'Room not found' };
+    }
+    if (room.game) {
+        return { ok: false, error: 'Game already started' };
+    }
+
+    return { ok: true, seat: addSeat(room, newPlayer) };
+}
+
+export function getOnlineState(room: Room, player: Player): OnlineState {
+    return {
+        room: {
+            roomCode: room.code,
+            ownerId: room.ownerId,
+            myId: player.id,
+            players: room.players.map(({ id, name, socketId }) => ({
+                id,
+                name,
+                online: socketId !== null,
+            })),
+        },
+        game: room.game ? getPlayerView(room.game, player.id) : null,
+    };
+}
+
+export function startGame({ room, player }: Seat): Result {
+    if (player.id !== room.ownerId) {
+        return { ok: false, error: 'Only the owner can start the game' };
+    }
+    if (room.game) {
+        return { ok: false, error: 'Game already started' };
+    }
+
+    const result = createGame(room.players.map(({ id, name }) => ({ id, name })));
+    if (!result.ok) {
+        return result;
+    }
+    room.game = result.game;
+    return { ok: true };
+}
+
+export function returnToRoom({ room }: Seat): Result {
+    if (!room.game) {
+        return { ok: false, error: 'Game not started' };
+    }
+    if (!getGameLoser(room.game)) {
+        return { ok: false, error: 'Game is not over' };
+    }
+    endGame(room);
+    return { ok: true };
+}
+
+export function playMove({ room, player }: Seat, move: Move): Result {
+    if (!room.game) {
+        return { ok: false, error: 'Game not started' };
+    }
+    if (move.playerId !== player.id) {
+        return { ok: false, error: 'You can only move for yourself' };
+    }
+
+    const result = makeMove(room.game, move);
+    if (!result.ok) {
+        return result;
+    }
+    room.game = result.game;
+    return { ok: true };
+}
+
+export function nextRound({ room }: Seat): Result {
+    if (!room.game) {
+        return { ok: false, error: 'Game not started' };
+    }
+
+    const result = startNextRound(room.game);
+    if (!result.ok) {
+        return result;
+    }
+    room.game = result.game;
+    return { ok: true };
+}
+
+// the seat stays offline and rejoinable until the timer fires
+export function setOffline(seat: Seat, onRemoved: () => void) {
+    seat.player.socketId = null;
+    seat.player.removeTimer = setTimeout(() => {
+        try {
+            removeSeat(seat);
+            onRemoved();
+        } catch (error) {
+            console.error(error);
+        }
+    }, OFFLINE_TIMEOUT_MS);
+}
+
+// the seat gets the new socket, returns the old one so the caller can close it
+export function rejoinSeat(
+    token: string,
+    newSocketId: string,
+): { seat: Seat; oldSocketId: string | null } | null {
+    const seat = findSeatByToken(token);
+    if (!seat) {
+        return null;
+    }
+
+    const oldSocketId = seat.player.socketId;
+    seat.player.socketId = newSocketId;
+    clearRemoveTimer(seat.player);
+    return { seat, oldSocketId };
+}
+
+function clearRemoveTimer(player: Player) {
+    if (player.removeTimer) {
+        clearTimeout(player.removeTimer);
+        player.removeTimer = null;
+    }
+}
