@@ -7,7 +7,7 @@ import { StartScreen } from './StartScreen';
 export function OnlineGame() {
     const {
         room,
-        playerView,
+        game,
         isReplaced,
         createRoom,
         joinRoom,
@@ -40,7 +40,7 @@ export function OnlineGame() {
     }
 
     async function handleLeave() {
-        if (playerView && !window.confirm('Leave the game?')) {
+        if (game && !window.confirm('Leave the game?')) {
             return;
         }
         const result = await leaveRoom();
@@ -55,7 +55,7 @@ export function OnlineGame() {
     if (!room) {
         return <StartScreen onCreateRoom={createRoom} onJoinRoom={joinRoom} />;
     }
-    if (!playerView) {
+    if (!game) {
         return <RoomScreen room={room} onStartGame={startGame} onLeave={handleLeave} />;
     }
 
@@ -65,7 +65,7 @@ export function OnlineGame() {
 
     return (
         <PlayerScreen
-            playerView={playerView}
+            playerView={game}
             offlinePlayerIds={offlinePlayerIds}
             onMove={handleMove}
             onNextRound={handleNextRound}

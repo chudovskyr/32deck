@@ -13,6 +13,11 @@ export interface RoomView {
     }[];
 }
 
+export interface OnlineState {
+    room: RoomView;
+    game: PlayerView | null;
+}
+
 export interface JoinRoomPayload {
     roomCode: string;
     playerName: string;
@@ -40,9 +45,7 @@ export interface ClientToServerEvents {
 }
 
 export interface ServerToClientEvents {
-    roomUpdated: (updatedRoom: RoomView | null) => void;
-
-    gameUpdated: (playerView: PlayerView | null) => void;
+    stateUpdated: (state: OnlineState | null) => void;
 
     session: (token: string) => void;
 

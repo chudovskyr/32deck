@@ -13,7 +13,11 @@ import {
     type Move,
 } from '../src/game.ts';
 import type { Result } from '../src/result.ts';
-import type { ClientToServerEvents, ServerToClientEvents } from '../src/socketEvents.ts';
+import type {
+    ClientToServerEvents,
+    OnlineState,
+    ServerToClientEvents,
+} from '../src/socketEvents.ts';
 
 interface Player {
     id: string;
@@ -148,33 +152,27 @@ function joinRoom(roomCode: string, newPlayer: NewPlayer): Result<{ seat: Seat }
     return { ok: true, seat: addSeat(room, newPlayer) };
 }
 
-function emitRoomUpdate(room: Room) {
-    const players = room.players.map(({ id, name, socketId }) => ({
-        id,
-        name,
-        online: socketId !== null,
-    }));
-    room.players.forEach((player) => {
-        if (player.socketId === null) {
-            return;
-        }
-        io.to(player.socketId).emit('roomUpdated', {
+function getOnlineState(room: Room, player: Player): OnlineState {
+    return {
+        room: {
             roomCode: room.code,
             ownerId: room.ownerId,
             myId: player.id,
-            players,
-        });
-    });
+            players: room.players.map(({ id, name, socketId }) => ({
+                id,
+                name,
+                online: socketId !== null,
+            })),
+        },
+        game: room.game ? getPlayerView(room.game, player.id) : null,
+    };
 }
 
-function emitGameUpdate(room: Room) {
-    const { game } = room;
-    // if game is null, the players returned to room
+function emitState(room: Room) {
     room.players.forEach((player) => {
-        if (player.socketId === null) {
-            return;
+        if (player.socketId !== null) {
+            io.to(player.socketId).emit('stateUpdated', getOnlineState(room, player));
         }
-        io.to(player.socketId).emit('gameUpdated', game ? getPlayerView(game, player.id) : null);
     });
 }
 
@@ -214,10 +212,7 @@ function setOffline({ player }: Seat) {
                 return;
             }
             removeSeat(seat);
-            if (rooms.has(seat.room.code)) {
-                emitRoomUpdate(seat.room);
-                emitGameUpdate(seat.room);
-            }
+            emitState(seat.room);
         } catch (error) {
             console.error(error);
         }
@@ -290,8 +285,7 @@ function createToken() {
 function checkForRejoin(token: string, socket: GameSocket) {
     const seat = findSeatByToken(token);
     if (!seat) {
-        socket.emit('roomUpdated', null);
-        socket.emit('gameUpdated', null);
+        socket.emit('stateUpdated', null);
         return;
     }
 
@@ -306,10 +300,7 @@ function checkForRejoin(token: string, socket: GameSocket) {
         io.to(oldSocketId).disconnectSockets();
     }
 
-    // emit new room state to all
-    emitRoomUpdate(room);
-    // if the rejoined player was in a game, emit them the current game state
-    socket.emit('gameUpdated', room.game ? getPlayerView(room.game, player.id) : null);
+    emitState(room);
 }
 
 io.on('connection', (socket) => {
@@ -341,7 +332,7 @@ io.on('connection', (socket) => {
             if (!result.ok) {
                 return result;
             }
-            emitRoomUpdate(result.seat.room);
+            emitState(result.seat.room);
             return { ok: true };
         });
     });
@@ -356,7 +347,7 @@ io.on('connection', (socket) => {
             if (!result.ok) {
                 return result;
             }
-            emitRoomUpdate(result.seat.room);
+            emitState(result.seat.room);
             return { ok: true };
         });
     });
@@ -369,7 +360,7 @@ io.on('connection', (socket) => {
             }
             const result = startGame(seat);
             if (result.ok) {
-                emitGameUpdate(seat.room);
+                emitState(seat.room);
             }
             return result;
         });
@@ -383,7 +374,7 @@ io.on('connection', (socket) => {
             }
             const result = playMove(seat, move);
             if (result.ok) {
-                emitGameUpdate(seat.room);
+                emitState(seat.room);
             }
             return result;
         });
@@ -397,7 +388,7 @@ io.on('connection', (socket) => {
             }
             const result = nextRound(seat);
             if (result.ok) {
-                emitGameUpdate(seat.room);
+                emitState(seat.room);
             }
             return result;
         });
@@ -412,8 +403,7 @@ io.on('connection', (socket) => {
             }
             const result = returnToRoom(seat);
             if (result.ok) {
-                emitRoomUpdate(seat.room);
-                emitGameUpdate(seat.room);
+                emitState(seat.room);
             }
             return result;
         });
@@ -426,12 +416,8 @@ io.on('connection', (socket) => {
                 return { ok: false, error: 'Not in a room' };
             }
             removeSeat(seat);
-            if (rooms.has(seat.room.code)) {
-                emitRoomUpdate(seat.room);
-                emitGameUpdate(seat.room);
-            }
-            socket.emit('roomUpdated', null);
-            socket.emit('gameUpdated', null);
+            emitState(seat.room);
+            socket.emit('stateUpdated', null);
             return { ok: true };
         });
     });
@@ -448,9 +434,7 @@ io.on('connection', (socket) => {
             } else {
                 removeSeat(seat);
             }
-            if (rooms.has(seat.room.code)) {
-                emitRoomUpdate(seat.room);
-            }
+            emitState(seat.room);
         } catch (error) {
             console.error(error);
         }

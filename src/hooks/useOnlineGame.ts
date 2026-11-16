@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { socket } from '../socket';
-import type { JoinRoomPayload, RoomView } from '../socketEvents';
-import type { Move, PlayerView } from '../game';
+import type { JoinRoomPayload, OnlineState } from '../socketEvents';
+import type { Move } from '../game';
 
 export function useOnlineGame() {
-    const [room, setRoom] = useState<RoomView | null>(null);
-    const [playerView, setPlayerView] = useState<PlayerView | null>(null);
+    const [state, setState] = useState<OnlineState | null>(null);
 
     const [isReplaced, setIsReplaced] = useState(false);
 
@@ -14,14 +13,12 @@ export function useOnlineGame() {
             setIsReplaced(true);
         }
 
-        socket.on('roomUpdated', setRoom);
-        socket.on('gameUpdated', setPlayerView);
+        socket.on('stateUpdated', setState);
         socket.on('connectionReplaced', handleConnectionReplaced);
         socket.connect();
 
         return () => {
-            socket.off('roomUpdated', setRoom);
-            socket.off('gameUpdated', setPlayerView);
+            socket.off('stateUpdated', setState);
             socket.off('connectionReplaced', handleConnectionReplaced);
             socket.disconnect();
         };
@@ -56,8 +53,8 @@ export function useOnlineGame() {
     }
 
     return {
-        room,
-        playerView,
+        room: state?.room ?? null,
+        game: state?.game ?? null,
         isReplaced,
         createRoom,
         joinRoom,
