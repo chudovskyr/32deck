@@ -26,13 +26,13 @@ interface Player {
 type NewPlayer = Omit<Player, 'id' | 'removeTimer'>;
 
 interface Room {
+    code: string;
     ownerId: string;
     players: Player[];
     game: GameState | null;
 }
 
 interface Seat {
-    roomCode: string;
     room: Room;
     player: Player;
 }
@@ -64,7 +64,7 @@ function findSeatByToken(token: string): Seat | null {
     if (!player) {
         throw new Error('Player not found');
     }
-    return { roomCode, room, player };
+    return { room, player };
 }
 
 function findSocketSeat(token: string, socketId: string): Seat | null {
@@ -81,24 +81,25 @@ function createRoomCode(length: number): string {
     return code;
 }
 
-function createRoom(owner: NewPlayer): Result<{ roomCode: string }> {
+function createRoom(owner: NewPlayer): Result<{ seat: Seat }> {
     if (roomCodeByToken.has(owner.token)) {
         return { ok: false, error: 'Already in a room' };
     }
 
-    const roomCode = createRoomCode(6);
-    const ownerId = crypto.randomUUID();
-    rooms.set(roomCode, {
-        ownerId,
-        players: [{ id: ownerId, ...owner, removeTimer: null }],
+    const player: Player = { id: crypto.randomUUID(), ...owner, removeTimer: null };
+    const room: Room = {
+        code: createRoomCode(6),
+        ownerId: player.id,
+        players: [player],
         game: null,
-    });
-    roomCodeByToken.set(owner.token, roomCode);
-    return { ok: true, roomCode };
+    };
+    rooms.set(room.code, room);
+    roomCodeByToken.set(owner.token, room.code);
+    return { ok: true, seat: { room, player } };
 }
 
-function joinRoom(roomCode: string, player: NewPlayer): Result {
-    if (roomCodeByToken.has(player.token)) {
+function joinRoom(roomCode: string, newPlayer: NewPlayer): Result<{ seat: Seat }> {
+    if (roomCodeByToken.has(newPlayer.token)) {
         return { ok: false, error: 'Already in a room' };
     }
 
@@ -113,17 +114,13 @@ function joinRoom(roomCode: string, player: NewPlayer): Result {
         return { ok: false, error: 'Room is full' };
     }
 
-    const playerId = crypto.randomUUID();
-    room.players.push({ id: playerId, ...player, removeTimer: null });
-    roomCodeByToken.set(player.token, roomCode);
-    return { ok: true };
+    const player: Player = { id: crypto.randomUUID(), ...newPlayer, removeTimer: null };
+    room.players.push(player);
+    roomCodeByToken.set(newPlayer.token, room.code);
+    return { ok: true, seat: { room, player } };
 }
 
-function emitRoomUpdate(roomCode: string) {
-    const room = rooms.get(roomCode);
-    if (!room) {
-        throw new Error(`Room ${roomCode} not found`);
-    }
+function emitRoomUpdate(room: Room) {
     const players = room.players.map(({ id, name, socketId }) => ({
         id,
         name,
@@ -134,7 +131,7 @@ function emitRoomUpdate(roomCode: string) {
             return;
         }
         io.to(player.socketId).emit('roomUpdated', {
-            roomCode,
+            roomCode: room.code,
             ownerId: room.ownerId,
             myId: player.id,
             players,
@@ -142,11 +139,7 @@ function emitRoomUpdate(roomCode: string) {
     });
 }
 
-function emitGameUpdate(roomCode: string) {
-    const room = rooms.get(roomCode);
-    if (!room) {
-        throw new Error(`Room ${roomCode} not found`);
-    }
+function emitGameUpdate(room: Room) {
     const { game } = room;
     // if game is null, the players returned to room
     room.players.forEach((player) => {
@@ -157,12 +150,8 @@ function emitGameUpdate(roomCode: string) {
     });
 }
 
-function startGame(roomCode: string, senderId: string): Result {
-    const room = rooms.get(roomCode);
-    if (!room) {
-        return { ok: false, error: 'Room not found' };
-    }
-    if (senderId !== room.ownerId) {
+function startGame({ room, player }: Seat): Result {
+    if (player.id !== room.ownerId) {
         return { ok: false, error: 'Only the owner can start the game' };
     }
     if (room.game) {
@@ -177,39 +166,35 @@ function startGame(roomCode: string, senderId: string): Result {
     return { ok: true };
 }
 
-function returnToRoom(roomCode: string): Result {
-    const room = rooms.get(roomCode);
-    if (!room) {
-        return { ok: false, error: 'Room not found' };
-    }
+function returnToRoom({ room }: Seat): Result {
     if (!room.game) {
         return { ok: false, error: 'Game not started' };
     }
     if (!getGameLoser(room.game)) {
         return { ok: false, error: 'Game is not over' };
     }
-    endGame(roomCode, room);
+    endGame(room);
     return { ok: true };
 }
 
-function endGame(roomCode: string, room: Room) {
+function endGame(room: Room) {
     room.game = null;
     room.players
         .filter((player) => player.socketId === null)
-        .forEach((player) => leaveRoom(roomCode, player));
+        .forEach((player) => leaveRoom(room, player));
 }
 
-function removePlayer({ roomCode, room, player }: Seat) {
+function removePlayer({ room, player }: Seat) {
     if (room.game) {
         room.game = removeGamePlayer(room.game, player.id);
     }
-    leaveRoom(roomCode, player);
+    leaveRoom(room, player);
 
-    if (!rooms.has(roomCode) || !room.game) {
+    if (!rooms.has(room.code) || !room.game) {
         return;
     }
     if (room.game.players.length < MIN_PLAYERS) {
-        endGame(roomCode, room);
+        endGame(room);
     }
 }
 
@@ -221,11 +206,10 @@ function setOffline({ player }: Seat) {
             if (!seat) {
                 return;
             }
-            const { roomCode } = seat;
             removePlayer(seat);
-            if (rooms.has(roomCode)) {
-                emitRoomUpdate(roomCode);
-                emitGameUpdate(roomCode);
+            if (rooms.has(seat.room.code)) {
+                emitRoomUpdate(seat.room);
+                emitGameUpdate(seat.room);
             }
         } catch (error) {
             console.error(error);
@@ -240,15 +224,11 @@ function clearRemoveTimer(player: Player) {
     }
 }
 
-function playMove(roomCode: string, senderId: string, move: Move): Result {
-    const room = rooms.get(roomCode);
-    if (!room) {
-        return { ok: false, error: 'Room not found' };
-    }
+function playMove({ room, player }: Seat, move: Move): Result {
     if (!room.game) {
         return { ok: false, error: 'Game not started' };
     }
-    if (move.playerId !== senderId) {
+    if (move.playerId !== player.id) {
         return { ok: false, error: 'You can only move for yourself' };
     }
 
@@ -260,11 +240,7 @@ function playMove(roomCode: string, senderId: string, move: Move): Result {
     return { ok: true };
 }
 
-function nextRound(roomCode: string): Result {
-    const room = rooms.get(roomCode);
-    if (!room) {
-        return { ok: false, error: 'Room not found' };
-    }
+function nextRound({ room }: Seat): Result {
     if (!room.game) {
         return { ok: false, error: 'Game not started' };
     }
@@ -277,17 +253,12 @@ function nextRound(roomCode: string): Result {
     return { ok: true };
 }
 
-function leaveRoom(roomCode: string, player: Player) {
-    const room = rooms.get(roomCode);
-    if (!room) {
-        throw new Error(`Room ${roomCode} not found`);
-    }
-
+function leaveRoom(room: Room, player: Player) {
     clearRemoveTimer(player);
     room.players = room.players.filter(({ id }) => id !== player.id);
     roomCodeByToken.delete(player.token);
     if (room.players.length === 0) {
-        rooms.delete(roomCode);
+        rooms.delete(room.code);
         return;
     }
     if (room.ownerId === player.id) {
@@ -330,7 +301,7 @@ function checkForRejoin(token: string, socket: GameSocket) {
         return;
     }
 
-    const { roomCode, room, player } = seat;
+    const { room, player } = seat;
     const oldSocketId = player.socketId;
     player.socketId = socket.id;
     clearRemoveTimer(player);
@@ -342,7 +313,7 @@ function checkForRejoin(token: string, socket: GameSocket) {
     }
 
     // emit new room state to all
-    emitRoomUpdate(roomCode);
+    emitRoomUpdate(room);
     // if the rejoined player was in a game, emit them the current game state
     socket.emit('gameUpdated', room.game ? getPlayerView(room.game, player.id) : null);
 }
@@ -376,23 +347,23 @@ io.on('connection', (socket) => {
             if (!result.ok) {
                 return result;
             }
-            emitRoomUpdate(result.roomCode);
+            emitRoomUpdate(result.seat.room);
             return { ok: true };
         });
     });
 
     socket.on('joinRoom', ({ roomCode, playerName }, callback) => {
         handleSafely(callback, () => {
-            const lowercaseCode = roomCode.toLowerCase();
-            const result = joinRoom(lowercaseCode, {
+            const result = joinRoom(roomCode.toLowerCase(), {
                 name: playerName,
                 socketId: socket.id,
                 token,
             });
-            if (result.ok) {
-                emitRoomUpdate(lowercaseCode);
+            if (!result.ok) {
+                return result;
             }
-            return result;
+            emitRoomUpdate(result.seat.room);
+            return { ok: true };
         });
     });
 
@@ -402,10 +373,9 @@ io.on('connection', (socket) => {
             if (!seat) {
                 return { ok: false, error: 'Not in a room' };
             }
-            const { roomCode, player } = seat;
-            const result = startGame(roomCode, player.id);
+            const result = startGame(seat);
             if (result.ok) {
-                emitGameUpdate(roomCode);
+                emitGameUpdate(seat.room);
             }
             return result;
         });
@@ -417,10 +387,9 @@ io.on('connection', (socket) => {
             if (!seat) {
                 return { ok: false, error: 'Not in a room' };
             }
-            const { roomCode, player } = seat;
-            const result = playMove(roomCode, player.id, move);
+            const result = playMove(seat, move);
             if (result.ok) {
-                emitGameUpdate(roomCode);
+                emitGameUpdate(seat.room);
             }
             return result;
         });
@@ -432,10 +401,9 @@ io.on('connection', (socket) => {
             if (!seat) {
                 return { ok: false, error: 'Not in a room' };
             }
-            const { roomCode } = seat;
-            const result = nextRound(roomCode);
+            const result = nextRound(seat);
             if (result.ok) {
-                emitGameUpdate(roomCode);
+                emitGameUpdate(seat.room);
             }
             return result;
         });
@@ -448,11 +416,10 @@ io.on('connection', (socket) => {
             if (!seat) {
                 return { ok: false, error: 'Not in a room' };
             }
-            const { roomCode } = seat;
-            const result = returnToRoom(roomCode);
+            const result = returnToRoom(seat);
             if (result.ok) {
-                emitRoomUpdate(roomCode);
-                emitGameUpdate(roomCode);
+                emitRoomUpdate(seat.room);
+                emitGameUpdate(seat.room);
             }
             return result;
         });
@@ -464,11 +431,10 @@ io.on('connection', (socket) => {
             if (!seat) {
                 return { ok: false, error: 'Not in a room' };
             }
-            const { roomCode } = seat;
             removePlayer(seat);
-            if (rooms.has(roomCode)) {
-                emitRoomUpdate(roomCode);
-                emitGameUpdate(roomCode);
+            if (rooms.has(seat.room.code)) {
+                emitRoomUpdate(seat.room);
+                emitGameUpdate(seat.room);
             }
             socket.emit('roomUpdated', null);
             socket.emit('gameUpdated', null);
@@ -483,14 +449,13 @@ io.on('connection', (socket) => {
                 return;
             }
 
-            const { roomCode, room } = seat;
-            if (room.game) {
+            if (seat.room.game) {
                 setOffline(seat);
             } else {
                 removePlayer(seat);
             }
-            if (rooms.has(roomCode)) {
-                emitRoomUpdate(roomCode);
+            if (rooms.has(seat.room.code)) {
+                emitRoomUpdate(seat.room);
             }
         } catch (error) {
             console.error(error);
