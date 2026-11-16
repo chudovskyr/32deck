@@ -31,10 +31,10 @@ function emitState(room: Room) {
 }
 
 function handleSafely<Data extends object>(
-    callback: (result: Result<Data>) => void,
+    ack: (result: Result<Data>) => void,
     handle: () => Result<Data>,
 ) {
-    if (typeof callback !== 'function') {
+    if (typeof ack !== 'function') {
         return;
     }
 
@@ -46,7 +46,7 @@ function handleSafely<Data extends object>(
         result = { ok: false, error: 'Server error' };
     }
 
-    callback(result);
+    ack(result);
 }
 
 function isValidToken(sentToken: unknown): sentToken is string {
@@ -81,8 +81,8 @@ io.on('connection', (socket) => {
         console.error(error);
     }
 
-    function handleSeatAction(callback: (result: Result) => void, action: (seat: Seat) => Result) {
-        handleSafely(callback, () => {
+    function handleSeatAction(ack: (result: Result) => void, action: (seat: Seat) => Result) {
+        handleSafely(ack, () => {
             const seat = findSocketSeat(token, socket.id);
             if (!seat) {
                 return { ok: false, error: 'Not in a room' };
@@ -95,14 +95,14 @@ io.on('connection', (socket) => {
         });
     }
 
-    socket.on('echo', (text, callback) => {
-        if (typeof callback === 'function') {
-            callback(text);
+    socket.on('echo', (text, ack) => {
+        if (typeof ack === 'function') {
+            ack(text);
         }
     });
 
-    socket.on('createRoom', (ownerName, callback) => {
-        handleSafely(callback, () => {
+    socket.on('createRoom', (ownerName, ack) => {
+        handleSafely(ack, () => {
             const result = createRoom({
                 name: ownerName,
                 socketId: socket.id,
@@ -116,8 +116,8 @@ io.on('connection', (socket) => {
         });
     });
 
-    socket.on('joinRoom', ({ roomCode, playerName }, callback) => {
-        handleSafely(callback, () => {
+    socket.on('joinRoom', ({ roomCode, playerName }, ack) => {
+        handleSafely(ack, () => {
             const result = joinRoom(roomCode.toLowerCase(), {
                 name: playerName,
                 socketId: socket.id,
@@ -131,19 +131,17 @@ io.on('connection', (socket) => {
         });
     });
 
-    socket.on('startGame', (callback) => handleSeatAction(callback, startGame));
+    socket.on('startGame', (ack) => handleSeatAction(ack, startGame));
 
-    socket.on('move', (move, callback) =>
-        handleSeatAction(callback, (seat) => playMove(seat, move)),
-    );
+    socket.on('move', (move, ack) => handleSeatAction(ack, (seat) => playMove(seat, move)));
 
-    socket.on('startNextRound', (callback) => handleSeatAction(callback, nextRound));
+    socket.on('startNextRound', (ack) => handleSeatAction(ack, nextRound));
 
     // return to room after the game
-    socket.on('returnToRoom', (callback) => handleSeatAction(callback, returnToRoom));
+    socket.on('returnToRoom', (ack) => handleSeatAction(ack, returnToRoom));
 
-    socket.on('leaveRoom', (callback) =>
-        handleSeatAction(callback, (seat) => {
+    socket.on('leaveRoom', (ack) =>
+        handleSeatAction(ack, (seat) => {
             removeSeat(seat);
             socket.emit('stateUpdated', null);
             return { ok: true };

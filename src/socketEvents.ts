@@ -27,21 +27,21 @@ export interface JoinRoomPayload {
 type Acknowledgement = (result: Result) => void;
 
 export interface ClientToServerEvents {
-    echo: (text: string, callback: (reply: string) => void) => void;
+    echo: (text: string, ack: (reply: string) => void) => void;
 
-    createRoom: (ownerName: string, callback: Acknowledgement) => void;
+    createRoom: (ownerName: string, ack: Acknowledgement) => void;
 
-    joinRoom: (payload: JoinRoomPayload, callback: Acknowledgement) => void;
+    joinRoom: (payload: JoinRoomPayload, ack: Acknowledgement) => void;
 
-    startGame: (callback: Acknowledgement) => void;
+    startGame: (ack: Acknowledgement) => void;
 
-    returnToRoom: (callback: Acknowledgement) => void;
+    returnToRoom: (ack: Acknowledgement) => void;
 
-    leaveRoom: (callback: Acknowledgement) => void;
+    leaveRoom: (ack: Acknowledgement) => void;
 
-    startNextRound: (callback: Acknowledgement) => void;
+    startNextRound: (ack: Acknowledgement) => void;
 
-    move: (move: Move, callback: Acknowledgement) => void;
+    move: (move: Move, ack: Acknowledgement) => void;
 }
 
 export interface ServerToClientEvents {
