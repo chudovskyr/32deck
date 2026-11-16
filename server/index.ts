@@ -117,8 +117,9 @@ io.on('connection', (socket) => {
         });
     });
 
-    socket.on('joinRoom', ({ roomCode, playerName }, ack) => {
+    socket.on('joinRoom', (payload, ack) => {
         handleSafely(ack, () => {
+            const { roomCode, playerName } = payload;
             const result = joinRoom(roomCode.toLowerCase(), {
                 name: playerName,
                 socketId: socket.id,
