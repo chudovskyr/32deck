@@ -316,6 +316,21 @@ io.on('connection', (socket) => {
         console.error(error);
     }
 
+    // for events from someone in a room: finds their seat, runs the action, sends everyone the new state
+    function handleSeatAction(callback: (result: Result) => void, action: (seat: Seat) => Result) {
+        handleSafely(callback, () => {
+            const seat = findSocketSeat(token, socket.id);
+            if (!seat) {
+                return { ok: false, error: 'Not in a room' };
+            }
+            const result = action(seat);
+            if (result.ok) {
+                emitState(seat.room);
+            }
+            return result;
+        });
+    }
+
     socket.on('echo', (text, callback) => {
         if (typeof callback === 'function') {
             callback(text);
@@ -352,75 +367,24 @@ io.on('connection', (socket) => {
         });
     });
 
-    socket.on('startGame', (callback) => {
-        handleSafely(callback, () => {
-            const seat = findSocketSeat(token, socket.id);
-            if (!seat) {
-                return { ok: false, error: 'Not in a room' };
-            }
-            const result = startGame(seat);
-            if (result.ok) {
-                emitState(seat.room);
-            }
-            return result;
-        });
-    });
+    socket.on('startGame', (callback) => handleSeatAction(callback, startGame));
 
-    socket.on('move', (move, callback) => {
-        handleSafely(callback, () => {
-            const seat = findSocketSeat(token, socket.id);
-            if (!seat) {
-                return { ok: false, error: 'Not in a room' };
-            }
-            const result = playMove(seat, move);
-            if (result.ok) {
-                emitState(seat.room);
-            }
-            return result;
-        });
-    });
+    socket.on('move', (move, callback) =>
+        handleSeatAction(callback, (seat) => playMove(seat, move)),
+    );
 
-    socket.on('startNextRound', (callback) => {
-        handleSafely(callback, () => {
-            const seat = findSocketSeat(token, socket.id);
-            if (!seat) {
-                return { ok: false, error: 'Not in a room' };
-            }
-            const result = nextRound(seat);
-            if (result.ok) {
-                emitState(seat.room);
-            }
-            return result;
-        });
-    });
+    socket.on('startNextRound', (callback) => handleSeatAction(callback, nextRound));
 
     // return to room after the game
-    socket.on('returnToRoom', (callback) => {
-        handleSafely(callback, () => {
-            const seat = findSocketSeat(token, socket.id);
-            if (!seat) {
-                return { ok: false, error: 'Not in a room' };
-            }
-            const result = returnToRoom(seat);
-            if (result.ok) {
-                emitState(seat.room);
-            }
-            return result;
-        });
-    });
+    socket.on('returnToRoom', (callback) => handleSeatAction(callback, returnToRoom));
 
-    socket.on('leaveRoom', (callback) => {
-        handleSafely(callback, () => {
-            const seat = findSocketSeat(token, socket.id);
-            if (!seat) {
-                return { ok: false, error: 'Not in a room' };
-            }
+    socket.on('leaveRoom', (callback) =>
+        handleSeatAction(callback, (seat) => {
             removeSeat(seat);
-            emitState(seat.room);
             socket.emit('stateUpdated', null);
             return { ok: true };
-        });
-    });
+        }),
+    );
 
     socket.on('disconnect', () => {
         try {
