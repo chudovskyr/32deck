@@ -24,12 +24,31 @@ function getSeatAngle(seat: number, playerCount: number): number {
     return 90 + (seat / playerCount) * 360;
 }
 
+function getLoserName({ myId, opponents }: PlayerView, loserId: string | null) {
+    return loserId === myId ? 'You' : opponents.find((o) => o.id === loserId)?.name;
+}
+
 function getPendingHint({ pending, canDraw, canSkip }: PlayerView): string | null {
     if (pending?.type === 'skips' && canSkip) {
         return 'play ace or skip';
     }
     if (pending?.type === 'draws' && canDraw) {
         return `play 7 or draw ${pending.count} cards`;
+    }
+    return null;
+}
+
+function getActionText(playerView: PlayerView): string | null {
+    const { roundLoserId, gameLoserId, currentPlayerId, myId } = playerView;
+    if (gameLoserId) {
+        return `${getLoserName(playerView, gameLoserId)} lost the game`;
+    }
+    if (roundLoserId) {
+        return `${getLoserName(playerView, roundLoserId)} lost the round`;
+    }
+    if (currentPlayerId === myId) {
+        const hint = getPendingHint(playerView);
+        return hint ? `your turn, ${hint}` : 'your turn';
     }
     return null;
 }
@@ -60,8 +79,6 @@ export function PlayerScreen({
         playPileTop,
         currentSuit,
         currentPlayerId,
-        roundLoserId,
-        gameLoserId,
         playableCardIds,
         canDraw,
         canSkip,
@@ -79,7 +96,7 @@ export function PlayerScreen({
         },
     });
 
-    const hint = getPendingHint(playerView);
+    const actionText = getActionText(playerView);
 
     function drawCard() {
         selection.clearSelection();
@@ -89,10 +106,6 @@ export function PlayerScreen({
     function skipTurn() {
         selection.clearSelection();
         onMove({ playerId: myId, type: 'skip' });
-    }
-
-    function getLoserName(loserId: string | null) {
-        return loserId === myId ? 'You' : opponents.find((o) => o.id === loserId)?.name;
     }
 
     return (
@@ -147,11 +160,7 @@ export function PlayerScreen({
             </div>
 
             <div className={styles.actionArea}>
-                {phase === 'playing' && currentPlayerId === myId && (
-                    <p>your turn{hint ? `, ${hint}` : ''}</p>
-                )}
-                {phase === 'roundOver' && <p>{getLoserName(roundLoserId)} lost the round</p>}
-                {phase === 'gameOver' && <p>{getLoserName(gameLoserId)} lost the game</p>}
+                {actionText && <p className={styles.actionText}>{actionText}</p>}
                 <ButtonBar
                     selection={selection}
                     onSkip={canSkip ? skipTurn : undefined}
