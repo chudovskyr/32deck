@@ -81,10 +81,7 @@ export function PlayerScreen({
         },
     });
 
-    const hints: string[] = [
-        getPendingHint(playerView),
-        selection.showPlayButton ? 'you can play multiple cards' : null,
-    ].filter((hint) => hint !== null);
+    const hint = getPendingHint(playerView);
 
     function drawCard() {
         selection.clearSelection();
@@ -164,6 +161,7 @@ export function PlayerScreen({
             </div>
 
             <div className={styles.actionArea}>
+                {phase === 'playing' && <p>{hint}</p>}
                 {phase === 'roundOver' && <p>{getLoserName(roundLoserId)} lost the round</p>}
                 {phase === 'gameOver' && <p>{getLoserName(gameLoserId)} lost the game</p>}
                 <ButtonBar
@@ -172,11 +170,6 @@ export function PlayerScreen({
                     onNextRound={phase === 'roundOver' ? onNextRound : undefined}
                     onPlayAgain={phase === 'gameOver' ? onPlayAgain : undefined}
                 />
-                <ul className={styles.hints}>
-                    {hints.map((hint) => (
-                        <li key={hint}>[{hint}]</li>
-                    ))}
-                </ul>
             </div>
 
             <Hand cards={myHand} selection={selection} />
