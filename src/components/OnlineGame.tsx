@@ -66,6 +66,7 @@ export function OnlineGame() {
     return (
         <PlayerScreen
             playerView={game}
+            roomCode={room.roomCode}
             offlinePlayerIds={offlinePlayerIds}
             onMove={handleMove}
             onNextRound={handleNextRound}

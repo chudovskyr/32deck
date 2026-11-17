@@ -36,6 +36,7 @@ function getPendingHint({ pending, canDraw, canSkip }: PlayerView): string | nul
 
 type Props = {
     playerView: PlayerView;
+    roomCode?: string; // online game only
     offlinePlayerIds?: string[]; // online game only
     onMove: (move: Move) => void;
     onNextRound: () => void;
@@ -45,6 +46,7 @@ type Props = {
 
 export function PlayerScreen({
     playerView,
+    roomCode,
     offlinePlayerIds = [],
     onMove,
     onNextRound,
@@ -52,7 +54,6 @@ export function PlayerScreen({
     onLeave,
 }: Props) {
     const {
-        myName,
         myHand,
         opponents,
         myId,
@@ -100,75 +101,83 @@ export function PlayerScreen({
     }
 
     return (
-        <section>
-            <header>
-                <h2>{myName}</h2>
-                {phase === 'roundOver' && <span>{getLoserName(roundLoserId)} lost the round</span>}
-                {phase === 'gameOver' && <span>{getLoserName(gameLoserId)} lost the game</span>}
+        <section className={styles.screen}>
+            <header className={styles.header}>
+                <p className={styles.gameInfo}>
+                    {roomCode && <span>room #{roomCode}</span>}
+                    <span>round X</span>
+                </p>
                 {onLeave && <button onClick={onLeave}>leave</button>}
             </header>
 
-            <div className={styles.table}>
-                <ul className={styles.seats}>
-                    {opponents.map((opp, i) => (
-                        <li
-                            key={opp.id}
-                            className={styles.seat}
+            <div className={styles.tableArea}>
+                <div className={styles.table}>
+                    <ul className={styles.seats}>
+                        {opponents.map((opp, i) => (
+                            <li
+                                key={opp.id}
+                                className={styles.seat}
+                                style={
+                                    {
+                                        '--angle': `${getSeatAngle(i + 1, playerCount)}deg`,
+                                    } as CSSProperties
+                                }
+                            >
+                                <Opponent
+                                    opponent={opp}
+                                    isOffline={offlinePlayerIds.includes(opp.id)}
+                                />
+                            </li>
+                        ))}
+                    </ul>
+
+                    <div className={styles.piles}>
+                        <PlayPile cards={playPileTop} />
+                        <InteractiveCard
+                            onClick={
+                                canDraw && selection.pickingSuitAt === null ? drawCard : undefined
+                            }
+                        />
+                        <span className={`${styles.chip} ${styles.suitChip}`}>
+                            {currentSuit} (suit)
+                        </span>
+                        {pending && (
+                            <span className={`${styles.chip} ${styles.pendingChip}`}>
+                                {pending.type} +{pending.count}
+                            </span>
+                        )}
+                    </div>
+
+                    {phase === 'playing' && (
+                        <span
+                            className={`${styles.chip} ${styles.turnChip}`}
                             style={
                                 {
-                                    '--angle': `${getSeatAngle(i + 1, playerCount)}deg`,
+                                    '--angle': `${getSeatAngle(currentSeat, playerCount) + 15}deg`,
                                 } as CSSProperties
                             }
                         >
-                            <Opponent
-                                opponent={opp}
-                                isOffline={offlinePlayerIds.includes(opp.id)}
-                            />
-                        </li>
-                    ))}
-                </ul>
-
-                <div className={styles.piles}>
-                    <PlayPile cards={playPileTop} />
-                    <InteractiveCard
-                        onClick={canDraw && selection.pickingSuitAt === null ? drawCard : undefined}
-                    />
-                    <span className={`${styles.chip} ${styles.suitChip}`}>
-                        {currentSuit} (suit)
-                    </span>
-                    {pending && (
-                        <span className={`${styles.chip} ${styles.pendingChip}`}>
-                            {pending.type} +{pending.count}
+                            {currentPlayerId === myId ? 'your turn' : 'on turn'}
                         </span>
                     )}
                 </div>
-
-                {phase === 'playing' && (
-                    <span
-                        className={`${styles.chip} ${styles.turnChip}`}
-                        style={
-                            {
-                                '--angle': `${getSeatAngle(currentSeat, playerCount) + 15}deg`,
-                            } as CSSProperties
-                        }
-                    >
-                        {currentPlayerId === myId ? 'your turn' : 'on turn'}
-                    </span>
-                )}
             </div>
 
-            <ButtonBar
-                selection={selection}
-                onSkip={canSkip ? skipTurn : undefined}
-                onNextRound={phase === 'roundOver' ? onNextRound : undefined}
-                onPlayAgain={phase === 'gameOver' ? onPlayAgain : undefined}
-            />
-
-            <ul className={styles.hints}>
-                {hints.map((hint) => (
-                    <li key={hint}>[{hint}]</li>
-                ))}
-            </ul>
+            <div className={styles.actionArea}>
+                {phase === 'roundOver' && <p>{getLoserName(roundLoserId)} lost the round</p>}
+                {phase === 'gameOver' && <p>{getLoserName(gameLoserId)} lost the game</p>}
+                <ButtonBar
+                    selection={selection}
+                    onSkip={canSkip ? skipTurn : undefined}
+                    onNextRound={phase === 'roundOver' ? onNextRound : undefined}
+                    onPlayAgain={phase === 'gameOver' ? onPlayAgain : undefined}
+                />
+                <ul className={styles.hints}>
+                    {hints.map((hint) => (
+                        <li key={hint}>[{hint}]</li>
+                    ))}
+                </ul>
+            </div>
 
             <Hand cards={myHand} selection={selection} />
         </section>

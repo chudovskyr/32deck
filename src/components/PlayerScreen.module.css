@@ -1,10 +1,52 @@
+.screen {
+    height: 100dvh;
+    display: grid;
+    grid-template-rows:
+        48px /* header */
+        1fr /* table */
+        112px /* results, buttons */
+        /* hand: the 32px lift room from Hand.module.css + one card's height
+           (width divided by 5/7) + 16px breathing room at the bottom */
+        calc(32px + var(--card-width) / (var(--card-ratio)) + 16px);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+}
+
+.gameInfo {
+    color: color-mix(in srgb, var(--color-fg) 65%, var(--color-bg));
+    font-size: 0.875rem;
+}
+
+.gameInfo > * + *::before {
+    content: '·';
+    margin-inline: 0.5em;
+}
+
+.actionArea {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 8px;
+}
+
+.tableArea {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    padding: 80px 64px 24px;
+}
+
 .table {
     position: relative;
     display: grid;
     place-items: center;
-    width: min(100%, 800px);
+    width: min(100cqw, 800px, 200cqh);
     aspect-ratio: 2 / 1;
-    margin: 80px auto;
     border: 3px solid var(--color-fg);
     border-radius: 50%;
 }
@@ -64,7 +106,5 @@
     list-style: none;
     padding: 0;
     gap: 16px;
-    min-height: 24px;
-    margin: 12px 0;
     font-style: italic;
 }
