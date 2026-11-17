@@ -22,11 +22,8 @@ export function Opponent({ opponent, isOffline }: Props) {
                 ))}
             </div>
             <p className={styles.count}>
-                (
-                {cardCount === 0
-                    ? 'No cards left'
-                    : `${cardCount} ${cardCount > 1 ? 'cards' : 'card'}`}
-                )
+                {cardCount === 0 && 'No cards left'}
+                {cardCount > 5 && `(${cardCount} cards)`}
             </p>
         </>
     );
