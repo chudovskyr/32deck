@@ -63,8 +63,8 @@ h6 {
 }
 
 :root {
-    --color-fg: #f0f6f0;
-    --color-bg: #1a1a1a;
+    --color-fg: #c5cbc5;
+    --color-bg: #2a2c28;
 
     --card-width: 110px;
     --card-ratio: 5 / 7;
