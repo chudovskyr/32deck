@@ -69,8 +69,6 @@ export function PlayerScreen({
     } = playerView;
 
     const phase = getPhase(playerView);
-    const currentSeat =
-        currentPlayerId === myId ? 0 : opponents.findIndex((opp) => opp.id === currentPlayerId) + 1;
     const playerCount = opponents.length + 1;
 
     const selection = useCardSelection({
@@ -122,6 +120,7 @@ export function PlayerScreen({
                             >
                                 <Opponent
                                     opponent={opp}
+                                    isOnTurn={phase === 'playing' && opp.id === currentPlayerId}
                                     isOffline={offlinePlayerIds.includes(opp.id)}
                                 />
                             </li>
@@ -144,24 +143,13 @@ export function PlayerScreen({
                             </span>
                         )}
                     </div>
-
-                    {phase === 'playing' && (
-                        <span
-                            className={`${styles.chip} ${styles.turnChip}`}
-                            style={
-                                {
-                                    '--angle': `${getSeatAngle(currentSeat, playerCount) + 15}deg`,
-                                } as CSSProperties
-                            }
-                        >
-                            {currentPlayerId === myId ? 'your turn' : 'on turn'}
-                        </span>
-                    )}
                 </div>
             </div>
 
             <div className={styles.actionArea}>
-                {phase === 'playing' && <p>{hint}</p>}
+                {phase === 'playing' && currentPlayerId === myId && (
+                    <p>your turn{hint ? `, ${hint}` : ''}</p>
+                )}
                 {phase === 'roundOver' && <p>{getLoserName(roundLoserId)} lost the round</p>}
                 {phase === 'gameOver' && <p>{getLoserName(gameLoserId)} lost the game</p>}
                 <ButtonBar

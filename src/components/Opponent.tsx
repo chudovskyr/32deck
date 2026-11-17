@@ -4,10 +4,11 @@ import styles from './Opponent.module.css';
 
 type Props = {
     opponent: PlayerView['opponents'][number];
+    isOnTurn: boolean;
     isOffline: boolean;
 };
 
-export function Opponent({ opponent, isOffline }: Props) {
+export function Opponent({ opponent, isOnTurn, isOffline }: Props) {
     const { name, cardCount } = opponent;
 
     return (
@@ -15,6 +16,7 @@ export function Opponent({ opponent, isOffline }: Props) {
             <h3>
                 {name}
                 {isOffline && ' (offline)'}
+                {isOnTurn && <span className={styles.turn}>on turn</span>}
             </h3>
             <div className={styles.cards}>
                 {Array.from({ length: cardCount }, (_, i) => (
