@@ -50,6 +50,7 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
 
     return (
         <>
+            <h1>32deck</h1>
             <label>
                 your name
                 <input value={name} onChange={(e) => setName(e.target.value)} />

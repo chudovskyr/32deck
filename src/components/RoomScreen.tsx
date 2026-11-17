@@ -29,6 +29,7 @@ export function RoomScreen({ room, onStartGame, onLeave }: Props) {
 
     return (
         <>
+            <h1>32deck</h1>
             <h2>players</h2>
             <ul>
                 {players.map(({ id, name }) => (
