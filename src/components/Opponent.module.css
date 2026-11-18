@@ -1,12 +1,17 @@
 .cards {
-    --card-width: 65px;
+    --card-width: var(--opponent-card-width);
     --card-border-width: 1px;
     display: flex;
     justify-content: center;
+    width: calc(var(--card-width) * 4);
+    margin-inline: auto;
 }
 
 .cards > * + * {
-    margin-left: -35px;
+    margin-left: min(
+        var(--card-width) * -0.55,
+        (100% - var(--card-width)) / (var(--n) - 1) - var(--card-width)
+    );
 }
 
 .count {

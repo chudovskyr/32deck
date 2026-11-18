@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { PlayerView } from '../game';
 import { Card } from './Card';
 import styles from './Opponent.module.css';
@@ -18,7 +19,7 @@ export function Opponent({ opponent, isOnTurn, isOffline }: Props) {
                 {isOffline && ' (offline)'}
                 {isOnTurn && <span className={styles.turn}>on turn</span>}
             </h3>
-            <div className={styles.cards}>
+            <div className={styles.cards} style={{ '--n': cardCount } as CSSProperties}>
                 {Array.from({ length: cardCount }, (_, i) => (
                     <Card key={i} />
                 ))}
