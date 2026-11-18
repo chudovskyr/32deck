@@ -14,7 +14,7 @@ export function Opponent({ opponent, isOnTurn, isOffline }: Props) {
 
     return (
         <>
-            <h3>
+            <h3 className={styles.name}>
                 {name}
                 {isOffline && ' (offline)'}
                 {isOnTurn && <span className={styles.turn}>on turn</span>}

@@ -42,17 +42,19 @@ function getPendingHint({ pending, canDraw, canSkip }: PlayerView): string | nul
     return null;
 }
 
-function getActionText(playerView: PlayerView): string | null {
+type ActionText = { name?: string; text: string };
+
+function getActionText(playerView: PlayerView): ActionText | null {
     const { roundLoserId, gameLoserId, currentPlayerId, myId } = playerView;
     if (gameLoserId) {
-        return `${getLoserName(playerView, gameLoserId)} lost the game`;
+        return { name: getLoserName(playerView, gameLoserId), text: 'lost the game' };
     }
     if (roundLoserId) {
-        return `${getLoserName(playerView, roundLoserId)} lost the round`;
+        return { name: getLoserName(playerView, roundLoserId), text: 'lost the round' };
     }
     if (currentPlayerId === myId) {
         const hint = getPendingHint(playerView);
-        return hint ? `your turn, ${hint}` : 'your turn';
+        return { text: hint ? `your turn, ${hint}` : 'your turn' };
     }
     return null;
 }
@@ -100,6 +102,7 @@ export function PlayerScreen({
     });
 
     const actionText = getActionText(playerView);
+    const isMyTurn = phase === 'playing' && currentPlayerId === myId;
     function drawCard() {
         selection.clearSelection();
         onMove({ playerId: myId, type: 'draw' });
@@ -166,7 +169,14 @@ export function PlayerScreen({
             </div>
 
             <div className={styles.actionArea}>
-                {actionText && <p className={styles.actionText}>{actionText}</p>}
+                {actionText && (
+                    <p className={styles.actionText} data-my-turn={isMyTurn}>
+                        {actionText.name && (
+                            <span className={styles.actionName}>{actionText.name}</span>
+                        )}{' '}
+                        {actionText.text}
+                    </p>
+                )}
                 <ButtonBar
                     selection={selection}
                     onSkip={canSkip ? skipTurn : undefined}
