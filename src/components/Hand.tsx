@@ -19,16 +19,13 @@ export function Hand({ cards, selection }: Props) {
                     <li key={card.id} className={styles.cardSlot}>
                         <InteractiveCard
                             card={card}
-                            isSelected={selectedIndex !== -1}
+                            selectedOrder={selectedIndex !== -1 ? selectedIndex + 1 : undefined}
                             onClick={
                                 selection.canBeClicked(card)
                                     ? () => selection.handleCardClick(card)
                                     : undefined
                             }
                         />
-                        {selectedIndex !== -1 && selection.pickingSuitAt !== 'card' && (
-                            <span>(Selected {selectedIndex + 1})</span>
-                        )}
                         {selection.pickingSuitAt === 'card' && selectedIndex === 0 && (
                             <SuitPicker
                                 onPick={selection.pickSuit}
