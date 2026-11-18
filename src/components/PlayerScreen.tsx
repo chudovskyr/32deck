@@ -21,9 +21,12 @@ function getPhase({ gameLoserId, roundLoserId }: PlayerView): Phase {
     return 'playing';
 }
 
-function getSeatAngle(seat: number, playerCount: number): number {
-    return 90 + (seat / playerCount) * 360;
-}
+const SEAT_ANGLES: Record<number, number[]> = {
+    1: [270],
+    2: [215, 325],
+    3: [195, 270, 345],
+    4: [180, 240, 300, 360],
+};
 
 function getLoserName({ myId, opponents }: PlayerView, loserId: string | null) {
     return loserId === myId ? 'You' : opponents.find((o) => o.id === loserId)?.name;
@@ -87,7 +90,6 @@ export function PlayerScreen({
     } = playerView;
 
     const phase = getPhase(playerView);
-    const playerCount = opponents.length + 1;
 
     const selection = useCardSelection({
         hand: myHand,
@@ -131,7 +133,7 @@ export function PlayerScreen({
                                 className={styles.seat}
                                 style={
                                     {
-                                        '--angle': `${getSeatAngle(i + 1, playerCount)}deg`,
+                                        '--angle': `${SEAT_ANGLES[opponents.length][i]}deg`,
                                     } as CSSProperties
                                 }
                             >
