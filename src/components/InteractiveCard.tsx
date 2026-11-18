@@ -5,11 +5,12 @@ import styles from './InteractiveCard.module.css';
 
 type Props = {
     card?: CardType;
-    selectedOrder?: number; //  the order in which the cards were selected
+    selectedOrder?: number;
+    showOrder?: boolean;
     onClick?: () => void; // no onClick -> not playable right now
 };
 
-export function InteractiveCard({ card, selectedOrder, onClick }: Props) {
+export function InteractiveCard({ card, selectedOrder, showOrder, onClick }: Props) {
     const [isShaking, setIsShaking] = useState(false);
 
     const canClick = onClick !== undefined;
@@ -33,7 +34,7 @@ export function InteractiveCard({ card, selectedOrder, onClick }: Props) {
             onAnimationEnd={() => setIsShaking(false)}
         >
             <Card card={card} />
-            {isSelected && <span className={styles.order}>{selectedOrder}</span>}
+            {isSelected && showOrder && <span className={styles.order}>{selectedOrder}</span>}
         </button>
     );
 }

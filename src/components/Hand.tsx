@@ -20,6 +20,7 @@ export function Hand({ cards, selection }: Props) {
                         <InteractiveCard
                             card={card}
                             selectedOrder={selectedIndex !== -1 ? selectedIndex + 1 : undefined}
+                            showOrder={selection.selectedCardsIds.length > 1}
                             onClick={
                                 selection.canBeClicked(card)
                                     ? () => selection.handleCardClick(card)
