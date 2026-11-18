@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MIN_PLAYERS } from '../game';
 import type { Result } from '../result';
 import type { RoomView } from '../socketEvents';
+import { Button } from './Button';
 
 type Props = {
     room: RoomView;
@@ -43,22 +44,24 @@ export function RoomScreen({ room, onStartGame, onLeave }: Props) {
 
             <div>
                 room code: <strong>{roomCode}</strong>{' '}
-                <button onClick={() => navigator.clipboard.writeText(roomCode)}>copy</button>
+                <Button onClick={() => navigator.clipboard.writeText(roomCode)}>copy</Button>
             </div>
 
             {isOwner ? (
-                <button
+                <Button
                     onClick={handleStartGame}
                     disabled={isPending || players.length < MIN_PLAYERS}
                 >
                     start game
-                </button>
+                </Button>
             ) : (
                 <p>waiting for {ownerName} to start the game</p>
             )}
             {error !== null && <p role="alert">error: {error}</p>}
 
-            <button onClick={onLeave}>leave</button>
+            <Button variant="danger" onClick={onLeave}>
+                leave
+            </Button>
         </>
     );
 }

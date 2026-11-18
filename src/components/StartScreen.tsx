@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Result } from '../result';
 import type { JoinRoomPayload } from '../socketEvents';
+import { Button } from './Button';
 
 type Props = {
     onJoinRoom: (payload: JoinRoomPayload) => Promise<Result>;
@@ -56,9 +57,9 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
                 <input value={name} onChange={(e) => setName(e.target.value)} />
             </label>
             <hr />
-            <button onClick={handleCreateRoom} disabled={isPending}>
+            <Button onClick={handleCreateRoom} disabled={isPending}>
                 create room
-            </button>
+            </Button>
             <p>or</p>
             <div>
                 <label>
@@ -69,9 +70,9 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
                         onChange={(e) => setRoomCode(e.target.value)}
                     />
                 </label>
-                <button onClick={handleJoinRoom} disabled={isPending || roomCode.length === 0}>
+                <Button onClick={handleJoinRoom} disabled={isPending || roomCode.length === 0}>
                     join room
-                </button>
+                </Button>
             </div>
             {error !== null && <p role="alert">error: {error}</p>}
         </>

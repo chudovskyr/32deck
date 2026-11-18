@@ -1,4 +1,5 @@
 import type { CardSelection } from '../hooks/useCardSelection';
+import { Button } from './Button';
 import { SuitPicker } from './SuitPicker';
 import styles from './ButtonBar.module.css';
 
@@ -13,24 +14,24 @@ export function ButtonBar({ selection, onNextRound, onPlayAgain, onSkip }: Props
     return (
         <div className={styles.buttonBar}>
             {onNextRound && (
-                <button className={styles.button} onClick={onNextRound}>
+                <Button className={styles.button} onClick={onNextRound}>
                     start next round
-                </button>
+                </Button>
             )}
             {onPlayAgain && (
-                <button className={styles.button} onClick={onPlayAgain}>
+                <Button className={styles.button} onClick={onPlayAgain}>
                     play again
-                </button>
+                </Button>
             )}
             {onSkip && (
-                <button className={styles.button} onClick={onSkip}>
+                <Button className={styles.button} onClick={onSkip}>
                     skip
-                </button>
+                </Button>
             )}
             {selection.showPlayButton && (
-                <button onClick={selection.handlePlayButtonClick} className={styles.button}>
+                <Button onClick={selection.handlePlayButtonClick} className={styles.button}>
                     {selection.selectedRank === 'ober' ? 'pick suit' : 'play cards'}
-                </button>
+                </Button>
             )}
             {selection.pickingSuitAt === 'playButton' && (
                 <SuitPicker onPick={selection.pickSuit} onCancel={selection.clearSelection} />

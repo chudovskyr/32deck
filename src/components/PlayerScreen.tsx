@@ -5,6 +5,7 @@ import { Hand } from './Hand';
 import { Opponent } from './Opponent';
 import { useCardSelection } from '../hooks/useCardSelection';
 import { PlayPile } from './PlayPile';
+import { Button } from './Button';
 import { ButtonBar } from './ButtonBar';
 import styles from './PlayerScreen.module.css';
 
@@ -97,7 +98,6 @@ export function PlayerScreen({
     });
 
     const actionText = getActionText(playerView);
-
     function drawCard() {
         selection.clearSelection();
         onMove({ playerId: myId, type: 'draw' });
@@ -115,7 +115,11 @@ export function PlayerScreen({
                     {roomCode && <span>room #{roomCode}</span>}
                     <span>round X</span>
                 </p>
-                {onLeave && <button onClick={onLeave}>leave</button>}
+                {onLeave && (
+                    <Button variant="danger" onClick={onLeave}>
+                        leave
+                    </Button>
+                )}
             </header>
 
             <div className={styles.tableArea}>
