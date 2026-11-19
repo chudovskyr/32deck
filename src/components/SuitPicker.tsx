@@ -12,8 +12,13 @@ export function SuitPicker({ onPick, onCancel }: Props) {
                     {suit}
                 </Button>
             ))}
-            <Button className={styles.cancel} onClick={onCancel} aria-label="Cancel">
-                ×x
+            <Button
+                className={styles.cancel}
+                onClick={onCancel}
+                aria-label="Cancel"
+                variant="danger"
+            >
+                ×
             </Button>
         </div>
     );

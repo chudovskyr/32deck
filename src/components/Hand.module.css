@@ -6,13 +6,10 @@
 }
 
 .cardSlot {
-    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     transition: translate 120ms;
-    --suit-picker-top: 30%;
-    --suit-picker-left: calc(50% - 8px);
 }
 
 .cardSlot + .cardSlot {

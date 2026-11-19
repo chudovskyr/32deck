@@ -29,11 +29,15 @@ export function ButtonBar({ selection, onNextRound, onPlayAgain, onSkip }: Props
                 </Button>
             )}
             {selection.showPlayButton && (
-                <Button onClick={selection.handlePlayButtonClick} className={styles.button}>
+                <Button
+                    onClick={selection.handlePlayButtonClick}
+                    className={styles.button}
+                    disabled={selection.isPickingSuit}
+                >
                     {selection.selectedRank === 'ober' ? 'pick suit' : 'play cards'}
                 </Button>
             )}
-            {selection.pickingSuitAt === 'playButton' && (
+            {selection.isPickingSuit && (
                 <SuitPicker onPick={selection.pickSuit} onCancel={selection.clearSelection} />
             )}
         </div>

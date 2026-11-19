@@ -13,10 +13,6 @@ export function useCardSelection({ hand, playableCardIds, onPlay }: Params) {
 
     const selectedRank = hand.find((c) => c.id === selectedCardsIds[0])?.rank || null;
 
-    const suitPickerPlace: 'card' | 'playButton' =
-        hand.filter((card) => card.rank === 'ober').length > 1 ? 'playButton' : 'card';
-    const pickingSuitAt = isPickingSuit ? suitPickerPlace : null;
-
     function clearSelection() {
         setIsPickingSuit(false);
         setSelectedCardsIds([]);
@@ -33,7 +29,7 @@ export function useCardSelection({ hand, playableCardIds, onPlay }: Params) {
 
     function canBeClicked(card: Card) {
         // a suit is currently being picked so no cards can be clicked
-        if (pickingSuitAt !== null) {
+        if (isPickingSuit) {
             return false;
         }
         if (selectedCardsIds.includes(card.id)) {
@@ -59,20 +55,7 @@ export function useCardSelection({ hand, playableCardIds, onPlay }: Params) {
             return;
         }
 
-        const hasMultipleCardsWithThisRank = hand.filter((c) => c.rank === card.rank).length >= 2;
-        // selection already exists or will start
-        if (selectedCardsIds.length || hasMultipleCardsWithThisRank) {
-            setSelectedCardsIds((selectedIds) => [...selectedIds, card.id]);
-            return;
-        }
-
-        if (card.rank === 'ober') {
-            setSelectedCardsIds([card.id]);
-            setIsPickingSuit(true);
-            return;
-        }
-
-        playCards([card.id]);
+        setSelectedCardsIds((selectedIds) => [...selectedIds, card.id]);
     }
 
     function handlePlayButtonClick() {
@@ -86,8 +69,8 @@ export function useCardSelection({ hand, playableCardIds, onPlay }: Params) {
     return {
         selectedCardsIds,
         selectedRank,
-        pickingSuitAt,
-        showPlayButton: selectedCardsIds.length > 0 && pickingSuitAt !== 'card',
+        isPickingSuit,
+        showPlayButton: selectedCardsIds.length > 0,
         canBeClicked,
         handleCardClick,
         handlePlayButtonClick,

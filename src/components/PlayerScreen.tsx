@@ -163,11 +163,7 @@ export function PlayerScreen({
                         <div className={styles.piles}>
                             <PlayPile cards={playPileTop} />
                             <InteractiveCard
-                                onClick={
-                                    canDraw && selection.pickingSuitAt === null
-                                        ? drawCard
-                                        : undefined
-                                }
+                                onClick={canDraw && !selection.isPickingSuit ? drawCard : undefined}
                             />
                         </div>
                         <div className={styles.effectSlot}>

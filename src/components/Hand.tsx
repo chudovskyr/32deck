@@ -1,7 +1,6 @@
 import type { Card as CardType } from '../deck';
 import type { CardSelection } from '../hooks/useCardSelection';
 import { InteractiveCard } from './InteractiveCard';
-import { SuitPicker } from './SuitPicker';
 import styles from './Hand.module.css';
 import type { CSSProperties } from 'react';
 
@@ -27,12 +26,6 @@ export function Hand({ cards, selection }: Props) {
                                     : undefined
                             }
                         />
-                        {selection.pickingSuitAt === 'card' && selectedIndex === 0 && (
-                            <SuitPicker
-                                onPick={selection.pickSuit}
-                                onCancel={selection.clearSelection}
-                            />
-                        )}
                     </li>
                 );
             })}
