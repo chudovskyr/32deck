@@ -2,18 +2,10 @@
     position: relative;
     display: flex;
     justify-content: center;
-    min-height: 40px;
+    gap: var(--space-3);
+    min-height: var(--control-height);
 }
 
 .button {
-    width: 140px;
-    height: 40px;
-    padding: 0;
-    background-color: var(--color-bg);
-    color: var(--color-fg);
-    cursor: pointer;
-}
-
-.button + .button {
-    margin-left: 12px;
+    min-width: 7rem;
 }

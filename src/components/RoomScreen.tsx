@@ -53,7 +53,7 @@ export function RoomScreen({ room, onStartGame, onLeave }: Props) {
             </div>
 
             <h2 className={styles.heading}>players</h2>
-            <ul className={styles.players}>
+            <ul>
                 {players.map(({ id, name }) => (
                     <li key={id}>
                         {name}

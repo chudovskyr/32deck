@@ -1,20 +1,18 @@
 .hand {
     display: flex;
     justify-content: center;
-    list-style: none;
-    padding: 32px 0 0;
+    padding: var(--hand-lift-room) 0 var(--space-4);
 }
 
 .cardSlot {
     display: flex;
     flex-direction: column;
     align-items: center;
-    transition: translate 120ms;
 }
 
 .cardSlot + .cardSlot {
     margin-left: min(
-        var(--card-width) * -0.25,
+        var(--card-width) * var(--hand-overlap) * -1,
         (100% - var(--card-width)) / (var(--n) - 1) - var(--card-width)
     );
 }

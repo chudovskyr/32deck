@@ -1,6 +1,23 @@
+.name {
+    position: relative;
+    width: fit-content;
+    margin-inline: auto;
+}
+
+.turn {
+    position: absolute;
+    left: calc(100% + var(--space-2));
+    bottom: 0.1em;
+    color: var(--color-accent);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+}
+
 .cards {
     --card-width: var(--opponent-card-width);
     --card-border-width: 1px;
+    --card-radius: var(--opponent-card-radius);
     display: flex;
     justify-content: center;
     width: calc(var(--card-width) * 4);
@@ -9,7 +26,7 @@
 
 .cards > * + * {
     margin-left: min(
-        var(--card-width) * -0.55,
+        var(--card-width) * var(--opponent-overlap) * -1,
         (100% - var(--card-width)) / (var(--n) - 1) - var(--card-width)
     );
 }

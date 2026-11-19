@@ -137,46 +137,44 @@ export function PlayerScreen({
                 )}
             </header>
 
-            <div className={styles.tableArea}>
-                <div className={styles.table}>
-                    <ul className={styles.seats}>
-                        {opponents.map((opp, i) => (
-                            <li
-                                key={opp.id}
-                                className={styles.seat}
-                                style={
-                                    {
-                                        '--angle': `${SEAT_ANGLES[opponents.length][i]}deg`,
-                                    } as CSSProperties
-                                }
-                            >
-                                <Opponent
-                                    opponent={opp}
-                                    isOnTurn={phase === 'playing' && opp.id === currentPlayerId}
-                                    isOffline={offlinePlayerIds.includes(opp.id)}
-                                />
-                            </li>
-                        ))}
-                    </ul>
-
-                    <div className={styles.playArea}>
-                        <div className={styles.piles}>
-                            <PlayPile cards={playPileTop} />
-                            <InteractiveCard
-                                onClick={canDraw && !selection.isPickingSuit ? drawCard : undefined}
+            <div className={styles.table}>
+                <ul className={styles.seats}>
+                    {opponents.map((opp, i) => (
+                        <li
+                            key={opp.id}
+                            className={styles.seat}
+                            style={
+                                {
+                                    '--angle': `${SEAT_ANGLES[opponents.length][i]}deg`,
+                                } as CSSProperties
+                            }
+                        >
+                            <Opponent
+                                opponent={opp}
+                                isOnTurn={phase === 'playing' && opp.id === currentPlayerId}
+                                isOffline={offlinePlayerIds.includes(opp.id)}
                             />
-                        </div>
-                        <div className={styles.effectSlot}>
-                            {effectText && (
-                                <span
-                                    key={effectText}
-                                    className={styles.effect}
-                                    data-my-turn={isMyTurn}
-                                >
-                                    {effectText}
-                                </span>
-                            )}
-                        </div>
+                        </li>
+                    ))}
+                </ul>
+
+                <div className={styles.playArea}>
+                    <div className={styles.piles}>
+                        <PlayPile cards={playPileTop} />
+                        <InteractiveCard
+                            onClick={canDraw && !selection.isPickingSuit ? drawCard : undefined}
+                        />
+                    </div>
+                    <div className={styles.effectSlot}>
+                        {effectText && (
+                            <span
+                                key={effectText}
+                                className={styles.effect}
+                                data-my-turn={isMyTurn}
+                            >
+                                {effectText}
+                            </span>
+                        )}
                     </div>
                 </div>
             </div>

@@ -1,30 +1,32 @@
 .interactiveCard {
+    position: relative; /* anchor for the .order badge */
     padding: 0;
     border: none;
     background: none;
     cursor: pointer;
     transition:
-        translate 120ms,
-        scale 50ms,
-        rotate 50ms;
+        translate var(--duration-base),
+        scale var(--duration-fast),
+        rotate var(--duration-fast);
 }
 
 .interactiveCard[aria-disabled='true'] {
     cursor: default;
-    filter: brightness(0.6);
+    filter: brightness(0.75);
 }
 
 .interactiveCard[aria-pressed='true'] {
-    translate: -8px -22px;
+    --card-border-color: var(--color-accent);
+    translate: -0.5rem -1.375rem;
 }
 
 @media (hover: hover) {
     .interactiveCard:not([aria-disabled='true']):hover {
-        translate: -8px -16px;
+        translate: -0.5rem -1rem;
         rotate: 1.5deg;
     }
     .interactiveCard:not([aria-disabled='true'])[aria-pressed='true']:hover {
-        translate: -8px -24px;
+        translate: -0.5rem -1.5rem;
     }
 }
 
@@ -38,13 +40,29 @@
         transform: translateX(0);
     }
     20% {
-        transform: translateX(-4px);
+        transform: translateX(-0.25rem);
     }
     40% {
-        transform: translateX(4px);
+        transform: translateX(0.25rem);
     }
 }
 
 .interactiveCard[data-shaking='true'] {
-    animation: shake 250ms;
+    animation: shake var(--duration-slow);
+}
+
+.order {
+    position: absolute;
+    bottom: var(--card-inset);
+    left: var(--card-inset);
+    display: grid;
+    place-items: center;
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    background-color: var(--color-accent);
+    color: var(--color-bg);
+    font-weight: var(--weight-bold);
+    line-height: 1;
 }
