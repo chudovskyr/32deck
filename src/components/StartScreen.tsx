@@ -53,7 +53,7 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
 
     return (
         <MenuScreenLayout>
-            <label>
+            <label className={styles.field}>
                 your name
                 <input
                     className={styles.input}
@@ -61,13 +61,12 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
                     onChange={(e) => setName(e.target.value)}
                 />
             </label>
-            <hr />
             <Button onClick={handleCreateRoom} disabled={isPending}>
                 create room
             </Button>
-            <p>or</p>
-            <div>
-                <label>
+            <p className={styles.or}>or</p>
+            <div className={styles.joinRow}>
+                <label className={styles.field}>
                     room code
                     <input
                         className={styles.input}

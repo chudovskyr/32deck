@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MIN_PLAYERS } from '../game';
 import type { Result } from '../result';
 import type { RoomView } from '../socketEvents';
 import { Button } from './Button';
 import { MenuScreenLayout } from './MenuScreenLayout';
+import styles from './RoomScreen.module.css';
 
 type Props = {
     room: RoomView;
@@ -15,9 +16,23 @@ export function RoomScreen({ room, onStartGame, onLeave }: Props) {
     const { roomCode, myId, ownerId, players } = room;
     const [error, setError] = useState<string | null>(null);
     const [isPending, setIsPending] = useState(false);
+    const [isCopied, setIsCopied] = useState(false);
+
+    useEffect(() => {
+        if (!isCopied) {
+            return;
+        }
+        const timeoutId = setTimeout(() => setIsCopied(false), 2000);
+        return () => clearTimeout(timeoutId);
+    }, [isCopied]);
 
     const isOwner = myId === ownerId;
     const ownerName = players.find(({ id }) => id === ownerId)?.name;
+
+    async function handleCopy() {
+        await navigator.clipboard.writeText(roomCode);
+        setIsCopied(true);
+    }
 
     async function handleStartGame() {
         setError(null);
@@ -31,21 +46,24 @@ export function RoomScreen({ room, onStartGame, onLeave }: Props) {
 
     return (
         <MenuScreenLayout>
-            <h2>players</h2>
-            <ul>
+            <h2 className={styles.heading}>room code</h2>
+            <div className={styles.codeRow}>
+                <strong className={styles.code}>{roomCode}</strong>
+                <Button onClick={handleCopy}>{isCopied ? 'copied!' : 'copy'}</Button>
+            </div>
+
+            <h2 className={styles.heading}>players</h2>
+            <ul className={styles.players}>
                 {players.map(({ id, name }) => (
                     <li key={id}>
                         {name}
-                        {id === myId && ' (me)'}
-                        {id === ownerId && ' (owner)'}
+                        <span className={styles.tag}>
+                            {id === myId && ' (me)'}
+                            {id === ownerId && ' (owner)'}
+                        </span>
                     </li>
                 ))}
             </ul>
-
-            <div>
-                room code: <strong>{roomCode}</strong>{' '}
-                <Button onClick={() => navigator.clipboard.writeText(roomCode)}>copy</Button>
-            </div>
 
             {isOwner ? (
                 <Button
@@ -55,11 +73,11 @@ export function RoomScreen({ room, onStartGame, onLeave }: Props) {
                     start game
                 </Button>
             ) : (
-                <p>waiting for {ownerName} to start the game</p>
+                <p className={styles.waiting}>waiting for {ownerName} to start the game</p>
             )}
             {error !== null && <p role="alert">error: {error}</p>}
 
-            <Button variant="danger" onClick={onLeave}>
+            <Button variant="danger" className={styles.leave} onClick={onLeave}>
                 leave
             </Button>
         </MenuScreenLayout>

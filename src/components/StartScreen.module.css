@@ -1,0 +1,35 @@
+.input {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1.5px solid var(--color-muted);
+    border-radius: 8px;
+    background-color: var(--color-bg);
+}
+
+.input:focus-visible {
+    outline: none;
+    border-color: var(--color-fg);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.or {
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.joinRow {
+    display: flex;
+    align-items: end;
+    gap: 8px;
+}
+
+.joinRow > .field {
+    flex: 1;
+}

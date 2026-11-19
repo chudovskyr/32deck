@@ -1,0 +1,33 @@
+.heading {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.codeRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.code {
+    font-size: 1.5rem;
+    letter-spacing: 0.2em;
+}
+
+.players {
+    padding: 0;
+    list-style: none;
+}
+
+.tag {
+    color: var(--color-muted);
+}
+
+.waiting {
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.leave {
+    align-self: center;
+}
