@@ -42,6 +42,16 @@ function getPendingHint({ pending, canDraw, canSkip }: PlayerView): string | nul
     return null;
 }
 
+function getEffectText({ pending, playPileTop, currentSuit }: PlayerView): string | null {
+    if (pending) {
+        return `${pending.type} +${pending.count}`;
+    }
+    if (playPileTop.at(-1)?.rank === 'ober') {
+        return `suit: ${currentSuit}`;
+    }
+    return null;
+}
+
 type ActionText = { name?: string; text: string };
 
 function getActionText(playerView: PlayerView): ActionText | null {
@@ -83,12 +93,10 @@ export function PlayerScreen({
         opponents,
         myId,
         playPileTop,
-        currentSuit,
         currentPlayerId,
         playableCardIds,
         canDraw,
         canSkip,
-        pending,
     } = playerView;
 
     const phase = getPhase(playerView);
@@ -103,6 +111,8 @@ export function PlayerScreen({
 
     const actionText = getActionText(playerView);
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;
+    const effectText = getEffectText(playerView);
+
     function drawCard() {
         selection.clearSelection();
         onMove({ playerId: myId, type: 'draw' });
@@ -149,21 +159,28 @@ export function PlayerScreen({
                         ))}
                     </ul>
 
-                    <div className={styles.piles}>
-                        <PlayPile cards={playPileTop} />
-                        <InteractiveCard
-                            onClick={
-                                canDraw && selection.pickingSuitAt === null ? drawCard : undefined
-                            }
-                        />
-                        <span className={`${styles.chip} ${styles.suitChip}`}>
-                            {currentSuit} (suit)
-                        </span>
-                        {pending && (
-                            <span className={`${styles.chip} ${styles.pendingChip}`}>
-                                {pending.type} +{pending.count}
-                            </span>
-                        )}
+                    <div className={styles.playArea}>
+                        <div className={styles.piles}>
+                            <PlayPile cards={playPileTop} />
+                            <InteractiveCard
+                                onClick={
+                                    canDraw && selection.pickingSuitAt === null
+                                        ? drawCard
+                                        : undefined
+                                }
+                            />
+                        </div>
+                        <div className={styles.effectSlot}>
+                            {effectText && (
+                                <span
+                                    key={effectText}
+                                    className={styles.effect}
+                                    data-my-turn={isMyTurn}
+                                >
+                                    {effectText}
+                                </span>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>
