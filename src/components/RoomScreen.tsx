@@ -3,6 +3,7 @@ import { MIN_PLAYERS } from '../game';
 import type { Result } from '../result';
 import type { RoomView } from '../socketEvents';
 import { Button } from './Button';
+import { MenuScreenLayout } from './MenuScreenLayout';
 
 type Props = {
     room: RoomView;
@@ -29,8 +30,7 @@ export function RoomScreen({ room, onStartGame, onLeave }: Props) {
     }
 
     return (
-        <>
-            <h1>32deck</h1>
+        <MenuScreenLayout>
             <h2>players</h2>
             <ul>
                 {players.map(({ id, name }) => (
@@ -62,6 +62,6 @@ export function RoomScreen({ room, onStartGame, onLeave }: Props) {
             <Button variant="danger" onClick={onLeave}>
                 leave
             </Button>
-        </>
+        </MenuScreenLayout>
     );
 }

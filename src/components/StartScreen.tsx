@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { Result } from '../result';
 import type { JoinRoomPayload } from '../socketEvents';
 import { Button } from './Button';
+import { MenuScreenLayout } from './MenuScreenLayout';
+import styles from './StartScreen.module.css';
 
 type Props = {
     onJoinRoom: (payload: JoinRoomPayload) => Promise<Result>;
@@ -50,11 +52,14 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
     }
 
     return (
-        <>
-            <h1>32deck</h1>
+        <MenuScreenLayout>
             <label>
                 your name
-                <input value={name} onChange={(e) => setName(e.target.value)} />
+                <input
+                    className={styles.input}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                />
             </label>
             <hr />
             <Button onClick={handleCreateRoom} disabled={isPending}>
@@ -65,6 +70,7 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
                 <label>
                     room code
                     <input
+                        className={styles.input}
                         value={roomCode}
                         maxLength={6}
                         onChange={(e) => setRoomCode(e.target.value)}
@@ -75,6 +81,6 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
                 </Button>
             </div>
             {error !== null && <p role="alert">error: {error}</p>}
-        </>
+        </MenuScreenLayout>
     );
 }
