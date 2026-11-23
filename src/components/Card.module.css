@@ -31,11 +31,14 @@
 }
 
 .card[data-side='back']::before {
-    background-image: radial-gradient(
-        color-mix(in srgb, var(--color-fg) 15%, transparent) 1.5px,
-        transparent 1.5px
-    );
-    background-size: 12px 12px;
+    --gap: 10px;
+    --stripe-color: color-mix(in srgb, var(--color-fg) 20%, transparent);
+    --stripe: transparent 0 var(--gap), var(--stripe-color) var(--gap) calc(var(--gap) + 1px);
+
+    background-image:
+        repeating-linear-gradient(30deg, var(--stripe)),
+        repeating-linear-gradient(-45deg, var(--stripe)),
+        repeating-linear-gradient(90deg, var(--stripe));
 }
 
 .front {
