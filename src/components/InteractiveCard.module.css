@@ -4,10 +4,19 @@
     border: none;
     background: none;
     cursor: pointer;
-    transition:
-        translate var(--duration-base),
-        scale var(--duration-fast),
-        rotate var(--duration-fast);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .interactiveCard {
+        transition:
+            translate var(--duration-base),
+            scale var(--duration-fast),
+            rotate var(--duration-fast);
+    }
+
+    .interactiveCard[data-shaking='true'] {
+        animation: shake var(--duration-slow);
+    }
 }
 
 .interactiveCard[aria-disabled='true'] {
@@ -53,10 +62,6 @@
     40% {
         transform: translateX(0.25rem);
     }
-}
-
-.interactiveCard[data-shaking='true'] {
-    animation: shake var(--duration-slow);
 }
 
 .label {
