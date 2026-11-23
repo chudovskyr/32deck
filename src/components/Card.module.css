@@ -11,7 +11,7 @@
     background-color: var(--color-bg);
     border-radius: var(--card-radius);
     border: var(--card-border-width) solid var(--card-border-color, var(--color-fg));
-    box-shadow: 4px 4px 4px rgb(0 0 0 / 0.4);
+    transition: border-color var(--duration-base);
 
     /* passed down to every drawing from drawings.svg */
     fill: none;
@@ -31,12 +31,14 @@
 }
 
 .card[data-side='back']::before {
-    --gap: 10px;
+    --stripe-gap: 10px;
     --stripe-color: color-mix(in srgb, var(--color-fg) 20%, transparent);
-    --stripe: transparent 0 var(--gap), var(--stripe-color) var(--gap) calc(var(--gap) + 1px);
+    --stripe:
+        transparent 0 var(--stripe-gap),
+        var(--stripe-color) var(--stripe-gap) calc(var(--stripe-gap) + 1px);
 
     background-image:
-        repeating-linear-gradient(30deg, var(--stripe)),
+        repeating-linear-gradient(45deg, var(--stripe)),
         repeating-linear-gradient(-45deg, var(--stripe)),
         repeating-linear-gradient(90deg, var(--stripe));
 }
@@ -97,7 +99,6 @@
     top: calc(var(--line-gap) + 0.4em);
     left: calc(var(--line-gap) + var(--line-width) / 2); /* centred on the line */
     translate: -50% 0;
-    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;

@@ -3,7 +3,7 @@
     --color-bg: #1d2333;
     --color-muted: color-mix(in srgb, var(--color-fg) 65%, var(--color-bg));
     --color-line: color-mix(in srgb, var(--color-fg) 40%, transparent); /* thin lines on cards */
-    --color-accent: #ceaa1b;
+    --color-accent: #ffa64d;
     --color-danger: #d4584a;
     --color-hearts: #b0493e;
     --color-leaves: #6aa84f;
@@ -41,7 +41,7 @@
     --card-width: clamp(64px, 14dvh, 150px);
     --card-ratio: 5 / 7;
     --card-radius: 0.75rem;
-    --card-border-width: 3.5px;
+    --card-border-width: 3px;
     --card-inset: var(--space-2); /* order badge distance from the card edge */
     --opponent-card-scale: 0.55;
     --opponent-card-width: calc(var(--card-width) * var(--opponent-card-scale));

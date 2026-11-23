@@ -12,21 +12,29 @@
 
 .interactiveCard[aria-disabled='true'] {
     cursor: default;
-    filter: brightness(0.75);
+    filter: brightness(0.7) saturate(0.7);
+}
+
+.interactiveCard:not([aria-disabled='true']) {
+    translate: 0 -0.2rem;
+    rotate: 0.5deg;
 }
 
 .interactiveCard[aria-pressed='true'] {
     --card-border-color: var(--color-accent);
-    translate: -0.5rem -1.375rem;
+    translate: var(--lift-shift, -0.5rem) -1.375rem;
+    rotate: 0deg;
 }
 
 @media (hover: hover) {
     .interactiveCard:not([aria-disabled='true']):hover {
-        translate: -0.5rem -1rem;
-        rotate: 1.5deg;
+        /* the hand turns the sideways shift (--lift-shift) and the tilt off for its last card */
+        translate: var(--lift-shift, -0.5rem) -1rem;
+        /* rotate: var(--hover-tilt, 1.5deg); */
+        rotate: 0deg;
     }
     .interactiveCard:not([aria-disabled='true'])[aria-pressed='true']:hover {
-        translate: -0.5rem -1.5rem;
+        translate: var(--lift-shift, -0.5rem) -1.5rem;
     }
 }
 
@@ -49,6 +57,33 @@
 
 .interactiveCard[data-shaking='true'] {
     animation: shake var(--duration-slow);
+}
+
+.label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    pointer-events: none;
+}
+
+.interactiveCard:has(.label) {
+    rotate: 0deg;
+}
+
+@media (hover: hover) {
+    .interactiveCard:has(.label):hover {
+        --card-border-color: var(--color-accent);
+        translate: 0 -0.4rem;
+        rotate: 0deg;
+    }
 }
 
 .order {

@@ -16,3 +16,8 @@
         (100% - var(--card-width)) / (var(--n) - 1) - var(--card-width)
     );
 }
+
+.cardSlot:last-child {
+    --lift-shift: 0;
+    --hover-tilt: 0deg;
+}

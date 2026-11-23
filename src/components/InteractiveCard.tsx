@@ -7,10 +7,11 @@ type Props = {
     card?: CardType;
     selectedOrder?: number;
     showOrder?: boolean;
+    label?: string;
     onClick?: () => void; // no onClick -> not playable right now
 };
 
-export function InteractiveCard({ card, selectedOrder, showOrder, onClick }: Props) {
+export function InteractiveCard({ card, selectedOrder, showOrder, label, onClick }: Props) {
     const [isShaking, setIsShaking] = useState(false);
 
     const canClick = onClick !== undefined;
@@ -34,6 +35,7 @@ export function InteractiveCard({ card, selectedOrder, showOrder, onClick }: Pro
             onAnimationEnd={() => setIsShaking(false)}
         >
             <Card card={card} />
+            {label && <span className={styles.label}>{label}</span>}
             {isSelected && showOrder && <span className={styles.order}>{selectedOrder}</span>}
         </button>
     );

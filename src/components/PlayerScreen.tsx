@@ -112,6 +112,7 @@ export function PlayerScreen({
     const actionText = getActionText(playerView);
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;
     const effectText = getEffectText(playerView);
+    const canDrawNow = canDraw && !selection.isPickingSuit;
 
     function drawCard() {
         selection.clearSelection();
@@ -162,7 +163,8 @@ export function PlayerScreen({
                     <div className={styles.piles}>
                         <PlayPile cards={playPileTop} />
                         <InteractiveCard
-                            onClick={canDraw && !selection.isPickingSuit ? drawCard : undefined}
+                            label={canDrawNow ? 'draw' : undefined}
+                            onClick={canDrawNow ? drawCard : undefined}
                         />
                     </div>
                     <div className={styles.effectSlot}>
