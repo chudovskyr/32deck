@@ -41,7 +41,7 @@
     --card-width: clamp(64px, 14dvh, 150px);
     --card-ratio: 5 / 7;
     --card-radius: 0.75rem;
-    --card-border-width: 3px;
+    --card-border-width: 3.5px;
     --card-inset: var(--space-2); /* order badge distance from the card edge */
     --opponent-card-scale: 0.55;
     --opponent-card-width: calc(var(--card-width) * var(--opponent-card-scale));
