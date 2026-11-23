@@ -2,8 +2,13 @@
     --color-fg: #c9cdd8;
     --color-bg: #1d2333;
     --color-muted: color-mix(in srgb, var(--color-fg) 65%, var(--color-bg));
+    --color-line: color-mix(in srgb, var(--color-fg) 40%, transparent); /* thin lines on cards */
     --color-accent: #ceaa1b;
     --color-danger: #d4584a;
+    --color-hearts: #b0493e;
+    --color-leaves: #6aa84f;
+    --color-bells: #e18331;
+    --color-acorns: #b3958e;
 
     /* (--space-4 = 1rem = 16px) */
     --space-1: 0.25rem; /* 4 */
@@ -16,6 +21,7 @@
     --space-16: 4rem; /* 64 */
     --space-20: 5rem; /* 80 */
 
+    --text-2xs: 0.625rem; /* the card corner label */
     --text-xs: 0.75rem;
     --text-sm: 0.875rem;
     --text-md: 1rem;
@@ -32,11 +38,11 @@
     --border-width: 1.5px;
 
     /* cards */
-    --card-width: clamp(64px, 14dvh, 110px);
+    --card-width: clamp(64px, 14dvh, 150px);
     --card-ratio: 5 / 7;
-    --card-radius: var(--radius-md);
+    --card-radius: 0.75rem;
     --card-border-width: 3px;
-    --card-inset: var(--space-2); /* rank corner and order badge distance from the card edge */
+    --card-inset: var(--space-2); /* order badge distance from the card edge */
     --opponent-card-scale: 0.55;
     --opponent-card-width: calc(var(--card-width) * var(--opponent-card-scale));
     --opponent-card-radius: calc(var(--card-radius) * var(--opponent-card-scale));
