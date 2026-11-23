@@ -32,7 +32,7 @@
 
 .card[data-side='back']::before {
     --stripe-gap: 10px;
-    --stripe-color: color-mix(in srgb, var(--color-fg) 20%, transparent);
+    --stripe-color: color-mix(in srgb, var(--color-fg) 50%, transparent);
     --stripe:
         transparent 0 var(--stripe-gap),
         var(--stripe-color) var(--stripe-gap) calc(var(--stripe-gap) + 1px);
