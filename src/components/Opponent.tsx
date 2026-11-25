@@ -17,7 +17,19 @@ export function Opponent({ opponent, isOnTurn, isOffline }: Props) {
             <h3 className={styles.name}>
                 {name}
                 {isOffline && ' (offline)'}
-                {isOnTurn && <span className={styles.turn}>on turn</span>}
+                {isOnTurn && (
+                    <span className={styles.turn}>
+                        {[...'on turn'].map((letter, i) => (
+                            <span
+                                key={i}
+                                className={styles.letter}
+                                style={{ '--i': i } as CSSProperties}
+                            >
+                                {letter}
+                            </span>
+                        ))}
+                    </span>
+                )}
             </h3>
             <div className={styles.cards} style={{ '--n': cardCount } as CSSProperties}>
                 {Array.from({ length: cardCount }, (_, i) => (
