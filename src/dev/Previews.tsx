@@ -263,6 +263,8 @@ const STATES: Record<string, ReactNode> = {
     }),
 };
 
+const LINK_STYLE = { color: 'var(--color-accent)' };
+
 export default function Previews() {
     const only = new URLSearchParams(location.search).get('preview');
     const names = only ? [only] : Object.keys(STATES);
@@ -270,9 +272,11 @@ export default function Previews() {
     return (
         <>
             <nav>
-                <a href="?preview">all</a>
+                <a href="?preview" style={LINK_STYLE}>
+                    all
+                </a>
                 {Object.keys(STATES).map((name) => (
-                    <a key={name} href={`?preview=${name}`}>
+                    <a key={name} href={`?preview=${name}`} style={LINK_STYLE}>
                         {' · '}
                         {name}
                     </a>
