@@ -1,7 +1,6 @@
 import type { Card as CardType } from '../deck';
 import type { CardSelection } from '../hooks/useCardSelection';
 import { InteractiveCard } from './InteractiveCard';
-import { SuitPicker } from './SuitPicker';
 import styles from './Hand.module.css';
 import type { CSSProperties } from 'react';
 
@@ -19,22 +18,14 @@ export function Hand({ cards, selection }: Props) {
                     <li key={card.id} className={styles.cardSlot}>
                         <InteractiveCard
                             card={card}
-                            isSelected={selectedIndex !== -1}
+                            selectedOrder={selectedIndex !== -1 ? selectedIndex + 1 : undefined}
+                            showOrder={selection.selectedCardsIds.length > 1}
                             onClick={
                                 selection.canBeClicked(card)
                                     ? () => selection.handleCardClick(card)
                                     : undefined
                             }
                         />
-                        {selectedIndex !== -1 && selection.pickingSuitAt !== 'card' && (
-                            <span>(Selected {selectedIndex + 1})</span>
-                        )}
-                        {selection.pickingSuitAt === 'card' && selectedIndex === 0 && (
-                            <SuitPicker
-                                onPick={selection.pickSuit}
-                                onCancel={selection.clearSelection}
-                            />
-                        )}
                     </li>
                 );
             })}

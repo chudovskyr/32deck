@@ -1,45 +1,131 @@
 .card {
+    /* the thin line inside the card edge */
+    --line-gap: calc(var(--card-width) * 0.077);
+    --line-width: 1px;
+    --inside-line: calc(var(--line-gap) + var(--line-width));
+
+    position: relative;
     display: block;
     width: var(--card-width);
     aspect-ratio: var(--card-ratio);
     background-color: var(--color-bg);
     border-radius: var(--card-radius);
-    border: var(--card-border-width, 3px) solid var(--color-fg);
-    box-shadow: 4px 4px 4px rgb(0 0 0 / 0.4);
-    position: relative;
+    border: var(--card-border-width) solid var(--card-border-color, var(--color-fg));
+    transition: border-color var(--duration-base);
+
+    /* passed down to every drawing from drawings.svg */
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-.card[data-face='down']::before {
+.card[data-side='back']::before,
+.front::before {
     content: '';
     position: absolute;
-    inset: 5.4% 7.7%;
-    border: 1px solid color-mix(in srgb, var(--color-fg) 40%, transparent);
-    border-radius: calc(var(--card-radius) - 4px);
-    background-image: radial-gradient(
-        color-mix(in srgb, var(--color-fg) 15%, transparent) 1.5px,
-        transparent 1.5px
-    );
-    background-size: 12px 12px;
+    inset: var(--line-gap);
+    border: var(--line-width) solid var(--color-line);
+    border-radius: calc(var(--card-radius) - var(--radius-sm));
+    pointer-events: none;
 }
 
-.corner {
+.card[data-side='back']::before {
+    --stripe-gap: 10px;
+    --stripe-color: color-mix(in srgb, var(--color-fg) 50%, transparent);
+    --stripe:
+        transparent 0 var(--stripe-gap),
+        var(--stripe-color) var(--stripe-gap) calc(var(--stripe-gap) + 1px);
+
+    background-image:
+        repeating-linear-gradient(45deg, var(--stripe)),
+        repeating-linear-gradient(-45deg, var(--stripe)),
+        repeating-linear-gradient(90deg, var(--stripe));
+}
+
+.front {
     position: absolute;
-    top: 6px;
-    left: 8px;
+    inset: 0;
     display: flex;
-    gap: 4px;
-    font-weight: 700;
+    flex-direction: column;
+}
+
+.half {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    /* no bottom padding: the bottom of a half is the divider */
+    padding: var(--inside-line) var(--inside-line) 0;
+}
+
+.half[data-upside-down='true'] {
+    rotate: 180deg;
+}
+
+.divider {
+    position: absolute;
+    top: 50%;
+    inset-inline: var(--line-gap);
+    border-top: var(--line-width) solid var(--color-line);
+}
+
+.artwork {
+    width: 100%;
+    height: 100%;
+}
+
+.figure {
+    stroke-width: 2; /* in drawing box units, so it grows with the card */
+}
+
+.figure[href='#king'] {
+    stroke-linejoin: miter; /* keeps sharp crown spikes */
+}
+
+.suit {
+    fill: var(--color-bg); /* hides the suit below it */
+    stroke-width: calc(var(--card-width) * 0.015);
+}
+
+.numeral {
+    fill: currentColor;
+    stroke: none;
+    font-weight: var(--weight-bold);
+}
+
+.cornerLabel {
+    position: absolute;
+    top: calc(var(--line-gap) + 0.4em);
+    left: calc(var(--line-gap) + var(--line-width) / 2); /* centred on the line */
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2em;
+    padding: 0.2em 0;
+    background-color: var(--color-bg); /* hides the line behind it */
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+}
+
+.cornerSuit {
+    width: 1em;
+    overflow: visible;
+    stroke-width: 1.5px;
 }
 
 .name {
     position: absolute;
     bottom: 100%;
     left: 50%;
-    translate: -50% -8px;
+    translate: -50% calc(var(--space-2) * -1);
     white-space: nowrap;
+    color: var(--color-fg);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 120ms;
+    transition: opacity var(--duration-base);
 }
 
 .card:hover .name {

@@ -1,70 +1,131 @@
+.screen {
+    height: 100dvh;
+    display: grid;
+    grid-template-rows:
+        calc(var(--control-height) + 2 * var(--space-2)) /* header (button plus padding) */
+        1fr /* table */
+        7rem /* results, buttons, turn text */
+        auto /* hand (sizes itself) */;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-2) var(--space-4);
+}
+
+.gameInfo {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+}
+
+.gameInfo > * + *::before {
+    content: '·';
+    margin-inline: 0.5em;
+}
+
+.actionArea {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+}
+
+.actionText[data-my-turn='true'] {
+    color: var(--color-accent);
+}
+
+.actionName {
+    font-weight: var(--weight-bold);
+}
+
 .table {
     position: relative;
-    display: grid;
-    place-items: center;
-    width: min(100%, 800px);
-    aspect-ratio: 2 / 1;
-    margin: 80px auto;
-    border: 3px solid var(--color-fg);
-    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    margin: var(--space-20) var(--space-16) var(--space-6);
+    border: var(--border-width) solid color-mix(in srgb, var(--color-fg) 25%, transparent);
+    border-radius: var(--radius-pill);
 }
 
 .seats {
     display: contents;
-    list-style: none;
 }
 
 .seat {
     position: absolute;
     left: calc(50% + cos(var(--angle)) * 50%);
-    top: calc(50% + sin(var(--angle)) * 50%);
-    translate: -50% -50%;
+    top: calc(50% + sin(var(--angle)) * 55%);
+    /* horizontally the seat hangs inwards so it never leaves the table:
+       left side (cos = -1) → 0%, top (cos = 0) → -50%, right side (cos = 1) → -100% */
+    translate: calc(-50% - cos(var(--angle)) * 50%) -50%;
+    width: max-content;
 }
 
 .piles {
-    position: relative;
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: var(--space-6);
 }
 
-.chip {
-    border-radius: 999px;
+.playArea {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.effectSlot {
+    height: var(--control-height);
+}
+
+.effect {
+    --pop-duration: 300ms;
+    --pop-easing: cubic-bezier(0.3, 1.6, 0.6, 1);
+    --loop-duration: 1300ms;
+
+    display: block;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
     background-color: var(--color-fg);
     color: var(--color-bg);
-    font-weight: 700;
-    padding: 4px 12px;
-    text-align: center;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    white-space: nowrap;
 }
 
-.turnChip {
-    position: absolute;
-    left: calc(50% + cos(var(--angle)) * 26%);
-    top: calc(50% + sin(var(--angle)) * 26%);
-    translate: -50% -50%;
+.effect[data-my-turn='true'] {
+    background-color: var(--color-accent);
 }
 
-.suitChip {
-    position: absolute;
-    right: calc(100% + 24px);
-    top: 50%;
-    translate: 0 -50%;
+@media (prefers-reduced-motion: no-preference) {
+    .effect {
+        animation: pop-in var(--pop-duration) var(--pop-easing);
+    }
+
+    .effect[data-my-turn='true'] {
+        animation:
+            pop-in var(--pop-duration) var(--pop-easing),
+            ping var(--loop-duration) ease-in-out var(--pop-duration) infinite;
+    }
 }
 
-.pendingChip {
-    position: absolute;
-    left: calc(100% + 24px);
-    top: 50%;
-    translate: 0 -50%;
+@keyframes pop-in {
+    from {
+        scale: 0.4;
+        opacity: 0;
+    }
 }
 
-.hints {
-    display: flex;
-    justify-content: center;
-    list-style: none;
-    padding: 0;
-    gap: 16px;
-    min-height: 24px;
-    margin: 12px 0;
-    font-style: italic;
+@keyframes ping {
+    from {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 55%, transparent);
+    }
+    to {
+        box-shadow: 0 0 0 12px transparent;
+    }
 }

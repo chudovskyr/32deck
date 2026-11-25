@@ -1,0 +1,32 @@
+.heading {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+}
+
+.codeRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.codeRow > button {
+    min-width: 5rem;
+}
+
+.code {
+    font-size: var(--text-lg);
+    letter-spacing: 0.1em;
+}
+
+.tag {
+    color: var(--color-muted);
+}
+
+.waiting {
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.leave {
+    align-self: center;
+}

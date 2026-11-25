@@ -1,38 +1,26 @@
 .suitPicker {
     position: absolute;
     z-index: 1;
-    top: var(--suit-picker-top, 50%);
-    left: var(--suit-picker-left, 50%);
+    top: 50%;
+    left: 50%;
     translate: -50% -50%;
     display: grid;
-    grid-template-columns: 80px 80px;
-    grid-auto-rows: 44px;
-    gap: 40px 48px;
+    grid-template-columns: 5rem 5rem;
+    grid-auto-rows: 2.75rem;
+    gap: var(--space-12);
 }
 
-.suit {
-    padding: 8px;
-    border: 2px solid var(--color-fg);
-    border-radius: 8px;
-    background-color: var(--color-fg);
-    color: var(--color-bg);
-    font-size: 0.875rem;
-    font-weight: 700;
-    cursor: pointer;
+.suitPicker .suit,
+.suitPicker .cancel {
+    background-color: var(--color-bg);
 }
 
-@media (hover: hover) {
-    .suit:hover {
-        background-color: var(--color-bg);
-        color: var(--color-fg);
-    }
-}
-.cancel {
+.suitPicker .cancel {
     position: absolute;
-    bottom: 8px;
+    bottom: var(--space-2);
     left: 50%;
     translate: -50% 0;
-    width: 28px;
-    height: 28px;
+    width: 1.75rem;
+    min-height: 1.75rem;
     padding: 0;
 }

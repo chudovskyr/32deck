@@ -7,7 +7,7 @@ import {
     type GameState,
     type Move,
 } from '../game';
-import { PlayerScreen } from './PlayerScreen';
+import { PlayerScreen } from '../components/PlayerScreen';
 
 const PLAYERS = [
     { id: 'a', name: 'A' },
@@ -22,7 +22,7 @@ function createLocalGame(): GameState {
     return result.game;
 }
 
-export function LocalGame() {
+export default function LocalGame() {
     const [gameState, setGameState] = useState(createLocalGame);
 
     function handleMove(move: Move) {

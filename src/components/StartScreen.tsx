@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import type { Result } from '../result';
 import type { JoinRoomPayload } from '../socketEvents';
+import { Button } from './Button';
+import { MenuScreenLayout } from './MenuScreenLayout';
+import styles from './StartScreen.module.css';
 
 type Props = {
     onJoinRoom: (payload: JoinRoomPayload) => Promise<Result>;
@@ -49,30 +52,34 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
     }
 
     return (
-        <>
-            <label>
+        <MenuScreenLayout>
+            <label className={styles.field}>
                 your name
-                <input value={name} onChange={(e) => setName(e.target.value)} />
+                <input
+                    className={styles.input}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                />
             </label>
-            <hr />
-            <button onClick={handleCreateRoom} disabled={isPending}>
+            <Button onClick={handleCreateRoom} disabled={isPending}>
                 create room
-            </button>
-            <p>or</p>
-            <div>
-                <label>
+            </Button>
+            <p className={styles.or}>or</p>
+            <div className={styles.joinRow}>
+                <label className={styles.field}>
                     room code
                     <input
+                        className={styles.input}
                         value={roomCode}
                         maxLength={6}
                         onChange={(e) => setRoomCode(e.target.value)}
                     />
                 </label>
-                <button onClick={handleJoinRoom} disabled={isPending || roomCode.length === 0}>
+                <Button onClick={handleJoinRoom} disabled={isPending || roomCode.length === 0}>
                     join room
-                </button>
+                </Button>
             </div>
             {error !== null && <p role="alert">error: {error}</p>}
-        </>
+        </MenuScreenLayout>
     );
 }

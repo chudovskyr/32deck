@@ -1,12 +1,62 @@
+.name {
+    position: relative;
+    width: fit-content;
+    margin-inline: auto;
+}
+
+.turn {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + var(--space-2));
+    translate: 0 -50%;
+    padding: var(--space-1) var(--space-2);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.letter {
+    display: inline-block;
+    white-space: pre; /* keeps the space letter from shrinking to nothing */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .letter {
+        animation: wave 1.2s ease-in-out infinite;
+        animation-delay: calc(var(--i) * 50ms);
+    }
+}
+
+@keyframes wave {
+    0%,
+    30%,
+    100% {
+        translate: 0 0;
+    }
+    15% {
+        translate: 0 -0.2em;
+    }
+}
+
 .cards {
-    --card-width: 65px;
+    --card-width: var(--opponent-card-width);
     --card-border-width: 1px;
+    --card-radius: var(--opponent-card-radius);
     display: flex;
     justify-content: center;
+    width: calc(var(--card-width) * 4);
+    margin-inline: auto;
 }
 
 .cards > * + * {
-    margin-left: -35px;
+    margin-left: min(
+        var(--card-width) * var(--opponent-overlap) * -1,
+        (100% - var(--card-width)) / (var(--n) - 1) - var(--card-width)
+    );
 }
 
 .count {
