@@ -4,23 +4,36 @@ import type { JoinRoomPayload, OnlineState } from '../socketEvents';
 import type { Move } from '../game';
 import type { Result } from '../result';
 
+export type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'replaced';
+
 export function useOnlineGame() {
     const [state, setState] = useState<OnlineState | null>(null);
-
-    const [isReplaced, setIsReplaced] = useState(false);
+    const [status, setStatus] = useState<ConnectionStatus>('connecting');
 
     useEffect(() => {
         function handleConnectionReplaced() {
-            setIsReplaced(true);
+            setStatus('replaced');
+        }
+
+        function handleConnect() {
+            setStatus('connected');
+        }
+
+        function handleDisconnect() {
+            setStatus((s) => (s === 'replaced' ? 'replaced' : 'reconnecting'));
         }
 
         socket.on('stateUpdated', setState);
         socket.on('connectionReplaced', handleConnectionReplaced);
+        socket.on('connect', handleConnect);
+        socket.on('disconnect', handleDisconnect);
         socket.connect();
 
         return () => {
             socket.off('stateUpdated', setState);
             socket.off('connectionReplaced', handleConnectionReplaced);
+            socket.off('connect', handleConnect);
+            socket.off('disconnect', handleDisconnect);
             socket.disconnect();
         };
     }, []);
@@ -67,7 +80,7 @@ export function useOnlineGame() {
     return {
         room: state?.room ?? null,
         game: state?.game ?? null,
-        isReplaced,
+        status,
         createRoom,
         joinRoom,
         startGame,

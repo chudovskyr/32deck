@@ -1,0 +1,68 @@
+.notification {
+    --slide-duration: var(--duration-slow);
+    --hide-delay: 700ms; /* time to read "connected" */
+    --off-screen: calc(100% + var(--space-4));
+
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-20);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 13rem; /* same for every message */
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-fg);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+    animation: slide-in var(--slide-duration) ease-out;
+}
+
+.notification[data-connected='true'] {
+    border-color: var(--color-accent);
+    font-weight: var(--weight-bold);
+    animation: slide-out var(--slide-duration) ease-in var(--hide-delay) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notification {
+        --slide-duration: 0s;
+    }
+}
+
+@keyframes slide-in {
+    from {
+        translate: var(--off-screen) 0;
+    }
+}
+
+@keyframes slide-out {
+    to {
+        translate: var(--off-screen) 0;
+        visibility: hidden;
+    }
+}
+
+.spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid color-mix(in srgb, var(--color-fg) 30%, transparent);
+    border-top-color: var(--color-fg);
+    border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .spinner {
+        animation: spin 800ms linear infinite;
+    }
+}
+
+@keyframes spin {
+    to {
+        rotate: 1turn;
+    }
+}

@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import type { Move } from '../game';
 import { useOnlineGame } from '../hooks/useOnlineGame';
+import { ConnectionBanner } from './ConnectionBanner';
 import { PlayerScreen } from './PlayerScreen';
 import { RoomScreen } from './RoomScreen';
 import { StartScreen } from './StartScreen';
@@ -9,7 +10,7 @@ export function OnlineGame() {
     const {
         room,
         game,
-        isReplaced,
+        status,
         createRoom,
         joinRoom,
         startGame,
@@ -54,29 +55,39 @@ export function OnlineGame() {
         }
     }
 
-    if (isReplaced) {
-        return <p>new tab was opened</p>;
-    }
-    if (!room) {
-        return <StartScreen onCreateRoom={createRoom} onJoinRoom={joinRoom} />;
-    }
-    if (!game) {
-        return <RoomScreen room={room} onStartGame={startGame} onLeave={handleLeave} />;
+    function getScreen() {
+        if (!room) {
+            return <StartScreen onCreateRoom={createRoom} onJoinRoom={joinRoom} />;
+        }
+        if (!game) {
+            return <RoomScreen room={room} onStartGame={startGame} onLeave={handleLeave} />;
+        }
+
+        const offlinePlayerIds = room.players
+            .filter((player) => !player.online)
+            .map((player) => player.id);
+
+        return (
+            <PlayerScreen
+                playerView={game}
+                roomCode={room.roomCode}
+                offlinePlayerIds={offlinePlayerIds}
+                onMove={handleMove}
+                onNextRound={handleNextRound}
+                onPlayAgain={handlePlayAgain}
+                onLeave={handleLeave}
+            />
+        );
     }
 
-    const offlinePlayerIds = room.players
-        .filter((player) => !player.online)
-        .map((player) => player.id);
+    if (status === 'replaced') {
+        return <p>this game is open in another tab</p>;
+    }
 
     return (
-        <PlayerScreen
-            playerView={game}
-            roomCode={room.roomCode}
-            offlinePlayerIds={offlinePlayerIds}
-            onMove={handleMove}
-            onNextRound={handleNextRound}
-            onPlayAgain={handlePlayAgain}
-            onLeave={handleLeave}
-        />
+        <>
+            <ConnectionBanner status={status} />
+            {getScreen()}
+        </>
     );
 }
