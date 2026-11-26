@@ -79,7 +79,11 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
                     join room
                 </Button>
             </div>
-            {error !== null && <p role="alert">error: {error}</p>}
+            {error !== null && (
+                <p role="alert" className={styles.error}>
+                    {error}
+                </p>
+            )}
         </MenuScreenLayout>
     );
 }

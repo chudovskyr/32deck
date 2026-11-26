@@ -75,7 +75,11 @@ export function RoomScreen({ room, onStartGame, onLeave }: Props) {
             ) : (
                 <p className={styles.waiting}>waiting for {ownerName} to start the game</p>
             )}
-            {error !== null && <p role="alert">error: {error}</p>}
+            {error !== null && (
+                <p role="alert" className={styles.error}>
+                    {error}
+                </p>
+            )}
 
             <Button variant="danger" className={styles.leave} onClick={onLeave}>
                 leave

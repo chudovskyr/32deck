@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import type { Move } from '../game';
 import { useOnlineGame } from '../hooks/useOnlineGame';
 import { PlayerScreen } from './PlayerScreen';
@@ -22,6 +23,7 @@ export function OnlineGame() {
         const result = await makeMove(move);
         if (!result.ok) {
             console.warn(result.error);
+            toast.error(result.error);
         }
     }
 
@@ -29,6 +31,7 @@ export function OnlineGame() {
         const result = await startNextRound();
         if (!result.ok) {
             console.warn(result.error);
+            toast.error(result.error);
         }
     }
 
@@ -36,6 +39,7 @@ export function OnlineGame() {
         const result = await returnToRoom();
         if (!result.ok) {
             console.warn(result.error);
+            toast.error(result.error);
         }
     }
 
@@ -46,6 +50,7 @@ export function OnlineGame() {
         const result = await leaveRoom();
         if (!result.ok) {
             console.warn(result.error);
+            toast.error(result.error);
         }
     }
 
