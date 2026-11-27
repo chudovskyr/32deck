@@ -1,3 +1,4 @@
+import { useTransition } from 'react';
 import { toast } from 'sonner';
 import type { Move } from '../game';
 import { useOnlineGame } from '../hooks/useOnlineGame';
@@ -7,6 +8,8 @@ import { RoomScreen } from './RoomScreen';
 import { StartScreen } from './StartScreen';
 
 export function OnlineGame() {
+    const [isPending, startTransition] = useTransition();
+
     const {
         room,
         game,
@@ -20,39 +23,47 @@ export function OnlineGame() {
         leaveRoom,
     } = useOnlineGame();
 
-    async function handleMove(move: Move) {
-        const result = await makeMove(move);
-        if (!result.ok) {
-            console.warn(result.error);
-            toast.error(result.error);
-        }
+    function handleMove(move: Move) {
+        startTransition(async () => {
+            const result = await makeMove(move);
+            if (!result.ok) {
+                console.warn(result.error);
+                toast.error(result.error);
+            }
+        });
     }
 
-    async function handleNextRound() {
-        const result = await startNextRound();
-        if (!result.ok) {
-            console.warn(result.error);
-            toast.error(result.error);
-        }
+    function handleNextRound() {
+        startTransition(async () => {
+            const result = await startNextRound();
+            if (!result.ok) {
+                console.warn(result.error);
+                toast.error(result.error);
+            }
+        });
     }
 
-    async function handlePlayAgain() {
-        const result = await returnToRoom();
-        if (!result.ok) {
-            console.warn(result.error);
-            toast.error(result.error);
-        }
+    function handlePlayAgain() {
+        startTransition(async () => {
+            const result = await returnToRoom();
+            if (!result.ok) {
+                console.warn(result.error);
+                toast.error(result.error);
+            }
+        });
     }
 
-    async function handleLeave() {
+    function handleLeave() {
         if (game && !window.confirm('Leave the game?')) {
             return;
         }
-        const result = await leaveRoom();
-        if (!result.ok) {
-            console.warn(result.error);
-            toast.error(result.error);
-        }
+        startTransition(async () => {
+            const result = await leaveRoom();
+            if (!result.ok) {
+                console.warn(result.error);
+                toast.error(result.error);
+            }
+        });
     }
 
     function getScreen() {
@@ -60,7 +71,14 @@ export function OnlineGame() {
             return <StartScreen onCreateRoom={createRoom} onJoinRoom={joinRoom} />;
         }
         if (!game) {
-            return <RoomScreen room={room} onStartGame={startGame} onLeave={handleLeave} />;
+            return (
+                <RoomScreen
+                    room={room}
+                    onStartGame={startGame}
+                    onLeave={handleLeave}
+                    isLeaving={isPending}
+                />
+            );
         }
 
         const offlinePlayerIds = room.players
@@ -72,6 +90,7 @@ export function OnlineGame() {
                 playerView={game}
                 roomCode={room.roomCode}
                 offlinePlayerIds={offlinePlayerIds}
+                isPending={isPending}
                 onMove={handleMove}
                 onNextRound={handleNextRound}
                 onPlayAgain={handlePlayAgain}
