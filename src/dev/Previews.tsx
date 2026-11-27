@@ -7,6 +7,7 @@ import { Card as CardView } from '../components/Card';
 import { PlayerScreen } from '../components/PlayerScreen';
 import { RoomScreen } from '../components/RoomScreen';
 import { StartScreen } from '../components/StartScreen';
+import { toast } from 'sonner';
 
 // dev-only page: every screen in fixed states, no server
 // ?preview shows all of them, ?preview=<name> shows one
@@ -58,6 +59,7 @@ const PLAYER_A = { id: 'a', name: 'Player A', online: true };
 
 const ok = async (): Promise<Result> => ({ ok: true });
 const noop = () => {};
+const showError = () => toast.error('some error message');
 
 function room(overrides: Partial<RoomView> = {}) {
     const roomView = {
@@ -81,7 +83,7 @@ function game({ offlinePlayerIds = [], ...overrides }: GameOptions = {}) {
             onMove={(move) => console.log('move', move)}
             onNextRound={noop}
             onPlayAgain={noop}
-            onLeave={noop}
+            onLeave={showError}
         />
     );
 }

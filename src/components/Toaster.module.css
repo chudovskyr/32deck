@@ -1,0 +1,38 @@
+.toast {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-danger);
+    border-radius: var(--radius-md);
+    background-color: color-mix(in srgb, var(--color-danger) 22%, var(--color-bg));
+    color: var(--color-fg);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .toast {
+        animation: shake var(--duration-slow) 300ms;
+    }
+}
+
+/* same as the card shake, keyframes are scoped per CSS module */
+@keyframes shake {
+    0%,
+    100% {
+        translate: 0;
+    }
+    20% {
+        translate: -0.25rem;
+    }
+    40% {
+        translate: 0.25rem;
+    }
+}
+
+.icon {
+    color: var(--color-danger);
+}

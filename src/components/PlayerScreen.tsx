@@ -73,6 +73,7 @@ type Props = {
     playerView: PlayerView;
     roomCode?: string; // online game only
     offlinePlayerIds?: string[]; // online game only
+    isPending?: boolean; // online game only, a move is waiting for the server
     onMove: (move: Move) => void;
     onNextRound: () => void;
     onPlayAgain: () => void;
@@ -83,6 +84,7 @@ export function PlayerScreen({
     playerView,
     roomCode,
     offlinePlayerIds = [],
+    isPending = false,
     onMove,
     onNextRound,
     onPlayAgain,
@@ -112,7 +114,7 @@ export function PlayerScreen({
     const actionText = getActionText(playerView);
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;
     const effectText = getEffectText(playerView);
-    const canDrawNow = canDraw && !selection.isPickingSuit;
+    const canDrawNow = canDraw && !selection.isPickingSuit && !isPending;
 
     function drawCard() {
         selection.clearSelection();
@@ -132,7 +134,7 @@ export function PlayerScreen({
                     <span>round X</span>
                 </p>
                 {onLeave && (
-                    <Button variant="danger" onClick={onLeave}>
+                    <Button variant="danger" onClick={onLeave} disabled={isPending}>
                         leave
                     </Button>
                 )}
@@ -192,6 +194,7 @@ export function PlayerScreen({
                 )}
                 <ButtonBar
                     selection={selection}
+                    isPending={isPending}
                     onSkip={canSkip ? skipTurn : undefined}
                     onNextRound={phase === 'roundOver' ? onNextRound : undefined}
                     onPlayAgain={phase === 'gameOver' ? onPlayAgain : undefined}

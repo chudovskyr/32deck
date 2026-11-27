@@ -10,9 +10,10 @@ type Props = {
     room: RoomView;
     onStartGame: () => Promise<Result>;
     onLeave: () => void;
+    isLeaving?: boolean;
 };
 
-export function RoomScreen({ room, onStartGame, onLeave }: Props) {
+export function RoomScreen({ room, onStartGame, onLeave, isLeaving = false }: Props) {
     const { roomCode, myId, ownerId, players } = room;
     const [error, setError] = useState<string | null>(null);
     const [isPending, setIsPending] = useState(false);
@@ -75,9 +76,18 @@ export function RoomScreen({ room, onStartGame, onLeave }: Props) {
             ) : (
                 <p className={styles.waiting}>waiting for {ownerName} to start the game</p>
             )}
-            {error !== null && <p role="alert">error: {error}</p>}
+            {error !== null && (
+                <p role="alert" className={styles.error}>
+                    {error}
+                </p>
+            )}
 
-            <Button variant="danger" className={styles.leave} onClick={onLeave}>
+            <Button
+                variant="danger"
+                className={styles.leave}
+                onClick={onLeave}
+                disabled={isLeaving}
+            >
                 leave
             </Button>
         </MenuScreenLayout>

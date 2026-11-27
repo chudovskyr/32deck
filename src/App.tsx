@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { OnlineGame } from './components/OnlineGame';
 import Drawings from './assets/drawings.svg?react';
+import { Toaster } from './components/Toaster';
 
 // dev-only screens
 const Previews = lazy(() => import('./dev/Previews'));
@@ -24,6 +25,7 @@ export function App() {
         <>
             {/* all card drawings in one file, cards use them with <use href="#id" /> */}
             <Drawings width={0} height={0} style={{ position: 'absolute' }} aria-hidden="true" />
+            <Toaster />
             <main>
                 <Suspense fallback={<p>wait...</p>}>{getScreen()}</Suspense>
             </main>

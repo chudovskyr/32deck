@@ -2,13 +2,18 @@ import { SUITS, type Suit } from '../deck';
 import { Button } from './Button';
 import styles from './SuitPicker.module.css';
 
-type Props = { onPick: (suit: Suit) => void; onCancel: () => void };
+type Props = { onPick: (suit: Suit) => void; onCancel: () => void; disabled?: boolean };
 
-export function SuitPicker({ onPick, onCancel }: Props) {
+export function SuitPicker({ onPick, onCancel, disabled }: Props) {
     return (
         <div className={styles.suitPicker}>
             {SUITS.map((suit) => (
-                <Button key={suit} className={styles.suit} onClick={() => onPick(suit)}>
+                <Button
+                    key={suit}
+                    className={styles.suit}
+                    onClick={() => onPick(suit)}
+                    disabled={disabled}
+                >
                     {suit}
                 </Button>
             ))}

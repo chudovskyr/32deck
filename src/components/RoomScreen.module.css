@@ -30,3 +30,9 @@
 .leave {
     align-self: center;
 }
+
+.error {
+    color: var(--color-danger);
+    font-size: var(--text-sm);
+    text-align: center;
+}

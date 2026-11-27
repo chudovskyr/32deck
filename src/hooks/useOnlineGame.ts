@@ -2,60 +2,85 @@ import { useEffect, useState } from 'react';
 import { socket } from '../socket';
 import type { JoinRoomPayload, OnlineState } from '../socketEvents';
 import type { Move } from '../game';
+import type { Result } from '../result';
+
+export type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'replaced';
 
 export function useOnlineGame() {
     const [state, setState] = useState<OnlineState | null>(null);
-
-    const [isReplaced, setIsReplaced] = useState(false);
+    const [status, setStatus] = useState<ConnectionStatus>('connecting');
 
     useEffect(() => {
         function handleConnectionReplaced() {
-            setIsReplaced(true);
+            setStatus('replaced');
+        }
+
+        function handleConnect() {
+            setStatus('connected');
+        }
+
+        function handleDisconnect() {
+            setStatus((s) => (s === 'replaced' ? 'replaced' : 'reconnecting'));
         }
 
         socket.on('stateUpdated', setState);
         socket.on('connectionReplaced', handleConnectionReplaced);
+        socket.on('connect', handleConnect);
+        socket.on('disconnect', handleDisconnect);
         socket.connect();
 
         return () => {
             socket.off('stateUpdated', setState);
             socket.off('connectionReplaced', handleConnectionReplaced);
+            socket.off('connect', handleConnect);
+            socket.off('disconnect', handleDisconnect);
             socket.disconnect();
         };
     }, []);
 
+    async function timeoutEmit(emit: (s: typeof socket) => Promise<Result>): Promise<Result> {
+        if (!socket.connected) {
+            return { ok: false, error: 'not connected to the server' };
+        }
+        try {
+            return await emit(socket.timeout(5000));
+        } catch {
+            return { ok: false, error: 'server is not responding' };
+        }
+    }
+
     function createRoom(ownerName: string) {
-        return socket.emitWithAck('createRoom', ownerName);
+        return timeoutEmit((s) => s.emitWithAck('createRoom', ownerName));
     }
 
     function joinRoom(payload: JoinRoomPayload) {
-        return socket.emitWithAck('joinRoom', payload);
+        return timeoutEmit((s) => s.emitWithAck('joinRoom', payload));
     }
 
     function startGame() {
-        return socket.emitWithAck('startGame');
+        return timeoutEmit((s) => s.emitWithAck('startGame'));
     }
 
     function makeMove(move: Move) {
-        return socket.emitWithAck('move', move);
+        return timeoutEmit((s) => s.emitWithAck('move', move));
     }
 
     function startNextRound() {
-        return socket.emitWithAck('startNextRound');
+        return timeoutEmit((s) => s.emitWithAck('startNextRound'));
     }
 
     function returnToRoom() {
-        return socket.emitWithAck('returnToRoom');
+        return timeoutEmit((s) => s.emitWithAck('returnToRoom'));
     }
 
     function leaveRoom() {
-        return socket.emitWithAck('leaveRoom');
+        return timeoutEmit((s) => s.emitWithAck('leaveRoom'));
     }
 
     return {
         room: state?.room ?? null,
         game: state?.game ?? null,
-        isReplaced,
+        status,
         createRoom,
         joinRoom,
         startGame,
