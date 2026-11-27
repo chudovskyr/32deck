@@ -280,11 +280,12 @@ export function removePlayer(state: RoundState, playerId: string): RoundState {
 
     const isTheirTurn = playersOrder[currentPlayerIndex] === playerId;
     const nextPlayerId = playersOrder[isTheirTurn ? getNextPlayerIndex(state) : currentPlayerIndex];
+    const isRoundOver = findLoserId(round) !== null;
     return {
         ...round,
         currentPlayerIndex: round.playersOrder.indexOf(nextPlayerId),
-        // if they were the last opponent with cards, the round ends now
-        loserId: findLoserId(round),
+        // leaving ended the round, so the leaver loses
+        loserId: isRoundOver ? playerId : null,
     };
 }
 

@@ -89,8 +89,8 @@ export function removePlayer(game: GameState, playerId: string): GameState {
     const players = game.players.filter(({ id }) => id !== playerId);
 
     const round = removeRoundPlayer(game.round, playerId);
-    // the loser is kept even if they left, leaving can also end the round
-    return { players, round, loser: game.loser ?? findLoser(players, round) };
+    // the loser is kept even if they left, if leaving ends the round, the leaver loses
+    return { players, round, loser: game.loser ?? findLoser(game.players, round) };
 }
 
 export function getPlayerView(game: GameState, playerId: string): PlayerView {

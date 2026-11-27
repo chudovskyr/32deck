@@ -1142,13 +1142,13 @@ describe('removePlayer', () => {
         expect(round.drawPile).toHaveLength(1);
     });
 
-    test('ends the round when only one player with cards is left', () => {
+    test('the leaver loses the round when only one player with cards is left', () => {
         const round = removePlayer(
             makeRound({ hands: { a: [card('hearts-8')], b: [card('bells-8')], c: [] } }),
             'a',
         );
 
-        expect(round.loserId).toBe('b');
+        expect(round.loserId).toBe('a');
     });
 
     test('throws if the player is not in the round', () => {
