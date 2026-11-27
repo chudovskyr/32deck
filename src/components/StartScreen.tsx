@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { Result } from '../result';
-import type { JoinRoomPayload } from '../socketEvents';
+import type { Result } from '../../shared/result';
+import type { JoinRoomPayload } from '../../shared/socketEvents';
 import { Button } from './Button';
 import { MenuScreenLayout } from './MenuScreenLayout';
 import styles from './StartScreen.module.css';

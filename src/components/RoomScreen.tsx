@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { MIN_PLAYERS } from '../game';
-import type { Result } from '../result';
-import type { RoomView } from '../socketEvents';
+import { MIN_PLAYERS } from '../../shared/game';
+import type { Result } from '../../shared/result';
+import type { RoomView } from '../../shared/socketEvents';
 import { Button } from './Button';
 import { MenuScreenLayout } from './MenuScreenLayout';
 import styles from './RoomScreen.module.css';

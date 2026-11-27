@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Server } from 'socket.io';
-import type { Result } from '../src/result.ts';
-import type { ClientToServerEvents, ServerToClientEvents } from '../src/socketEvents.ts';
+import type { Result } from '../shared/result.ts';
+import type { ClientToServerEvents, ServerToClientEvents } from '../shared/socketEvents.ts';
 import {
     createRoom,
     findSocketSeat,

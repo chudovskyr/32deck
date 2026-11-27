@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { PlayerView } from '../game';
+import type { PlayerView } from '../../shared/game';
 import { Card } from './Card';
 import styles from './Opponent.module.css';
 
