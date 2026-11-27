@@ -17,19 +17,22 @@ export interface Player {
     cardsToDeal: number; // the loser of a round gets one card fewer
 }
 
+export interface Loser {
+    id: string;
+    name: string;
+    isGameLoser: boolean;
+}
+
 export interface GameState {
     players: Player[]; // seat order
     round: RoundState;
-    // kept in case the loser leaves
-    loser: { id: string; name: string; isGameLoser: boolean } | null;
+    loser: Loser | null; // kept in case the loser leaves
 }
 
 export interface PlayerView extends RoundView {
     myName: string;
     opponents: { id: string; name: string; cardCount: number }[];
-    roundLoserId: string | null;
-    gameLoserId: string | null;
-    loserName: string | null;
+    loser: Loser | null;
 }
 
 const STARTING_CARDS = 5;
@@ -62,11 +65,7 @@ function getPlayer(game: GameState, playerId: string): Player {
     return player;
 }
 
-export function getGameLoser(game: GameState): string | null {
-    return game.loser?.isGameLoser ? game.loser.id : null;
-}
-
-function findLoser(players: Player[], round: RoundState): GameState['loser'] {
+function findLoser(players: Player[], round: RoundState): Loser | null {
     const loser = players.find(({ id }) => id === round.loserId);
     if (!loser) {
         return null;
@@ -107,9 +106,7 @@ export function getPlayerView(game: GameState, playerId: string): PlayerView {
         ...getRoundView(round, playerId),
         myName: getPlayer(game, playerId).name,
         opponents,
-        roundLoserId: game.loser?.id ?? null,
-        gameLoserId: getGameLoser(game),
-        loserName: game.loser?.name ?? null,
+        loser: game.loser,
     };
 }
 

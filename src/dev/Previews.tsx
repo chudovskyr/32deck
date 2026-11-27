@@ -37,9 +37,7 @@ function makePlayerView(overrides: Partial<PlayerView> = {}): PlayerView {
         playableCardIds: ['hearts-king', 'acorns-ober', 'bells-9', 'acorns-9'],
         canDraw: true,
         canSkip: false,
-        roundLoserId: null,
-        gameLoserId: null,
-        loserName: null,
+        loser: null,
         ...overrides,
     };
 }
@@ -187,8 +185,7 @@ const STATES: Record<string, ReactNode> = {
             { id: 'a', name: 'Player A', cardCount: 0 },
             { id: 'b', name: 'Player B', cardCount: 2 },
         ],
-        roundLoserId: 'b',
-        loserName: 'Player B',
+        loser: { id: 'b', name: 'Player B', isGameLoser: false },
     }),
 
     'game-over': game({
@@ -198,9 +195,7 @@ const STATES: Record<string, ReactNode> = {
             { id: 'a', name: 'Player A', cardCount: 0 },
             { id: 'b', name: 'Player B', cardCount: 0 },
         ],
-        roundLoserId: 'me',
-        gameLoserId: 'me',
-        loserName: 'My Name',
+        loser: { id: 'me', name: 'My Name', isGameLoser: true },
     }),
 
     // worst case: 5 players, long names, a big hand, and the one on turn is offline

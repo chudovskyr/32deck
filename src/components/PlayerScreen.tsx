@@ -11,14 +11,11 @@ import styles from './PlayerScreen.module.css';
 
 type Phase = 'playing' | 'roundOver' | 'gameOver';
 
-function getPhase({ gameLoserId, roundLoserId }: PlayerView): Phase {
-    if (gameLoserId) {
-        return 'gameOver';
+function getPhase({ loser }: PlayerView): Phase {
+    if (!loser) {
+        return 'playing';
     }
-    if (roundLoserId) {
-        return 'roundOver';
-    }
-    return 'playing';
+    return loser.isGameLoser ? 'gameOver' : 'roundOver';
 }
 
 const SEAT_ANGLES: Record<number, number[]> = {
@@ -27,10 +24,6 @@ const SEAT_ANGLES: Record<number, number[]> = {
     3: [195, 270, 345],
     4: [180, 240, 300, 360],
 };
-
-function getLoserName({ myId, roundLoserId, loserName }: PlayerView) {
-    return roundLoserId === myId ? 'You' : (loserName ?? undefined);
-}
 
 function getPendingHint({ pending, canDraw, canSkip }: PlayerView): string | null {
     if (pending?.type === 'skips' && canSkip) {
@@ -55,12 +48,12 @@ function getEffectText({ pending, playPileTop, currentSuit }: PlayerView): strin
 type ActionText = { name?: string; text: string };
 
 function getActionText(playerView: PlayerView): ActionText | null {
-    const { roundLoserId, gameLoserId, currentPlayerId, myId } = playerView;
-    if (gameLoserId) {
-        return { name: getLoserName(playerView), text: 'lost the game' };
-    }
-    if (roundLoserId) {
-        return { name: getLoserName(playerView), text: 'lost the round' };
+    const { loser, currentPlayerId, myId } = playerView;
+    if (loser) {
+        return {
+            name: loser.id === myId ? 'You' : loser.name,
+            text: loser.isGameLoser ? 'lost the game' : 'lost the round',
+        };
     }
     if (currentPlayerId === myId) {
         const hint = getPendingHint(playerView);
