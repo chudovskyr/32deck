@@ -1,7 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import {
     createGame,
-    getGameLoser,
     getPlayerView,
     makeMove,
     MIN_PLAYERS,
@@ -172,7 +171,7 @@ export function returnToRoom({ room }: Seat): Result {
     if (!room.game) {
         return { ok: false, error: 'Game not started' };
     }
-    if (!getGameLoser(room.game)) {
+    if (!room.game.loser?.isGameLoser) {
         return { ok: false, error: 'Game is not over' };
     }
     endGame(room);

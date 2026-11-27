@@ -14,6 +14,7 @@ export interface RoundState {
     currentSuit: Suit;
 
     pending: Pending | null;
+    loserId: string | null; // set when the round ends
 }
 
 export interface RoundView {
@@ -77,11 +78,12 @@ export function createRound(
 
         // the starting card's effect applies to the first player
         pending: getPending(topCard.rank, 1, null),
+        loserId: null,
     };
 }
 
 // the round is over when only one player has cards left
-export function getRoundLoser(round: RoundState): string | null {
+export function findLoserId(round: RoundState): string | null {
     const playersWithCards = round.playersOrder.filter((id) => round.hands[id].length > 0);
     return playersWithCards.length === 1 ? playersWithCards[0] : null;
 }
@@ -90,7 +92,7 @@ export function getRoundView(state: RoundState, playerId: string): RoundView {
     const { playPile, drawPile, currentSuit, hands, currentPlayerIndex, playersOrder, pending } =
         state;
     const topCard = playPile.at(-1)!;
-    const isMyTurn = !getRoundLoser(state) && playersOrder[currentPlayerIndex] === playerId;
+    const isMyTurn = !state.loserId && playersOrder[currentPlayerIndex] === playerId;
 
     return {
         myId: playerId,
@@ -156,7 +158,7 @@ export function getMoveError(state: RoundState, move: Move): string | null {
     const hand = hands[currentPlayerId];
     const topCard = playPile.at(-1)!;
 
-    if (getRoundLoser(state)) {
+    if (state.loserId) {
         return 'Round is over';
     }
 
@@ -239,15 +241,19 @@ export function applyMove(state: RoundState, move: Move): Result<{ round: RoundS
         return { ok: false, error };
     }
 
-    const newRound = structuredClone(state);
+    const newRound = applyValidMove(structuredClone(state), move);
+    newRound.loserId = findLoserId(newRound);
+    return { ok: true, round: newRound };
+}
 
+function applyValidMove(state: RoundState, move: Move): RoundState {
     switch (move.type) {
         case 'draw':
-            return { ok: true, round: applyDraw(newRound) };
+            return applyDraw(state);
         case 'skip':
-            return { ok: true, round: applySkip(newRound) };
+            return applySkip(state);
         case 'play':
-            return { ok: true, round: applyPlay(newRound, move) };
+            return applyPlay(state, move);
         default:
             assertNever(move);
     }
@@ -259,16 +265,28 @@ export function removePlayer(state: RoundState, playerId: string): RoundState {
         throw new Error(`Player ${playerId} is not in the round`);
     }
 
+    const { [playerId]: leftHand, ...hands } = state.hands;
+    const round: RoundState = {
+        ...state,
+        hands,
+        playersOrder: playersOrder.filter((id) => id !== playerId),
+        drawPile: shuffleCards([...state.drawPile, ...leftHand]),
+    };
+
+    // the round is over, nobody is on turn anymore
+    if (state.loserId) {
+        return { ...round, currentPlayerIndex: 0 };
+    }
+
     const isTheirTurn = playersOrder[currentPlayerIndex] === playerId;
     const nextPlayerId = playersOrder[isTheirTurn ? getNextPlayerIndex(state) : currentPlayerIndex];
-
-    const newRound = structuredClone(state);
-    newRound.drawPile = shuffleCards([...newRound.drawPile, ...newRound.hands[playerId]]);
-    delete newRound.hands[playerId];
-    newRound.playersOrder = newRound.playersOrder.filter((id) => id !== playerId);
-    newRound.currentPlayerIndex = newRound.playersOrder.indexOf(nextPlayerId);
-
-    return newRound;
+    const isRoundOver = findLoserId(round) !== null;
+    return {
+        ...round,
+        currentPlayerIndex: round.playersOrder.indexOf(nextPlayerId),
+        // leaving ended the round, so the leaver loses
+        loserId: isRoundOver ? playerId : null,
+    };
 }
 
 function getNextPlayerIndex(state: RoundState): number {
