@@ -1,7 +1,6 @@
 import {
     applyMove,
     createRound,
-    getRoundLoser,
     getRoundView,
     removePlayer as removeRoundPlayer,
     type Move,
@@ -21,6 +20,8 @@ export interface Player {
 export interface GameState {
     players: Player[]; // seat order
     round: RoundState;
+    // kept in case the loser leaves
+    loser: { id: string; name: string; isGameLoser: boolean } | null;
 }
 
 export interface PlayerView extends RoundView {
@@ -28,6 +29,7 @@ export interface PlayerView extends RoundView {
     opponents: { id: string; name: string; cardCount: number }[];
     roundLoserId: string | null;
     gameLoserId: string | null;
+    loserName: string | null;
 }
 
 const STARTING_CARDS = 5;
@@ -44,7 +46,11 @@ export function createGame(players: { id: string; name: string }[]): Result<{ ga
 
     return {
         ok: true,
-        game: { players: gamePlayers, round: createRound(gamePlayers, startingPlayer.id) },
+        game: {
+            players: gamePlayers,
+            round: createRound(gamePlayers, startingPlayer.id),
+            loser: null,
+        },
     };
 }
 
@@ -57,9 +63,15 @@ function getPlayer(game: GameState, playerId: string): Player {
 }
 
 export function getGameLoser(game: GameState): string | null {
-    const roundLoserId = getRoundLoser(game.round);
-    // if someone loses the round and had only 1, they are loser of the game
-    return roundLoserId && getPlayer(game, roundLoserId).cardsToDeal === 1 ? roundLoserId : null;
+    return game.loser?.isGameLoser ? game.loser.id : null;
+}
+
+function findLoser(players: Player[], round: RoundState): GameState['loser'] {
+    const loser = players.find(({ id }) => id === round.loserId);
+    if (!loser) {
+        return null;
+    }
+    return { id: loser.id, name: loser.name, isGameLoser: loser.cardsToDeal === 1 };
 }
 
 export function makeMove(game: GameState, move: Move): Result<{ game: GameState }> {
@@ -67,23 +79,19 @@ export function makeMove(game: GameState, move: Move): Result<{ game: GameState 
     if (!result.ok) {
         return result;
     }
-    return { ok: true, game: { ...game, round: result.round } };
+    const { round } = result;
+    return { ok: true, game: { ...game, round, loser: findLoser(game.players, round) } };
 }
 
 export function removePlayer(game: GameState, playerId: string): GameState {
-    const seatIndex = game.players.findIndex(({ id }) => id === playerId);
-    if (seatIndex === -1) {
+    if (!game.players.some(({ id }) => id === playerId)) {
         throw new Error(`Player ${playerId} is not in the game`);
     }
     const players = game.players.filter(({ id }) => id !== playerId);
 
-    // todo: removing a player shouldn't start a new round
-    if (getRoundLoser(game.round) === playerId) {
-        const nextSeatId = players[seatIndex % players.length].id;
-        return { players, round: createRound(players, nextSeatId) };
-    }
-
-    return { players, round: removeRoundPlayer(game.round, playerId) };
+    const round = removeRoundPlayer(game.round, playerId);
+    // the loser is kept even if they left, leaving can also end the round
+    return { players, round, loser: game.loser ?? findLoser(players, round) };
 }
 
 export function getPlayerView(game: GameState, playerId: string): PlayerView {
@@ -99,24 +107,32 @@ export function getPlayerView(game: GameState, playerId: string): PlayerView {
         ...getRoundView(round, playerId),
         myName: getPlayer(game, playerId).name,
         opponents,
-        roundLoserId: getRoundLoser(round),
+        roundLoserId: game.loser?.id ?? null,
         gameLoserId: getGameLoser(game),
+        loserName: game.loser?.name ?? null,
     };
 }
 
 export function startNextRound(game: GameState): Result<{ game: GameState }> {
-    const roundLoserId = getRoundLoser(game.round);
-    if (!roundLoserId) {
+    const { loser } = game;
+    if (!loser) {
         return { ok: false, error: 'Round is not over' };
     }
     // would start the next round with 0 cards
-    if (getGameLoser(game)) {
+    if (loser.isGameLoser) {
         return { ok: false, error: 'Game is over' };
     }
 
     const players = game.players.map((player) =>
-        player.id === roundLoserId ? { ...player, cardsToDeal: player.cardsToDeal - 1 } : player,
+        player.id === loser.id ? { ...player, cardsToDeal: player.cardsToDeal - 1 } : player,
     );
 
-    return { ok: true, game: { players, round: createRound(players, roundLoserId) } };
+    // the loser starts, if they left, the first player does
+    const loserIsHere = players.some(({ id }) => id === loser.id);
+    const startingPlayerId = loserIsHere ? loser.id : players[0].id;
+
+    return {
+        ok: true,
+        game: { players, round: createRound(players, startingPlayerId), loser: null },
+    };
 }

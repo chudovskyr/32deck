@@ -28,8 +28,8 @@ const SEAT_ANGLES: Record<number, number[]> = {
     4: [180, 240, 300, 360],
 };
 
-function getLoserName({ myId, opponents }: PlayerView, loserId: string | null) {
-    return loserId === myId ? 'You' : opponents.find((o) => o.id === loserId)?.name;
+function getLoserName({ myId, roundLoserId, loserName }: PlayerView) {
+    return roundLoserId === myId ? 'You' : (loserName ?? undefined);
 }
 
 function getPendingHint({ pending, canDraw, canSkip }: PlayerView): string | null {
@@ -57,10 +57,10 @@ type ActionText = { name?: string; text: string };
 function getActionText(playerView: PlayerView): ActionText | null {
     const { roundLoserId, gameLoserId, currentPlayerId, myId } = playerView;
     if (gameLoserId) {
-        return { name: getLoserName(playerView, gameLoserId), text: 'lost the game' };
+        return { name: getLoserName(playerView), text: 'lost the game' };
     }
     if (roundLoserId) {
-        return { name: getLoserName(playerView, roundLoserId), text: 'lost the round' };
+        return { name: getLoserName(playerView), text: 'lost the round' };
     }
     if (currentPlayerId === myId) {
         const hint = getPendingHint(playerView);
