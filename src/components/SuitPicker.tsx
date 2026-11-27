@@ -1,4 +1,4 @@
-import { SUITS, type Suit } from '../deck';
+import { SUITS, type Suit } from '../../shared/deck';
 import { Button } from './Button';
 import styles from './SuitPicker.module.css';
 

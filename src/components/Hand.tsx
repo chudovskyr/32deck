@@ -1,4 +1,4 @@
-import type { Card as CardType } from '../deck';
+import type { Card as CardType } from '../../shared/deck';
 import type { CardSelection } from '../hooks/useCardSelection';
 import { InteractiveCard } from './InteractiveCard';
 import styles from './Hand.module.css';

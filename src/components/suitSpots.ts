@@ -1,4 +1,4 @@
-import type { Rank, Suit } from '../deck';
+import type { Rank, Suit } from '../../shared/deck';
 
 // positions are measured inside the top half of the card:
 // x goes from 0 (left edge) to 90 (right edge), y from 0 (top border) to 66 (the middle divider line),

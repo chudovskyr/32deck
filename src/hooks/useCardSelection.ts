@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Card, Suit } from '../deck';
+import type { Card, Suit } from '../../shared/deck';
 
 type Params = {
     hand: Card[];

@@ -6,7 +6,7 @@ import {
     startNextRound,
     type GameState,
     type Move,
-} from '../game';
+} from '../../shared/game';
 import { PlayerScreen } from '../components/PlayerScreen';
 
 const PLAYERS = [

@@ -1,4 +1,4 @@
-import type { Card as CardType, Rank } from '../deck';
+import type { Card as CardType, Rank } from '../../shared/deck';
 import { getSuitSpots } from './suitSpots';
 import styles from './Card.module.css';
 

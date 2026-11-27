@@ -8,9 +8,9 @@ import {
     startNextRound,
     type GameState,
     type Move,
-} from '../src/game.ts';
-import type { Result } from '../src/result.ts';
-import type { OnlineState } from '../src/socketEvents.ts';
+} from '../shared/game.ts';
+import type { Result } from '../shared/result.ts';
+import type { OnlineState } from '../shared/socketEvents.ts';
 
 interface Player {
     id: string;

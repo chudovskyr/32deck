@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { createDeck, SUITS, type Card, type Rank, type Suit } from '../deck';
-import type { PlayerView } from '../game';
-import type { Result } from '../result';
-import type { RoomView } from '../socketEvents';
+import { createDeck, SUITS, type Card, type Rank, type Suit } from '../../shared/deck';
+import type { PlayerView } from '../../shared/game';
+import type { Result } from '../../shared/result';
+import type { RoomView } from '../../shared/socketEvents';
 import { Card as CardView } from '../components/Card';
 import { PlayerScreen } from '../components/PlayerScreen';
 import { RoomScreen } from '../components/RoomScreen';

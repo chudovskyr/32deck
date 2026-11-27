@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Card as CardType } from '../deck';
+import type { Card as CardType } from '../../shared/deck';
 import { Card } from './Card';
 import styles from './InteractiveCard.module.css';
 

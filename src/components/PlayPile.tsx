@@ -1,4 +1,4 @@
-import type { Card as CardType } from '../deck';
+import type { Card as CardType } from '../../shared/deck';
 import { Card } from './Card';
 import styles from './PlayPile.module.css';
 import type { CSSProperties } from 'react';
