@@ -4,7 +4,7 @@ import {
     applyMove,
     createRound,
     getMoveError,
-    getRoundLoser,
+    findLoserId,
     getRoundView,
     removePlayer,
     type Move,
@@ -30,6 +30,7 @@ function makeRound(overrides: Partial<RoundState> = {}): RoundState {
         playPile: [card('hearts-9')],
         currentSuit: 'hearts',
         pending: null,
+        loserId: null,
         ...overrides,
     };
 }
@@ -46,6 +47,7 @@ describe('getMoveError', () => {
                 b: [],
                 c: [],
             },
+            loserId: 'a',
         });
 
         const error = getMoveError(round, {
@@ -995,11 +997,11 @@ describe('createRound', () => {
     });
 });
 
-describe('getRoundLoser', () => {
+describe('findLoserId', () => {
     test('returns null when all players have cards', () => {
         const round = makeRound();
 
-        expect(getRoundLoser(round)).toBe(null);
+        expect(findLoserId(round)).toBe(null);
     });
 
     test('returns null when more than one have cards', () => {
@@ -1011,7 +1013,7 @@ describe('getRoundLoser', () => {
             },
         });
 
-        expect(getRoundLoser(round)).toBe(null);
+        expect(findLoserId(round)).toBe(null);
     });
 
     test('returns the only player with cards left', () => {
@@ -1023,7 +1025,7 @@ describe('getRoundLoser', () => {
             },
         });
 
-        expect(getRoundLoser(round)).toBe('b');
+        expect(findLoserId(round)).toBe('b');
     });
 });
 
@@ -1068,6 +1070,7 @@ describe('getRoundView', () => {
                 b: [],
                 c: [],
             },
+            loserId: 'a',
         });
 
         const view = getRoundView(round, 'a');
@@ -1145,7 +1148,7 @@ describe('removePlayer', () => {
             'a',
         );
 
-        expect(getRoundLoser(round)).toBe('b');
+        expect(round.loserId).toBe('b');
     });
 
     test('throws if the player is not in the round', () => {
