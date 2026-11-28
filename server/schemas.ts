@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { SUITS } from '../shared/deck.ts';
 import type { Move } from '../shared/engine.ts';
+import { MAX_NAME_LENGTH } from '../shared/game.ts';
 import type { JoinRoomPayload } from '../shared/socketEvents.ts';
 
 export const tokenSchema = z.uuid();
 
-export const playerNameSchema = z.string().trim().min(1).max(20);
+export const playerNameSchema = z.string().trim().min(1).max(MAX_NAME_LENGTH);
 
 export const joinRoomSchema = z.toZod<JoinRoomPayload>()(
     z.object({

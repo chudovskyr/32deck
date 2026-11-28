@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MAX_NAME_LENGTH } from '../../shared/game';
 import type { Result } from '../../shared/result';
 import type { JoinRoomPayload } from '../../shared/socketEvents';
 import { Button } from './Button';
@@ -58,6 +59,7 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
                 <input
                     className={styles.input}
                     value={name}
+                    maxLength={MAX_NAME_LENGTH}
                     onChange={(e) => setName(e.target.value)}
                 />
             </label>

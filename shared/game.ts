@@ -38,6 +38,7 @@ export interface PlayerView extends RoundView {
 const STARTING_CARDS = 5;
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 5;
+export const MAX_NAME_LENGTH = 20;
 
 export function createGame(players: { id: string; name: string }[]): Result<{ game: GameState }> {
     if (players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) {
