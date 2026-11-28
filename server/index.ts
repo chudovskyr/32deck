@@ -20,8 +20,9 @@ import {
 import { joinRoomSchema, moveSchema, playerNameSchema, tokenSchema } from './schemas.ts';
 
 const port = Number(process.env.PORT ?? 3001);
+const clientOrigin = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(port, {
-    cors: { origin: 'http://localhost:5173' },
+    cors: { origin: clientOrigin },
     maxHttpBufferSize: 10_000,
 });
 
