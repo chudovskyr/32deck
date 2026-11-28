@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MAX_NAME_LENGTH, ROOM_CODE_LENGTH } from '../../shared/constants';
 import type { Result } from '../../shared/result';
 import type { JoinRoomPayload } from '../../shared/socketEvents';
 import { Button } from './Button';
@@ -39,8 +40,8 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
             return;
         }
         const trimmedCode = roomCode.trim();
-        if (trimmedCode.length !== 6) {
-            setError('room code needs to have 6 characters');
+        if (trimmedCode.length !== ROOM_CODE_LENGTH) {
+            setError(`room code needs to have ${ROOM_CODE_LENGTH} characters`);
             return;
         }
         setIsPending(true);
@@ -58,6 +59,7 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
                 <input
                     className={styles.input}
                     value={name}
+                    maxLength={MAX_NAME_LENGTH}
                     onChange={(e) => setName(e.target.value)}
                 />
             </label>
@@ -71,7 +73,7 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
                     <input
                         className={styles.input}
                         value={roomCode}
-                        maxLength={6}
+                        maxLength={ROOM_CODE_LENGTH}
                         onChange={(e) => setRoomCode(e.target.value)}
                     />
                 </label>

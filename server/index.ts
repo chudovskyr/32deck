@@ -17,10 +17,12 @@ import {
     type Room,
     type Seat,
 } from './rooms.ts';
+import { joinRoomSchema, moveSchema, playerNameSchema, tokenSchema } from './schemas.ts';
 
 const port = Number(process.env.PORT ?? 3001);
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(port, {
     cors: { origin: 'http://localhost:5173' },
+    maxHttpBufferSize: 10_000,
 });
 
 function emitState(room: Room) {
@@ -50,10 +52,6 @@ function handleSafely<Data extends object>(
     ack(result);
 }
 
-function isValidToken(sentToken: unknown): sentToken is string {
-    return typeof sentToken === 'string' && sentToken.length === 36;
-}
-
 function createToken() {
     return randomUUID();
 }
@@ -61,7 +59,7 @@ function createToken() {
 io.on('connection', (socket) => {
     const { token: sentToken } = socket.handshake.auth;
     // this token is valid throughout the whole life of this connection
-    const token = isValidToken(sentToken) ? sentToken : createToken();
+    const token = tokenSchema.validate(sentToken) ? sentToken : createToken();
     if (sentToken !== token) {
         socket.emit('session', token);
     }
@@ -104,8 +102,12 @@ io.on('connection', (socket) => {
 
     socket.on('createRoom', (ownerName, ack) => {
         handleSafely(ack, () => {
+            const parsed = playerNameSchema.safeParse(ownerName);
+            if (!parsed.success) {
+                return { ok: false, error: 'Invalid name' };
+            }
             const result = createRoom({
-                name: ownerName,
+                name: parsed.data,
                 socketId: socket.id,
                 token,
             });
@@ -119,8 +121,12 @@ io.on('connection', (socket) => {
 
     socket.on('joinRoom', (payload, ack) => {
         handleSafely(ack, () => {
-            const { roomCode, playerName } = payload;
-            const result = joinRoom(roomCode.toLowerCase(), {
+            const parsed = joinRoomSchema.safeParse(payload);
+            if (!parsed.success) {
+                return { ok: false, error: 'Invalid room code or name' };
+            }
+            const { roomCode, playerName } = parsed.data;
+            const result = joinRoom(roomCode, {
                 name: playerName,
                 socketId: socket.id,
                 token,
@@ -135,7 +141,15 @@ io.on('connection', (socket) => {
 
     socket.on('startGame', (ack) => handleSeatAction(ack, startGame));
 
-    socket.on('move', (move, ack) => handleSeatAction(ack, (seat) => playMove(seat, move)));
+    socket.on('move', (payload, ack) =>
+        handleSeatAction(ack, (seat) => {
+            const parsed = moveSchema.safeParse(payload);
+            if (!parsed.success) {
+                return { ok: false, error: 'Invalid move' };
+            }
+            return playMove(seat, parsed.data);
+        }),
+    );
 
     socket.on('startNextRound', (ack) => handleSeatAction(ack, nextRound));
 
