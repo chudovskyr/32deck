@@ -10,6 +10,7 @@ import {
     type Move,
 } from '../shared/game.ts';
 import type { Result } from '../shared/result.ts';
+import { ROOM_CODE_LENGTH } from '../shared/constants.ts';
 import type { OnlineState } from '../shared/socketEvents.ts';
 
 interface Player {
@@ -98,11 +99,12 @@ function endGame(room: Room) {
         .forEach((player) => removeSeat({ room, player }));
 }
 
-function createRoomCode(length: number): string {
+function createRoomCode(): string {
     const alphabet = 'abcdefghijklmnopqrstuvwxyz123456789';
+    const randomChar = () => alphabet[randomInt(alphabet.length)];
     let code: string;
     do {
-        code = Array.from({ length }, () => alphabet[randomInt(alphabet.length)]).join('');
+        code = Array.from({ length: ROOM_CODE_LENGTH }, randomChar).join('');
     } while (rooms.has(code));
     return code;
 }
@@ -112,7 +114,7 @@ export function createRoom(owner: NewPlayer): Result<{ seat: Seat }> {
         return { ok: false, error: 'Already in a room' };
     }
 
-    const room: Room = { code: createRoomCode(6), ownerId: '', players: [], game: null };
+    const room: Room = { code: createRoomCode(), ownerId: '', players: [], game: null };
     rooms.set(room.code, room);
     const seat = addSeat(room, owner);
     room.ownerId = seat.player.id;
