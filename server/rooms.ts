@@ -208,12 +208,12 @@ export function nextRound({ room }: Seat): Result {
 }
 
 // the seat stays offline and rejoinable until the timer fires
-export function setOffline(seat: Seat, onRemoved: () => void) {
+export function setOffline(seat: Seat, onTimeout: () => void) {
     seat.player.socketId = null;
     seat.player.removeTimer = setTimeout(() => {
         try {
             removeSeat(seat);
-            onRemoved();
+            onTimeout();
         } catch (error) {
             console.error(error);
         }
