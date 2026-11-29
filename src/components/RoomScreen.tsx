@@ -5,6 +5,7 @@ import type { RoomView } from '../../shared/socketEvents';
 import { Button } from './Button';
 import { MenuScreenLayout } from './MenuScreenLayout';
 import styles from './RoomScreen.module.css';
+import { toast } from 'sonner';
 
 type Props = {
     room: RoomView;
@@ -31,8 +32,13 @@ export function RoomScreen({ room, onStartGame, onLeave, isLeaving = false }: Pr
     const ownerName = players.find(({ id }) => id === ownerId)?.name;
 
     async function handleCopy() {
-        await navigator.clipboard.writeText(roomCode);
-        setIsCopied(true);
+        try {
+            const inviteLink = `${location.origin}${location.pathname}?room=${roomCode}`;
+            await navigator.clipboard.writeText(inviteLink);
+            setIsCopied(true);
+        } catch {
+            toast.error("couldn't copy the link");
+        }
     }
 
     async function handleStartGame() {
@@ -50,7 +56,7 @@ export function RoomScreen({ room, onStartGame, onLeave, isLeaving = false }: Pr
             <h2 className={styles.heading}>room code</h2>
             <div className={styles.codeRow}>
                 <strong className={styles.code}>{roomCode}</strong>
-                <Button onClick={handleCopy}>{isCopied ? 'copied!' : 'copy'}</Button>
+                <Button onClick={handleCopy}>{isCopied ? 'copied!' : 'copy invite link'}</Button>
             </div>
 
             <h2 className={styles.heading}>players</h2>
