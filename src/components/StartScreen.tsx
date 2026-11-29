@@ -6,13 +6,15 @@ import { Button } from './Button';
 import { MenuScreenLayout } from './MenuScreenLayout';
 import styles from './StartScreen.module.css';
 
+const NAME_KEY = 'playerName';
+
 type Props = {
     onJoinRoom: (payload: JoinRoomPayload) => Promise<Result>;
     onCreateRoom: (name: string) => Promise<Result>;
 };
 
 export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
-    const [name, setName] = useState('');
+    const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '');
     const [roomCode, setRoomCode] = useState(
         () => new URLSearchParams(location.search).get('room') ?? '',
     );
@@ -31,7 +33,9 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
         if (!result.ok) {
             setIsPending(false);
             setError(result.error);
+            return;
         }
+        localStorage.setItem(NAME_KEY, trimmedName);
     }
 
     async function handleJoinRoom() {
@@ -51,7 +55,11 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
         if (!result.ok) {
             setError(result.error);
             setIsPending(false);
+            return;
         }
+        localStorage.setItem(NAME_KEY, trimmedName);
+        // leaving room shouldn't prefill the old code
+        history.replaceState(null, '', location.pathname);
     }
 
     return (
