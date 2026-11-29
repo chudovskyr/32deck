@@ -13,7 +13,9 @@ type Props = {
 
 export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
     const [name, setName] = useState('');
-    const [roomCode, setRoomCode] = useState('');
+    const [roomCode, setRoomCode] = useState(
+        () => new URLSearchParams(location.search).get('room') ?? '',
+    );
     const [error, setError] = useState<string | null>(null);
     const [isPending, setIsPending] = useState(false);
 
