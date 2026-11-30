@@ -25,6 +25,7 @@ Full rules: [Slovak Mau-Mau](docs/slovak-maumau.md).
 - Server-authoritative: players only receive their own hand
 - Reconnects: get your seat back after losing the connection (60 s grace period)
 - One seat per browser: opening the game in a second tab moves you there
+- Turn timer: the server plays for slow or offline players
 
 ## Tech stack
 

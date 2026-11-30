@@ -50,7 +50,10 @@ Your **seat** (your place in a room) belongs to a secret token in `localStorage`
 - The owner leaves → the next player becomes the owner.
 - The last player leaves → the room is deleted.
 
-**Not handled yet:** an offline player blocks the game on their turn until the 60 s run out.
+## Turn timer
+
+- Each turn has 25 s, or 6 s when the player on turn is offline.
+- Time runs out → the server plays for them: draw (or take the penalty / skip), otherwise the first playable card.
 
 ## Hosting
 
