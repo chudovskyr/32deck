@@ -80,6 +80,7 @@ export function useOnlineGame() {
     return {
         room: state?.room ?? null,
         game: state?.game ?? null,
+        turnTimer: state?.turnTimer ?? null,
         status,
         createRoom,
         joinRoom,

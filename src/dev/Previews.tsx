@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { createDeck, SUITS, type Card, type Rank, type Suit } from '../../shared/deck';
 import type { PlayerView } from '../../shared/game';
 import type { Result } from '../../shared/result';
-import type { RoomView } from '../../shared/socketEvents';
+import type { RoomView, TurnTimer } from '../../shared/socketEvents';
 import { Card as CardView } from '../components/Card';
 import { PlayerScreen } from '../components/PlayerScreen';
 import { RoomScreen } from '../components/RoomScreen';
@@ -71,14 +71,18 @@ function room(overrides: Partial<RoomView> = {}) {
     return <RoomScreen room={roomView} onStartGame={ok} onLeave={noop} />;
 }
 
-type GameOptions = Partial<PlayerView> & { offlinePlayerIds?: string[] };
+type GameOptions = Partial<PlayerView> & {
+    offlinePlayerIds?: string[];
+    turnTimer?: TurnTimer | null;
+};
 
-function game({ offlinePlayerIds = [], ...overrides }: GameOptions = {}) {
+function game({ offlinePlayerIds = [], turnTimer = null, ...overrides }: GameOptions = {}) {
     return (
         <PlayerScreen
             playerView={makePlayerView(overrides)}
             roomCode={ROOM_CODE}
             offlinePlayerIds={offlinePlayerIds}
+            turnTimer={turnTimer}
             onMove={(move) => console.log('move', move)}
             onNextRound={noop}
             onPlayAgain={noop}
@@ -161,7 +165,19 @@ const STATES: Record<string, ReactNode> = {
         playableCardIds: ['acorns-ober', 'bells-9'],
     }),
 
-    'opponent-turn': game({ ...NOTHING_TO_PLAY, currentPlayerId: 'a' }),
+    // the turn timer runs from page load, refresh to replay it
+    'opponent-turn': game({
+        ...NOTHING_TO_PLAY,
+        currentPlayerId: 'a',
+        turnTimer: { endsInMs: 25_000, totalMs: 25_000 },
+    }),
+
+    // joined mid-turn: the fill starts 60% full
+    'opponent-turn-halfway': game({
+        ...NOTHING_TO_PLAY,
+        currentPlayerId: 'a',
+        turnTimer: { endsInMs: 10_000, totalMs: 25_000 },
+    }),
 
     // player counts: 2 to 5 (3 is my-turn above, 5 is crowded below)
     'two-players': game({ opponents: [{ id: 'a', name: 'Player A', cardCount: 4 }] }),
@@ -223,6 +239,7 @@ const STATES: Record<string, ReactNode> = {
         ],
         currentPlayerId: 'c',
         offlinePlayerIds: ['c'],
+        turnTimer: { endsInMs: 6_000, totalMs: 6_000 }, // the short offline turn
     }),
 
     // I hold 30 cards, playable: hearts, 9s, obers

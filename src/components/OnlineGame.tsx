@@ -13,6 +13,7 @@ export function OnlineGame() {
     const {
         room,
         game,
+        turnTimer,
         status,
         createRoom,
         joinRoom,
@@ -90,6 +91,7 @@ export function OnlineGame() {
                 playerView={game}
                 roomCode={room.roomCode}
                 offlinePlayerIds={offlinePlayerIds}
+                turnTimer={turnTimer}
                 isPending={isPending}
                 onMove={handleMove}
                 onNextRound={handleNextRound}
