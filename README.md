@@ -47,7 +47,7 @@ src/      React client
 
 - **The server holds the only real game state.** It validates every move and sends each player a filtered view: their own hand, opponents' card counts, the draw pile size.
 - **Players are identified by a token** stored in the browser, not by the socket id, so a reconnect restores the seat.
-- **Pure engine.** `shared/` is plain functions on plain data, so the rules are covered by 92 unit tests that run without a server or a browser.
+- **Pure engine.** `shared/` is plain functions on plain data, so the rules are covered by 90+ unit tests that run without a server or a browser.
 - **Thin socket layer on the client.** The `useOnlineGame` hook owns the socket, components only get state and callbacks.
 
 More details: [multiplayer](docs/multiplayer.md) (how a move travels, reconnects, leaving) and [errors](docs/errors.md) (when to return an error and when to throw).

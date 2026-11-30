@@ -82,6 +82,36 @@ export function makeMove(game: GameState, move: Move): Result<{ game: GameState 
     return { ok: true, game: { ...game, round, loser: findLoser(game.players, round) } };
 }
 
+export function applyTimeoutMove(game: GameState, playerId: string): Result<{ game: GameState }> {
+    const { canDraw, canSkip, playableCardIds, myHand } = getPlayerView(game, playerId);
+
+    if (canDraw) {
+        return makeMove(game, {
+            playerId,
+            type: 'draw',
+        });
+    }
+
+    if (canSkip) {
+        return makeMove(game, {
+            playerId,
+            type: 'skip',
+        });
+    }
+
+    const firstPlayableCard = myHand.find(({ id }) => id === playableCardIds[0]);
+    if (firstPlayableCard) {
+        return makeMove(game, {
+            playerId,
+            type: 'play',
+            playedCardsIds: [firstPlayableCard.id],
+            chosenSuit: firstPlayableCard.rank === 'ober' ? firstPlayableCard.suit : undefined,
+        });
+    }
+
+    throw new Error(`No timeout move for ${playerId}`);
+}
+
 export function removePlayer(game: GameState, playerId: string): GameState {
     if (!game.players.some(({ id }) => id === playerId)) {
         throw new Error(`Player ${playerId} is not in the game`);

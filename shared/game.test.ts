@@ -2,6 +2,7 @@ import { assert, describe, expect, test } from 'vitest';
 import type { Card, Rank, Suit } from './deck.ts';
 import type { RoundState } from './engine.ts';
 import {
+    applyTimeoutMove,
     createGame,
     getPlayerView,
     makeMove,
@@ -130,6 +131,66 @@ describe('makeMove', () => {
         game.players[2].cardsToDeal = 1;
 
         expect(endRoundWithLoserC(game).loser).toEqual({ id: 'c', name: 'C', isGameLoser: true });
+    });
+});
+
+describe('applyTimeoutMove', () => {
+    test('draws a card on a normal turn', () => {
+        const result = applyTimeoutMove(makeGame(), 'a');
+        assert(result.ok);
+        const { round } = result.game;
+
+        expect(round.hands.a).toHaveLength(2);
+        expect(currentPlayerId(round)).toBe('c');
+    });
+
+    test('accepts a pending 7 by drawing the cards', () => {
+        const game = makeGame();
+        game.round.pending = { type: 'draws', count: 3 };
+        game.round.drawPile = [card('leaves-10'), card('leaves-king'), card('bells-7')];
+
+        const result = applyTimeoutMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.hands.a).toHaveLength(4);
+        expect(result.game.round.pending).toBe(null);
+    });
+
+    test('accepts a pending ace by skipping', () => {
+        const game = makeGame();
+        game.round.pending = { type: 'skips', count: 1 };
+
+        const result = applyTimeoutMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.hands.a).toEqual([card('hearts-8')]);
+        expect(currentPlayerId(result.game.round)).toBe('c');
+    });
+
+    test('plays a card when there is nothing to draw', () => {
+        const game = makeGame();
+        game.round.drawPile = [];
+
+        const result = applyTimeoutMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.playPile.at(-1)).toEqual(card('hearts-8'));
+        expect(result.game.loser?.id).toBe('c');
+    });
+
+    test('a forced ober keeps its own suit', () => {
+        const game = makeGame();
+        game.round.drawPile = [];
+        game.round.hands.a = [card('leaves-ober')];
+
+        const result = applyTimeoutMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.currentSuit).toBe('leaves');
+    });
+
+    test('throws for a player who is not on turn', () => {
+        expect(() => applyTimeoutMove(makeGame(), 'c')).toThrow('No timeout move for c');
     });
 });
 
