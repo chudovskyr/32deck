@@ -4,7 +4,7 @@
 
 Mau-Mau card game playable online with friends. Uses Slovak rules (Faraón/Farár). Built so more 32-card games can be added later.
 
-**[Play it here](https://deck32.pages.dev)**
+**[Play it here](https://32deck.pages.dev)**
 
 The first load can take up to a minute while the server wakes up.
 
