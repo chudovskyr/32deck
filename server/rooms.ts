@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import {
+    applyTimeoutMove,
     createGame,
     getPlayerView,
     makeMove,
@@ -28,6 +29,7 @@ export interface Room {
     ownerId: string;
     players: Player[];
     game: GameState | null;
+    turnTimer: { timeout: NodeJS.Timeout; game: GameState } | null; // game the timer was started for
 }
 
 export interface Seat {
@@ -36,6 +38,8 @@ export interface Seat {
 }
 
 const OFFLINE_TIMEOUT_MS = 60 * 1000;
+const TURN_TIMEOUT_MS = 25 * 1000;
+const OFFLINE_TURN_TIMEOUT_MS = 6 * 1000;
 
 const rooms = new Map<string, Room>();
 const roomCodeByToken = new Map<string, string>();
@@ -114,7 +118,13 @@ export function createRoom(owner: NewPlayer): Result<{ seat: Seat }> {
         return { ok: false, error: 'Already in a room' };
     }
 
-    const room: Room = { code: createRoomCode(), ownerId: '', players: [], game: null };
+    const room: Room = {
+        code: createRoomCode(),
+        ownerId: '',
+        players: [],
+        game: null,
+        turnTimer: null,
+    };
     rooms.set(room.code, room);
     const seat = addSeat(room, owner);
     room.ownerId = seat.player.id;
@@ -242,5 +252,53 @@ function clearRemoveTimer(player: Player) {
     if (player.removeTimer) {
         clearTimeout(player.removeTimer);
         player.removeTimer = null;
+    }
+}
+
+// call after every change, starts a new timer when the turn changes
+export function syncTurnTimer(room: Room, onTimeout: () => void) {
+    const { game } = room;
+    if (!game || game.loser) {
+        clearTurnTimer(room);
+        return;
+    }
+
+    // same game object = same turn, e.g. someone only went offline or reconnected
+    const isNewTurn = room.turnTimer?.game !== game;
+    if (isNewTurn) {
+        clearTurnTimer(room);
+        startTurnTimer(room, game, onTimeout); // start timer for the new turn
+    }
+}
+
+function startTurnTimer(room: Room, game: GameState, onTimeout: () => void) {
+    const { playersOrder, currentPlayerIndex } = game.round;
+    const currentPlayerId = playersOrder[currentPlayerIndex];
+    const currentPlayer = room.players.find(({ id }) => id === currentPlayerId);
+    const isOnline = currentPlayer && currentPlayer.socketId !== null;
+
+    const timeout = setTimeout(
+        () => {
+            try {
+                const result = applyTimeoutMove(game, currentPlayerId);
+                if (!result.ok) {
+                    throw new Error(result.error);
+                }
+                room.game = result.game;
+                onTimeout();
+            } catch (error) {
+                console.error(error);
+            }
+        },
+        isOnline ? TURN_TIMEOUT_MS : OFFLINE_TURN_TIMEOUT_MS,
+    );
+
+    room.turnTimer = { timeout, game };
+}
+
+function clearTurnTimer(room: Room) {
+    if (room.turnTimer) {
+        clearTimeout(room.turnTimer.timeout);
+        room.turnTimer = null;
     }
 }
