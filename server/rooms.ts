@@ -29,7 +29,12 @@ export interface Room {
     ownerId: string;
     players: Player[];
     game: GameState | null;
-    turnTimer: { timeout: NodeJS.Timeout; game: GameState } | null; // game the timer was started for
+    turnTimer: {
+        timeout: NodeJS.Timeout;
+        game: GameState; // game the timer was started for
+        endsAt: number;
+        totalMs: number;
+    } | null;
 }
 
 export interface Seat {
@@ -160,6 +165,9 @@ export function getOnlineState(room: Room, player: Player): OnlineState {
             })),
         },
         game: room.game ? getPlayerView(room.game, player.id) : null,
+        turnTimer: room.turnTimer
+            ? { endsInMs: room.turnTimer.endsAt - Date.now(), totalMs: room.turnTimer.totalMs }
+            : null,
     };
 }
 
@@ -276,24 +284,22 @@ function startTurnTimer(room: Room, game: GameState, onTimeout: () => void) {
     const currentPlayerId = playersOrder[currentPlayerIndex];
     const currentPlayer = room.players.find(({ id }) => id === currentPlayerId);
     const isOnline = currentPlayer && currentPlayer.socketId !== null;
+    const totalMs = isOnline ? TURN_TIMEOUT_MS : OFFLINE_TURN_TIMEOUT_MS;
 
-    const timeout = setTimeout(
-        () => {
-            try {
-                const result = applyTimeoutMove(game, currentPlayerId);
-                if (!result.ok) {
-                    throw new Error(result.error);
-                }
-                room.game = result.game;
-                onTimeout();
-            } catch (error) {
-                console.error(error);
+    const timeout = setTimeout(() => {
+        try {
+            const result = applyTimeoutMove(game, currentPlayerId);
+            if (!result.ok) {
+                throw new Error(result.error);
             }
-        },
-        isOnline ? TURN_TIMEOUT_MS : OFFLINE_TURN_TIMEOUT_MS,
-    );
+            room.game = result.game;
+            onTimeout();
+        } catch (error) {
+            console.error(error);
+        }
+    }, totalMs);
 
-    room.turnTimer = { timeout, game };
+    room.turnTimer = { timeout, game, endsAt: Date.now() + totalMs, totalMs };
 }
 
 function clearTurnTimer(room: Room) {
