@@ -4,6 +4,7 @@
     --color-muted: color-mix(in srgb, var(--color-fg) 65%, var(--color-bg));
     --color-line: color-mix(in srgb, var(--color-fg) 40%, transparent); /* thin lines on cards */
     --color-accent: #ffa64d;
+    --color-info: #8fd5ff;
     --color-danger: #d4584a;
     --color-hearts: #b0493e;
     --color-leaves: #6aa84f;

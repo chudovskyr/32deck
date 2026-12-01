@@ -10,9 +10,9 @@
     left: calc(100% + var(--space-2));
     translate: 0 -50%;
     padding: var(--space-1) var(--space-2);
-    border: 2px solid var(--color-accent);
+    border: 2px solid var(--color-info);
     border-radius: var(--radius-sm);
-    color: var(--color-accent);
+    color: var(--color-info);
     font-size: var(--text-sm);
     font-weight: var(--weight-semibold);
     line-height: 1;
@@ -24,7 +24,7 @@
     position: absolute;
     inset: 0;
     z-index: -1; /* behind the letters */
-    background-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
+    background-color: color-mix(in srgb, var(--color-info) 30%, transparent);
     animation: fill linear forwards;
 }
 

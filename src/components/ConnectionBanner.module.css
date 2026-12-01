@@ -23,7 +23,7 @@
 }
 
 .notification[data-connected='true'] {
-    border-color: var(--color-accent);
+    border-color: var(--color-info);
     font-weight: var(--weight-bold);
     animation: slide-out var(--slide-duration) ease-in var(--hide-delay) forwards;
 }
