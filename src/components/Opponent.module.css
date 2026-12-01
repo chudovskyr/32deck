@@ -71,6 +71,10 @@
     );
 }
 
+.cards[data-on-turn='true'] {
+    --card-border-color: var(--color-info);
+}
+
 .count {
     text-align: center;
 }

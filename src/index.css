@@ -44,11 +44,11 @@
     --card-radius: 0.75rem;
     --card-border-width: 3px;
     --card-inset: var(--space-2); /* order badge distance from the card edge */
-    --opponent-card-scale: 0.55;
+    --opponent-card-scale: 0.4;
     --opponent-card-width: calc(var(--card-width) * var(--opponent-card-scale));
     --opponent-card-radius: calc(var(--card-radius) * var(--opponent-card-scale));
     --hand-overlap: 0.25;
-    --opponent-overlap: 0.55;
+    --opponent-overlap: 0.65;
     --hand-lift-room: var(--space-8); /* space above the hand for lifted cards */
 
     --duration-fast: 40ms; /* press feedback */
