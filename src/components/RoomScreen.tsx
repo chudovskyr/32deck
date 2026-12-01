@@ -52,50 +52,55 @@ export function RoomScreen({ room, onStartGame, onLeave, isLeaving = false }: Pr
     }
 
     return (
-        <MenuScreenLayout>
-            <h2 className={styles.heading}>room code</h2>
-            <div className={styles.codeRow}>
-                <strong className={styles.code}>{roomCode}</strong>
-                <Button onClick={handleCopy}>{isCopied ? 'copied!' : 'copy invite link'}</Button>
-            </div>
-
-            <h2 className={styles.heading}>players</h2>
-            <ul>
-                {players.map(({ id, name }) => (
-                    <li key={id}>
-                        {name}
-                        <span className={styles.tag}>
-                            {id === myId && ' (me)'}
-                            {id === ownerId && ' (owner)'}
-                        </span>
-                    </li>
-                ))}
-            </ul>
-
-            {isOwner ? (
-                <Button
-                    onClick={handleStartGame}
-                    disabled={isPending || players.length < MIN_PLAYERS}
-                >
-                    start game
+        <MenuScreenLayout
+            action={
+                <Button variant="danger" onClick={onLeave} disabled={isLeaving}>
+                    leave
                 </Button>
-            ) : (
-                <p className={styles.waiting}>waiting for {ownerName} to start the game</p>
-            )}
-            {error !== null && (
-                <p role="alert" className={styles.error}>
-                    {error}
-                </p>
-            )}
+            }
+        >
+            <section className={styles.island}>
+                <h2 className={styles.heading}>room code</h2>
+                <div className={styles.codeRow}>
+                    <strong className={styles.code}>{roomCode}</strong>
+                    <Button onClick={handleCopy}>
+                        {isCopied ? 'copied!' : 'copy invite link'}
+                    </Button>
+                </div>
+            </section>
 
-            <Button
-                variant="danger"
-                className={styles.leave}
-                onClick={onLeave}
-                disabled={isLeaving}
-            >
-                leave
-            </Button>
+            <section className={styles.island}>
+                <h2 className={styles.heading}>players</h2>
+                <ul>
+                    {players.map(({ id, name }) => (
+                        <li key={id} className={styles.player}>
+                            {name}
+                            {id === ownerId && <span className={styles.pill}>owner</span>}
+                            {id === myId && (
+                                <span className={styles.pill} data-variant="me">
+                                    me
+                                </span>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+
+                {isOwner ? (
+                    <Button
+                        onClick={handleStartGame}
+                        disabled={isPending || players.length < MIN_PLAYERS}
+                    >
+                        start game
+                    </Button>
+                ) : (
+                    <p className={styles.waiting}>waiting for {ownerName} to start the game</p>
+                )}
+                {error !== null && (
+                    <p role="alert" className={styles.error}>
+                        {error}
+                    </p>
+                )}
+            </section>
         </MenuScreenLayout>
     );
 }
