@@ -2,6 +2,9 @@
     display: flex;
     justify-content: center;
     padding: var(--hand-lift-room) 0 var(--space-4);
+    min-height: calc(
+        var(--card-width) / (var(--card-ratio)) + var(--hand-lift-room) + var(--space-4)
+    );
 }
 
 .cardSlot {
