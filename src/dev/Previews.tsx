@@ -52,6 +52,8 @@ const FULL_HAND = createDeck().filter(
     (card) => card.id !== TOP_CARD_ID && card.id !== LAST_CARD_ID,
 );
 
+const TURN_TIMER: TurnTimer = { endsInMs: 25_000, totalMs: 25_000 };
+
 const ROOM_CODE = 'K7QD2M';
 const ME = { id: 'me', name: 'My Name', online: true };
 const PLAYER_A = { id: 'a', name: 'Player A', online: true };
@@ -127,15 +129,17 @@ const STATES: Record<string, ReactNode> = {
 
     'room-guest': room({ ownerId: 'a', players: [PLAYER_A, ME] }),
 
-    'my-turn': game(),
+    'my-turn': game({ turnTimer: TURN_TIMER }),
 
     'pending-draws': game({
+        turnTimer: TURN_TIMER,
         playPileTop: makeCards('hearts-9', 'hearts-7'),
         pending: { type: 'draws', count: 3 },
         playableCardIds: ['leaves-7'],
     }),
 
     'pending-skips': game({
+        turnTimer: TURN_TIMER,
         myHand: makeCards('leaves-ace', 'hearts-king', 'acorns-ober'),
         playPileTop: makeCards('hearts-9', 'hearts-ace'),
         pending: { type: 'skips', count: 1 },
@@ -160,16 +164,16 @@ const STATES: Record<string, ReactNode> = {
 
     // an ober was played and bells chosen: the suit differs from the top card
     'changed-suit': game({
+        turnTimer: TURN_TIMER,
         playPileTop: makeCards('hearts-9', 'acorns-ober'),
         currentSuit: 'bells',
         playableCardIds: ['acorns-ober', 'bells-9'],
     }),
 
-    // the turn timer runs from page load, refresh to replay it
     'opponent-turn': game({
         ...NOTHING_TO_PLAY,
         currentPlayerId: 'a',
-        turnTimer: { endsInMs: 25_000, totalMs: 25_000 },
+        turnTimer: TURN_TIMER,
     }),
 
     // joined mid-turn: the fill starts 60% full
@@ -180,7 +184,10 @@ const STATES: Record<string, ReactNode> = {
     }),
 
     // player counts: 2 to 5 (3 is my-turn above, 5 is crowded below)
-    'two-players': game({ opponents: [{ id: 'a', name: 'Player A', cardCount: 4 }] }),
+    'two-players': game({
+        opponents: [{ id: 'a', name: 'Player A', cardCount: 4 }],
+        turnTimer: TURN_TIMER,
+    }),
 
     // B is on the move, D is offline
     'four-players': game({
@@ -244,6 +251,7 @@ const STATES: Record<string, ReactNode> = {
 
     // I hold 30 cards, playable: hearts, 9s, obers
     'my-full-hand': game({
+        turnTimer: TURN_TIMER,
         myHand: FULL_HAND,
         opponents: [{ id: 'a', name: 'Player A', cardCount: 1 }],
         drawPileLength: 0,

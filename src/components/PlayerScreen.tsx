@@ -63,6 +63,12 @@ function getActionText(playerView: PlayerView): ActionText | null {
     return null;
 }
 
+// negative delay = the animation starts as if it ran for elapsedMs already
+function getFillStyle({ endsInMs, totalMs }: TurnTimer): CSSProperties {
+    const elapsedMs = totalMs - endsInMs;
+    return { animationDuration: `${totalMs}ms`, animationDelay: `${-elapsedMs}ms` };
+}
+
 type Props = {
     playerView: PlayerView;
     roomCode?: string; // online game only
@@ -183,6 +189,13 @@ export function PlayerScreen({
             <div className={styles.actionArea}>
                 {actionText && (
                     <p className={styles.actionText} data-my-turn={isMyTurn}>
+                        {isMyTurn && turnTimer && (
+                            <span
+                                key={turnTimer.endsInMs}
+                                className={styles.fill}
+                                style={getFillStyle(turnTimer)}
+                            />
+                        )}
                         {actionText.name && (
                             <span className={styles.actionName}>{actionText.name}</span>
                         )}{' '}
