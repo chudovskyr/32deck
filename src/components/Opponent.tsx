@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { PlayerView } from '../../shared/game';
+import type { TurnTimer } from '../../shared/socketEvents';
 import { Card } from './Card';
 import styles from './Opponent.module.css';
 
@@ -7,9 +8,16 @@ type Props = {
     opponent: PlayerView['opponents'][number];
     isOnTurn: boolean;
     isOffline: boolean;
+    turnTimer: TurnTimer | null;
 };
 
-export function Opponent({ opponent, isOnTurn, isOffline }: Props) {
+// negative delay = the animation starts as if it ran for elapsedMs already
+function getFillStyle({ endsInMs, totalMs }: TurnTimer): CSSProperties {
+    const elapsedMs = totalMs - endsInMs;
+    return { animationDuration: `${totalMs}ms`, animationDelay: `${-elapsedMs}ms` };
+}
+
+export function Opponent({ opponent, isOnTurn, isOffline, turnTimer }: Props) {
     const { name, cardCount } = opponent;
 
     return (
@@ -19,11 +27,19 @@ export function Opponent({ opponent, isOnTurn, isOffline }: Props) {
                 {isOffline && ' (offline)'}
                 {isOnTurn && (
                     <span className={styles.turn}>
+                        {turnTimer && (
+                            // a new key on every update restarts the fill in sync with the server
+                            <span
+                                key={turnTimer.endsInMs}
+                                className={styles.fill}
+                                style={getFillStyle(turnTimer)}
+                            />
+                        )}
                         {[...'on turn'].map((letter, i) => (
                             <span
                                 key={i}
                                 className={styles.letter}
-                                style={{ '--i': i } as CSSProperties}
+                                style={{ animationDelay: `${i * 50}ms` }}
                             >
                                 {letter}
                             </span>

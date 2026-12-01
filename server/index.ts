@@ -14,6 +14,7 @@ import {
     returnToRoom,
     setOffline,
     startGame,
+    syncTurnTimer,
     type Room,
     type Seat,
 } from './rooms.ts';
@@ -26,7 +27,9 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(port, {
     maxHttpBufferSize: 10_000,
 });
 
+// called after every change
 function emitState(room: Room) {
+    syncTurnTimer(room, () => emitState(room));
     room.players.forEach((player) => {
         if (player.socketId !== null) {
             io.to(player.socketId).emit('stateUpdated', getOnlineState(room, player));

@@ -13,9 +13,15 @@ export interface RoomView {
     }[];
 }
 
+export interface TurnTimer {
+    endsInMs: number;
+    totalMs: number;
+}
+
 export interface OnlineState {
     room: RoomView;
     game: PlayerView | null;
+    turnTimer: TurnTimer | null;
 }
 
 export interface JoinRoomPayload {

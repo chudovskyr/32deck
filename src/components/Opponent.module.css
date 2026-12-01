@@ -17,6 +17,21 @@
     font-weight: var(--weight-semibold);
     line-height: 1;
     white-space: nowrap;
+    overflow: hidden; /* keeps the fill inside the badge */
+}
+
+.fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1; /* behind the letters */
+    background-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
+    animation: fill linear forwards;
+}
+
+@keyframes fill {
+    from {
+        translate: -100%;
+    }
 }
 
 .letter {
@@ -27,18 +42,15 @@
 @media (prefers-reduced-motion: no-preference) {
     .letter {
         animation: wave 1.2s ease-in-out infinite;
-        animation-delay: calc(var(--i) * 50ms);
     }
 }
 
 @keyframes wave {
-    0%,
-    30%,
-    100% {
-        translate: 0 0;
-    }
     15% {
         translate: 0 -0.2em;
+    }
+    30% {
+        translate: 0;
     }
 }
 

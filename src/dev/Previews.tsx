@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { createDeck, SUITS, type Card, type Rank, type Suit } from '../../shared/deck';
 import type { PlayerView } from '../../shared/game';
 import type { Result } from '../../shared/result';
-import type { RoomView } from '../../shared/socketEvents';
+import type { RoomView, TurnTimer } from '../../shared/socketEvents';
 import { Card as CardView } from '../components/Card';
 import { PlayerScreen } from '../components/PlayerScreen';
 import { RoomScreen } from '../components/RoomScreen';
@@ -52,6 +52,8 @@ const FULL_HAND = createDeck().filter(
     (card) => card.id !== TOP_CARD_ID && card.id !== LAST_CARD_ID,
 );
 
+const TURN_TIMER: TurnTimer = { endsInMs: 25_000, totalMs: 25_000 };
+
 const ROOM_CODE = 'K7QD2M';
 const ME = { id: 'me', name: 'My Name', online: true };
 const PLAYER_A = { id: 'a', name: 'Player A', online: true };
@@ -71,14 +73,18 @@ function room(overrides: Partial<RoomView> = {}) {
     return <RoomScreen room={roomView} onStartGame={ok} onLeave={noop} />;
 }
 
-type GameOptions = Partial<PlayerView> & { offlinePlayerIds?: string[] };
+type GameOptions = Partial<PlayerView> & {
+    offlinePlayerIds?: string[];
+    turnTimer?: TurnTimer | null;
+};
 
-function game({ offlinePlayerIds = [], ...overrides }: GameOptions = {}) {
+function game({ offlinePlayerIds = [], turnTimer = null, ...overrides }: GameOptions = {}) {
     return (
         <PlayerScreen
             playerView={makePlayerView(overrides)}
             roomCode={ROOM_CODE}
             offlinePlayerIds={offlinePlayerIds}
+            turnTimer={turnTimer}
             onMove={(move) => console.log('move', move)}
             onNextRound={noop}
             onPlayAgain={noop}
@@ -123,15 +129,17 @@ const STATES: Record<string, ReactNode> = {
 
     'room-guest': room({ ownerId: 'a', players: [PLAYER_A, ME] }),
 
-    'my-turn': game(),
+    'my-turn': game({ turnTimer: TURN_TIMER }),
 
     'pending-draws': game({
+        turnTimer: TURN_TIMER,
         playPileTop: makeCards('hearts-9', 'hearts-7'),
         pending: { type: 'draws', count: 3 },
         playableCardIds: ['leaves-7'],
     }),
 
     'pending-skips': game({
+        turnTimer: TURN_TIMER,
         myHand: makeCards('leaves-ace', 'hearts-king', 'acorns-ober'),
         playPileTop: makeCards('hearts-9', 'hearts-ace'),
         pending: { type: 'skips', count: 1 },
@@ -156,15 +164,30 @@ const STATES: Record<string, ReactNode> = {
 
     // an ober was played and bells chosen: the suit differs from the top card
     'changed-suit': game({
+        turnTimer: TURN_TIMER,
         playPileTop: makeCards('hearts-9', 'acorns-ober'),
         currentSuit: 'bells',
         playableCardIds: ['acorns-ober', 'bells-9'],
     }),
 
-    'opponent-turn': game({ ...NOTHING_TO_PLAY, currentPlayerId: 'a' }),
+    'opponent-turn': game({
+        ...NOTHING_TO_PLAY,
+        currentPlayerId: 'a',
+        turnTimer: TURN_TIMER,
+    }),
+
+    // joined mid-turn: the fill starts 60% full
+    'opponent-turn-halfway': game({
+        ...NOTHING_TO_PLAY,
+        currentPlayerId: 'a',
+        turnTimer: { endsInMs: 10_000, totalMs: 25_000 },
+    }),
 
     // player counts: 2 to 5 (3 is my-turn above, 5 is crowded below)
-    'two-players': game({ opponents: [{ id: 'a', name: 'Player A', cardCount: 4 }] }),
+    'two-players': game({
+        opponents: [{ id: 'a', name: 'Player A', cardCount: 4 }],
+        turnTimer: TURN_TIMER,
+    }),
 
     // B is on the move, D is offline
     'four-players': game({
@@ -223,10 +246,12 @@ const STATES: Record<string, ReactNode> = {
         ],
         currentPlayerId: 'c',
         offlinePlayerIds: ['c'],
+        turnTimer: { endsInMs: 6_000, totalMs: 6_000 }, // the short offline turn
     }),
 
     // I hold 30 cards, playable: hearts, 9s, obers
     'my-full-hand': game({
+        turnTimer: TURN_TIMER,
         myHand: FULL_HAND,
         opponents: [{ id: 'a', name: 'Player A', cardCount: 1 }],
         drawPileLength: 0,

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { type Move, type PlayerView } from '../../shared/game';
+import type { TurnTimer } from '../../shared/socketEvents';
 import { InteractiveCard } from './InteractiveCard';
 import { Hand } from './Hand';
 import { Opponent } from './Opponent';
@@ -62,10 +63,17 @@ function getActionText(playerView: PlayerView): ActionText | null {
     return null;
 }
 
+// negative delay = the animation starts as if it ran for elapsedMs already
+function getFillStyle({ endsInMs, totalMs }: TurnTimer): CSSProperties {
+    const elapsedMs = totalMs - endsInMs;
+    return { animationDuration: `${totalMs}ms`, animationDelay: `${-elapsedMs}ms` };
+}
+
 type Props = {
     playerView: PlayerView;
     roomCode?: string; // online game only
     offlinePlayerIds?: string[]; // online game only
+    turnTimer?: TurnTimer | null; // online game only
     isPending?: boolean; // online game only, a move is waiting for the server
     onMove: (move: Move) => void;
     onNextRound: () => void;
@@ -77,6 +85,7 @@ export function PlayerScreen({
     playerView,
     roomCode,
     offlinePlayerIds = [],
+    turnTimer = null,
     isPending = false,
     onMove,
     onNextRound,
@@ -149,6 +158,7 @@ export function PlayerScreen({
                                 opponent={opp}
                                 isOnTurn={phase === 'playing' && opp.id === currentPlayerId}
                                 isOffline={offlinePlayerIds.includes(opp.id)}
+                                turnTimer={turnTimer}
                             />
                         </li>
                     ))}
@@ -179,6 +189,13 @@ export function PlayerScreen({
             <div className={styles.actionArea}>
                 {actionText && (
                     <p className={styles.actionText} data-my-turn={isMyTurn}>
+                        {isMyTurn && turnTimer && (
+                            <span
+                                key={turnTimer.endsInMs}
+                                className={styles.fill}
+                                style={getFillStyle(turnTimer)}
+                            />
+                        )}
                         {actionText.name && (
                             <span className={styles.actionName}>{actionText.name}</span>
                         )}{' '}
