@@ -1,13 +1,18 @@
 .screen {
     min-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr;
+}
+
+.header {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
-    gap: var(--space-6);
+    padding: var(--space-2) var(--space-4);
 }
 
 .content {
+    place-self: center;
     width: min(100%, 22.5rem);
     display: flex;
     flex-direction: column;

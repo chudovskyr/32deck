@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { MAX_NAME_LENGTH, ROOM_CODE_LENGTH } from '../../shared/constants';
+import type { Card as CardType } from '../../shared/deck';
 import type { Result } from '../../shared/result';
 import type { JoinRoomPayload } from '../../shared/socketEvents';
 import { Button } from './Button';
-import { MenuScreenLayout } from './MenuScreenLayout';
+import { Card } from './Card';
 import styles from './StartScreen.module.css';
 
 const NAME_KEY = 'playerName';
+
+const SHOWCASE_CARD: CardType = { id: 'hearts-7', suit: 'hearts', rank: '7' };
 
 type Props = {
     onJoinRoom: (payload: JoinRoomPayload) => Promise<Result>;
@@ -21,13 +24,11 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
     const [error, setError] = useState<string | null>(null);
     const [isPending, setIsPending] = useState(false);
 
+    const hasName = name.trim().length > 0;
+
     async function handleCreateRoom() {
         setError(null);
         const trimmedName = name.trim();
-        if (!trimmedName.length) {
-            setError("name can't be empty");
-            return;
-        }
         setIsPending(true);
         const result = await onCreateRoom(trimmedName);
         if (!result.ok) {
@@ -41,10 +42,6 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
     async function handleJoinRoom() {
         setError(null);
         const trimmedName = name.trim();
-        if (!trimmedName.length) {
-            setError("name can't be empty");
-            return;
-        }
         const trimmedCode = roomCode.trim();
         if (trimmedCode.length !== ROOM_CODE_LENGTH) {
             setError(`room code needs to have ${ROOM_CODE_LENGTH} characters`);
@@ -63,39 +60,56 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
     }
 
     return (
-        <MenuScreenLayout>
-            <label className={styles.field}>
-                your name
-                <input
-                    className={styles.input}
-                    value={name}
-                    maxLength={MAX_NAME_LENGTH}
-                    onChange={(e) => setName(e.target.value)}
-                />
-            </label>
-            <Button onClick={handleCreateRoom} disabled={isPending}>
-                create room
-            </Button>
-            <p className={styles.or}>or</p>
-            <div className={styles.joinRow}>
-                <label className={styles.field}>
-                    room code
-                    <input
-                        className={styles.input}
-                        value={roomCode}
-                        maxLength={ROOM_CODE_LENGTH}
-                        onChange={(e) => setRoomCode(e.target.value)}
-                    />
-                </label>
-                <Button onClick={handleJoinRoom} disabled={isPending || roomCode.length === 0}>
-                    join room
-                </Button>
+        <section className={styles.screen}>
+            <div className={styles.card}>
+                <Card card={SHOWCASE_CARD} />
             </div>
-            {error !== null && (
-                <p role="alert" className={styles.error}>
-                    {error}
-                </p>
-            )}
-        </MenuScreenLayout>
+
+            <div className={styles.panel}>
+                <h1 className={styles.logo}>32deck</h1>
+
+                <section className={styles.island}>
+                    <label className={styles.field}>
+                        <span className={styles.heading}>your name</span>
+                        <input
+                            className={styles.input}
+                            value={name}
+                            maxLength={MAX_NAME_LENGTH}
+                            onChange={(e) => setName(e.target.value)}
+                        />
+                    </label>
+                </section>
+
+                <section className={styles.island}>
+                    <div className={styles.joinRow}>
+                        <label className={styles.field}>
+                            room code
+                            <input
+                                className={styles.input}
+                                value={roomCode}
+                                maxLength={ROOM_CODE_LENGTH}
+                                onChange={(e) => setRoomCode(e.target.value)}
+                            />
+                        </label>
+                        <Button
+                            onClick={handleJoinRoom}
+                            disabled={isPending || !hasName || roomCode.length === 0}
+                        >
+                            join room
+                        </Button>
+                    </div>
+                    <p className={styles.or}>or</p>
+                    <Button onClick={handleCreateRoom} disabled={isPending || !hasName}>
+                        create room
+                    </Button>
+                </section>
+
+                {error !== null && (
+                    <p role="alert" className={styles.error}>
+                        {error}
+                    </p>
+                )}
+            </div>
+        </section>
     );
 }
