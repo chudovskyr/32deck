@@ -47,7 +47,11 @@ export function Opponent({ opponent, isOnTurn, isOffline, turnTimer }: Props) {
                     </span>
                 )}
             </h3>
-            <div className={styles.cards} style={{ '--n': cardCount } as CSSProperties}>
+            <div
+                className={styles.cards}
+                data-on-turn={isOnTurn}
+                style={{ '--n': cardCount } as CSSProperties}
+            >
                 {Array.from({ length: cardCount }, (_, i) => (
                     <Card key={i} />
                 ))}

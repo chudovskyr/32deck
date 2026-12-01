@@ -36,8 +36,8 @@
 .actionText[data-my-turn='true'] {
     position: relative;
     padding-bottom: var(--space-1);
-    color: var(--color-accent);
-    box-shadow: inset 0 -3px color-mix(in srgb, var(--color-accent) 20%, transparent); /* the track */
+    color: var(--color-info);
+    box-shadow: inset 0 -3px color-mix(in srgb, var(--color-info) 20%, transparent); /* the track */
     overflow: hidden;
     font-size: var(--text-md);
     font-weight: var(--weight-semibold);
@@ -47,7 +47,7 @@
     position: absolute;
     inset: auto 0 0;
     height: 3px;
-    background-color: var(--color-accent);
+    background-color: var(--color-info);
     animation: fill linear forwards;
 }
 
@@ -119,7 +119,7 @@
 }
 
 .effect[data-my-turn='true'] {
-    background-color: var(--color-accent);
+    background-color: var(--color-info);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -143,7 +143,7 @@
 
 @keyframes ping {
     from {
-        box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 55%, transparent);
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-info) 55%, transparent);
     }
     to {
         box-shadow: 0 0 0 12px transparent;

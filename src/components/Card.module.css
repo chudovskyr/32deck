@@ -31,7 +31,7 @@
 }
 
 .card[data-side='back']::before {
-    --stripe-gap: 10px;
+    --stripe-gap: calc(var(--card-width) * 0.15); /* scales, so small cards keep the same pattern */
     --stripe-color: color-mix(in srgb, var(--color-fg) 50%, transparent);
     --stripe:
         transparent 0 var(--stripe-gap),

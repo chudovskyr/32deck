@@ -78,7 +78,7 @@ type GameOptions = Partial<PlayerView> & {
     turnTimer?: TurnTimer | null;
 };
 
-function game({ offlinePlayerIds = [], turnTimer = null, ...overrides }: GameOptions = {}) {
+function game({ offlinePlayerIds = [], turnTimer = TURN_TIMER, ...overrides }: GameOptions = {}) {
     return (
         <PlayerScreen
             playerView={makePlayerView(overrides)}
@@ -129,17 +129,15 @@ const STATES: Record<string, ReactNode> = {
 
     'room-guest': room({ ownerId: 'a', players: [PLAYER_A, ME] }),
 
-    'my-turn': game({ turnTimer: TURN_TIMER }),
+    'my-turn': game(),
 
     'pending-draws': game({
-        turnTimer: TURN_TIMER,
         playPileTop: makeCards('hearts-9', 'hearts-7'),
         pending: { type: 'draws', count: 3 },
         playableCardIds: ['leaves-7'],
     }),
 
     'pending-skips': game({
-        turnTimer: TURN_TIMER,
         myHand: makeCards('leaves-ace', 'hearts-king', 'acorns-ober'),
         playPileTop: makeCards('hearts-9', 'hearts-ace'),
         pending: { type: 'skips', count: 1 },
@@ -164,7 +162,6 @@ const STATES: Record<string, ReactNode> = {
 
     // an ober was played and bells chosen: the suit differs from the top card
     'changed-suit': game({
-        turnTimer: TURN_TIMER,
         playPileTop: makeCards('hearts-9', 'acorns-ober'),
         currentSuit: 'bells',
         playableCardIds: ['acorns-ober', 'bells-9'],
@@ -173,7 +170,6 @@ const STATES: Record<string, ReactNode> = {
     'opponent-turn': game({
         ...NOTHING_TO_PLAY,
         currentPlayerId: 'a',
-        turnTimer: TURN_TIMER,
     }),
 
     // joined mid-turn: the fill starts 60% full
@@ -186,7 +182,6 @@ const STATES: Record<string, ReactNode> = {
     // player counts: 2 to 5 (3 is my-turn above, 5 is crowded below)
     'two-players': game({
         opponents: [{ id: 'a', name: 'Player A', cardCount: 4 }],
-        turnTimer: TURN_TIMER,
     }),
 
     // B is on the move, D is offline
@@ -251,7 +246,6 @@ const STATES: Record<string, ReactNode> = {
 
     // I hold 30 cards, playable: hearts, 9s, obers
     'my-full-hand': game({
-        turnTimer: TURN_TIMER,
         myHand: FULL_HAND,
         opponents: [{ id: 'a', name: 'Player A', cardCount: 1 }],
         drawPileLength: 0,

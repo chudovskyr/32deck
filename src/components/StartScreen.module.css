@@ -32,10 +32,85 @@
 
 .joinRow > .field {
     flex: 1;
+    min-width: 0;
+}
+
+.joinRow > button {
+    flex: none;
 }
 
 .error {
     color: var(--color-danger);
     font-size: var(--text-sm);
     text-align: center;
+}
+
+.screen {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-16);
+    padding: var(--space-8);
+}
+
+.card {
+    --card-width: clamp(10rem, 22vw, 18rem);
+    display: grid;
+    place-items: center;
+    transition:
+        transform var(--duration-slow) ease-out,
+        scale var(--duration-fast);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .card:hover {
+        transform: perspective(60rem) rotateY(-10deg) rotateX(4deg) scale(1.03);
+    }
+}
+
+.card:active {
+    scale: 0.96;
+}
+
+.panel {
+    width: 22.5rem;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.logo {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    text-align: center;
+    letter-spacing: -0.09em;
+}
+
+.island {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-md);
+}
+
+.heading {
+    color: var(--color-fg);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+}
+
+/* phones: the card on top and smaller, the form under it */
+@media (max-width: 40rem) {
+    .screen {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        --card-width: 7rem;
+    }
 }
