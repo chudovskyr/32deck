@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import {
+    applyBotMove,
     applyTimeoutMove,
     createGame,
     getPlayerView,
@@ -47,6 +48,7 @@ export interface Seat {
 const OFFLINE_TIMEOUT_MS = 60 * 1000;
 const TURN_TIMEOUT_MS = 25 * 1000;
 const OFFLINE_TURN_TIMEOUT_MS = 6 * 1000;
+const BOT_MOVE_DELAY_MS = 1.5 * 1000;
 
 const rooms = new Map<string, Room>();
 const roomCodeByToken = new Map<string, string>();
@@ -88,12 +90,16 @@ export function removeSeat({ room, player }: Seat) {
     room.players = room.players.filter(({ id }) => id !== player.id);
     roomCodeByToken.delete(player.token);
 
-    if (room.players.length === 0) {
+    const humans = room.players.filter((p) => !p.isBot);
+    if (humans.length === 0) {
+        // no game, so the next emitState stops the turn timer
+        room.game = null;
+        room.players.forEach(({ token }) => roomCodeByToken.delete(token));
         rooms.delete(room.code);
         return;
     }
     if (room.ownerId === player.id) {
-        room.ownerId = room.players[0].id;
+        room.ownerId = humans[0].id;
     }
     if (room.game) {
         room.game = removePlayer(room.game, player.id);
@@ -106,7 +112,7 @@ export function removeSeat({ room, player }: Seat) {
 function endGame(room: Room) {
     room.game = null;
     room.players
-        .filter((player) => player.socketId === null)
+        .filter((player) => player.socketId === null && !player.isBot)
         .forEach((player) => removeSeat({ room, player }));
 }
 
@@ -309,14 +315,26 @@ export function syncTurnTimer(room: Room, onTimeout: () => void) {
 
 function startTurnTimer(room: Room, game: GameState, onTimeout: () => void) {
     const { playersOrder, currentPlayerIndex } = game.round;
+
     const currentPlayerId = playersOrder[currentPlayerIndex];
     const currentPlayer = room.players.find(({ id }) => id === currentPlayerId);
-    const isOnline = currentPlayer && currentPlayer.socketId !== null;
-    const totalMs = isOnline ? TURN_TIMEOUT_MS : OFFLINE_TURN_TIMEOUT_MS;
+    if (!currentPlayer) {
+        throw new Error(`Player ${currentPlayerId} is not in the room`);
+    }
+
+    const isOnline = currentPlayer.socketId !== null;
+    const isBot = currentPlayer.isBot;
+    const totalMs = isBot
+        ? BOT_MOVE_DELAY_MS
+        : isOnline
+          ? TURN_TIMEOUT_MS
+          : OFFLINE_TURN_TIMEOUT_MS;
 
     const timeout = setTimeout(() => {
         try {
-            const result = applyTimeoutMove(game, currentPlayerId);
+            const result = isBot
+                ? applyBotMove(game, currentPlayerId)
+                : applyTimeoutMove(game, currentPlayerId);
             if (!result.ok) {
                 throw new Error(result.error);
             }
