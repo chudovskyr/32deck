@@ -85,14 +85,16 @@ export function OnlineGame() {
         }
 
         const offlinePlayerIds = room.players
-            .filter((player) => !player.online)
+            .filter((player) => !player.online && !player.isBot)
             .map((player) => player.id);
+        const botIds = room.players.filter((player) => player.isBot).map((player) => player.id);
 
         return (
             <PlayerScreen
                 playerView={game}
                 roomCode={room.roomCode}
                 offlinePlayerIds={offlinePlayerIds}
+                botIds={botIds}
                 turnTimer={turnTimer}
                 isPending={isPending}
                 onMove={handleMove}

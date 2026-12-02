@@ -77,15 +77,22 @@ function room(overrides: Partial<RoomView> = {}) {
 
 type GameOptions = Partial<PlayerView> & {
     offlinePlayerIds?: string[];
+    botIds?: string[];
     turnTimer?: TurnTimer | null;
 };
 
-function game({ offlinePlayerIds = [], turnTimer = TURN_TIMER, ...overrides }: GameOptions = {}) {
+function game({
+    offlinePlayerIds = [],
+    botIds = [],
+    turnTimer = TURN_TIMER,
+    ...overrides
+}: GameOptions = {}) {
     return (
         <PlayerScreen
             playerView={makePlayerView(overrides)}
             roomCode={ROOM_CODE}
             offlinePlayerIds={offlinePlayerIds}
+            botIds={botIds}
             turnTimer={turnTimer}
             onMove={(move) => console.log('move', move)}
             onNextRound={noop}
@@ -186,16 +193,17 @@ const STATES: Record<string, ReactNode> = {
         opponents: [{ id: 'a', name: 'Player A', cardCount: 4 }],
     }),
 
-    // B is on the move, D is offline
+    // B is on the move, D is offline, the first opponent is a bot
     'four-players': game({
         ...NOTHING_TO_PLAY,
         opponents: [
-            { id: 'a', name: 'Player A', cardCount: 4 },
+            { id: 'bot-1', name: 'bot #1', cardCount: 4 },
             { id: 'b', name: 'Player B', cardCount: 3 },
             { id: 'd', name: 'Player D', cardCount: 6 },
         ],
         currentPlayerId: 'b',
         offlinePlayerIds: ['d'],
+        botIds: ['bot-1'],
     }),
 
     'round-over': game({
