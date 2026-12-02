@@ -33,7 +33,7 @@ Full rules: [Slovak Mau-Mau](docs/slovak-maumau.md).
 |         |                                                      |
 | ------- | ---------------------------------------------------- |
 | Client  | React 19, TypeScript, Vite, CSS Modules              |
-| Server  | Node 24, Socket.IO, Zod                              |
+| Server  | Node 24, Socket.IO, Zod, pino                        |
 | Shared  | Pure TypeScript game engine used by both sides       |
 | Tests   | Vitest                                               |
 | CI      | GitHub Actions: format, lint, typecheck, build, test |
@@ -51,6 +51,7 @@ src/      React client
 - **Players are identified by a token** stored in the browser, not by the socket id, so a reconnect restores the seat.
 - **Pure engine.** `shared/` is plain functions on plain data, so the rules are covered by 90+ unit tests that run without a server or a browser.
 - **Thin socket layer on the client.** The `useOnlineGame` hook owns the socket, components only get state and callbacks.
+- **Structured logs.** Every log line carries its socket id, so you can follow one player's session.
 
 More details: [multiplayer](docs/multiplayer.md) (how a move travels, reconnects, leaving, bots) and [errors](docs/errors.md) (when to return an error and when to throw).
 
@@ -63,6 +64,8 @@ npm run dev          # client on http://localhost:5173
 ```
 
 No env file needed, the defaults point to localhost. Production variables are in [.env.example](.env.example).
+
+Server logs: `info` by default, `LOG_LEVEL=debug` adds every socket event. `dev:server` uses `debug` and pretty-prints the output.
 
 ## Limitations
 

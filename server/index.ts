@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { Logger } from 'pino';
 import { Server } from 'socket.io';
 import type { Result } from '../shared/result.ts';
 import type { ClientToServerEvents, ServerToClientEvents } from '../shared/socketEvents.ts';
@@ -27,6 +28,7 @@ import {
     playerNameSchema,
     tokenSchema,
 } from './schemas.ts';
+import { logger } from './logger.ts';
 
 const port = Number(process.env.PORT ?? 3001);
 const clientOrigin = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
@@ -46,6 +48,7 @@ function emitState(room: Room) {
 }
 
 function handleSafely<Data extends object>(
+    log: Logger,
     ack: (result: Result<Data>) => void,
     handle: () => Result<Data>,
 ) {
@@ -57,7 +60,7 @@ function handleSafely<Data extends object>(
     try {
         result = handle();
     } catch (error) {
-        console.error(error);
+        log.error({ err: error }, 'event handler failed');
         result = { ok: false, error: 'Server error' };
     }
 
@@ -69,6 +72,13 @@ function createToken() {
 }
 
 io.on('connection', (socket) => {
+    const log = logger.child({ socketId: socket.id });
+    // filter out the the ack callback
+    socket.onAny((event, ...args) => {
+        const data = args.filter((arg) => typeof arg !== 'function');
+        log.debug({ event, payload: data.length > 1 ? data : data[0] }, 'event');
+    });
+
     const { token: sentToken } = socket.handshake.auth;
     // this token is valid throughout the whole life of this connection
     const token = tokenSchema.validate(sentToken) ? sentToken : createToken();
@@ -88,12 +98,13 @@ io.on('connection', (socket) => {
         } else {
             socket.emit('stateUpdated', null);
         }
+        log.info({ rejoined: rejoined !== null }, 'connected');
     } catch (error) {
-        console.error(error);
+        log.error({ err: error }, 'rejoin failed');
     }
 
     function handleSeatAction(ack: (result: Result) => void, action: (seat: Seat) => Result) {
-        handleSafely(ack, () => {
+        handleSafely(log, ack, () => {
             const seat = findSocketSeat(token, socket.id);
             if (!seat) {
                 return { ok: false, error: 'Not in a room' };
@@ -113,7 +124,7 @@ io.on('connection', (socket) => {
     });
 
     socket.on('createRoom', (ownerName, ack) => {
-        handleSafely(ack, () => {
+        handleSafely(log, ack, () => {
             const parsed = playerNameSchema.safeParse(ownerName);
             if (!parsed.success) {
                 return { ok: false, error: 'Invalid name' };
@@ -127,12 +138,13 @@ io.on('connection', (socket) => {
                 return result;
             }
             emitState(result.seat.room);
+            log.info({ roomCode: result.seat.room.code }, 'room created');
             return { ok: true };
         });
     });
 
     socket.on('joinRoom', (payload, ack) => {
-        handleSafely(ack, () => {
+        handleSafely(log, ack, () => {
             const parsed = joinRoomSchema.safeParse(payload);
             if (!parsed.success) {
                 return { ok: false, error: 'Invalid room code or name' };
@@ -147,11 +159,21 @@ io.on('connection', (socket) => {
                 return result;
             }
             emitState(result.seat.room);
+            log.info({ roomCode }, 'room joined');
             return { ok: true };
         });
     });
 
-    socket.on('startGame', (ack) => handleSeatAction(ack, startGame));
+    socket.on('startGame', (ack) =>
+        handleSeatAction(ack, (seat) => {
+            const result = startGame(seat);
+            if (result.ok) {
+                const { room } = seat;
+                log.info({ roomCode: room.code, playerCount: room.players.length }, 'game started');
+            }
+            return result;
+        }),
+    );
 
     socket.on('move', (payload, ack) =>
         handleSeatAction(ack, (seat) => {
@@ -170,13 +192,15 @@ io.on('connection', (socket) => {
 
     socket.on('leaveRoom', (ack) =>
         handleSeatAction(ack, (seat) => {
+            log.info({ roomCode: seat.room.code }, 'leaving room');
             removeSeat(seat);
             socket.emit('stateUpdated', null);
             return { ok: true };
         }),
     );
 
-    socket.on('disconnect', () => {
+    socket.on('disconnect', (reason) => {
+        log.info({ reason }, 'disconnected');
         try {
             const seat = findSocketSeat(token, socket.id);
             if (!seat) {
@@ -190,7 +214,7 @@ io.on('connection', (socket) => {
             }
             emitState(seat.room);
         } catch (error) {
-            console.error(error);
+            log.error({ err: error }, 'disconnect failed');
         }
     });
 
@@ -207,4 +231,4 @@ io.on('connection', (socket) => {
     );
 });
 
-console.log(`✅ server on port ${port} 🫡`);
+logger.info({ port }, 'server started 🫡');

@@ -15,6 +15,9 @@ import {
 import type { Result } from '../shared/result.ts';
 import { ROOM_CODE_LENGTH } from '../shared/constants.ts';
 import type { OnlineState } from '../shared/socketEvents.ts';
+import { logger } from './logger.ts';
+
+const serverLog = logger.child({}, { msgPrefix: '[server] ' });
 
 interface Player {
     id: string;
@@ -96,6 +99,7 @@ export function removeSeat({ room, player }: Seat) {
         room.game = null;
         room.players.forEach(({ token }) => roomCodeByToken.delete(token));
         rooms.delete(room.code);
+        serverLog.info({ roomCode: room.code }, 'room deleted');
         return;
     }
     if (room.ownerId === player.id) {
@@ -286,10 +290,15 @@ export function setOffline(seat: Seat, onTimeout: () => void) {
     seat.player.socketId = null;
     seat.player.removeTimer = setTimeout(() => {
         try {
+            const { room, player } = seat;
+            serverLog.info({ roomCode: room.code, playerId: player.id }, 'removing offline player');
             removeSeat(seat);
             onTimeout();
         } catch (error) {
-            console.error(error);
+            serverLog.error(
+                { err: error, roomCode: seat.room.code },
+                'removing offline player failed',
+            );
         }
     }, OFFLINE_TIMEOUT_MS);
 }
@@ -355,9 +364,15 @@ function startTurnTimer(room: Room, game: GameState, onTimeout: () => void) {
                 throw new Error(result.error);
             }
             room.game = result.game;
+            if (!isBot) {
+                serverLog.info(
+                    { roomCode: room.code, playerId: currentPlayerId },
+                    'turn timed out',
+                );
+            }
             onTimeout();
         } catch (error) {
-            console.error(error);
+            serverLog.error({ err: error, roomCode: room.code }, 'turn timeout failed');
         }
     }, totalMs);
 
