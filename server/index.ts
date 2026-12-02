@@ -73,10 +73,10 @@ function createToken() {
 
 io.on('connection', (socket) => {
     const log = logger.child({ socketId: socket.id });
-    // the last arg is usually the ack callback, not data
+    // filter out the the ack callback
     socket.onAny((event, ...args) => {
-        const payload = args.filter((arg) => typeof arg !== 'function');
-        log.debug({ event, payload }, 'event');
+        const data = args.filter((arg) => typeof arg !== 'function');
+        log.debug({ event, payload: data.length > 1 ? data : data[0] }, 'event');
     });
 
     const { token: sentToken } = socket.handshake.auth;
