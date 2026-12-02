@@ -73,6 +73,7 @@ type Props = {
     playerView: PlayerView;
     roomCode?: string; // online game only
     offlinePlayerIds?: string[]; // online game only
+    botIds?: string[]; // online game only
     turnTimer?: TurnTimer | null; // online game only
     isPending?: boolean; // online game only, a move is waiting for the server
     onMove: (move: Move) => void;
@@ -85,6 +86,7 @@ export function PlayerScreen({
     playerView,
     roomCode,
     offlinePlayerIds = [],
+    botIds = [],
     turnTimer = null,
     isPending = false,
     onMove,
@@ -158,6 +160,7 @@ export function PlayerScreen({
                                 opponent={opp}
                                 isOnTurn={phase === 'playing' && opp.id === currentPlayerId}
                                 isOffline={offlinePlayerIds.includes(opp.id)}
+                                isBot={botIds.includes(opp.id)}
                                 turnTimer={turnTimer}
                             />
                         </li>

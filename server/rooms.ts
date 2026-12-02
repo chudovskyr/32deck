@@ -1,9 +1,11 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import {
+    applyBotMove,
     applyTimeoutMove,
     createGame,
     getPlayerView,
     makeMove,
+    MAX_PLAYERS,
     MIN_PLAYERS,
     removePlayer,
     startNextRound,
@@ -20,9 +22,10 @@ interface Player {
     socketId: string | null; // null === offline, but can be rejoined
     token: string; // for rejoining
     removeTimer: NodeJS.Timeout | null; // starts when player goes offline and removes them
+    isBot: boolean;
 }
 
-type NewPlayer = Omit<Player, 'id' | 'removeTimer'>;
+type NewPlayer = Omit<Player, 'id' | 'removeTimer' | 'isBot'> & { isBot?: boolean };
 
 export interface Room {
     code: string;
@@ -45,6 +48,7 @@ export interface Seat {
 const OFFLINE_TIMEOUT_MS = 60 * 1000;
 const TURN_TIMEOUT_MS = 25 * 1000;
 const OFFLINE_TURN_TIMEOUT_MS = 6 * 1000;
+const BOT_MOVE_DELAY_MS = 2 * 1000;
 
 const rooms = new Map<string, Room>();
 const roomCodeByToken = new Map<string, string>();
@@ -74,7 +78,7 @@ export function findSocketSeat(token: string, socketId: string): Seat | null {
 
 // the only way to enter a room
 function addSeat(room: Room, newPlayer: NewPlayer): Seat {
-    const player: Player = { id: randomUUID(), ...newPlayer, removeTimer: null };
+    const player: Player = { id: randomUUID(), isBot: false, ...newPlayer, removeTimer: null };
     room.players.push(player);
     roomCodeByToken.set(player.token, room.code);
     return { room, player };
@@ -86,12 +90,16 @@ export function removeSeat({ room, player }: Seat) {
     room.players = room.players.filter(({ id }) => id !== player.id);
     roomCodeByToken.delete(player.token);
 
-    if (room.players.length === 0) {
+    const humans = room.players.filter((p) => !p.isBot);
+    if (humans.length === 0) {
+        // no game, so the next emitState stops the turn timer
+        room.game = null;
+        room.players.forEach(({ token }) => roomCodeByToken.delete(token));
         rooms.delete(room.code);
         return;
     }
     if (room.ownerId === player.id) {
-        room.ownerId = room.players[0].id;
+        room.ownerId = humans[0].id;
     }
     if (room.game) {
         room.game = removePlayer(room.game, player.id);
@@ -104,7 +112,7 @@ export function removeSeat({ room, player }: Seat) {
 function endGame(room: Room) {
     room.game = null;
     room.players
-        .filter((player) => player.socketId === null)
+        .filter((player) => player.socketId === null && !player.isBot)
         .forEach((player) => removeSeat({ room, player }));
 }
 
@@ -148,8 +156,53 @@ export function joinRoom(roomCode: string, newPlayer: NewPlayer): Result<{ seat:
     if (room.game) {
         return { ok: false, error: 'Game already started' };
     }
+    if (room.players.length >= MAX_PLAYERS) {
+        return { ok: false, error: 'Room is full' };
+    }
 
     return { ok: true, seat: addSeat(room, newPlayer) };
+}
+
+export function addBot({ room, player }: Seat): Result {
+    if (player.id !== room.ownerId) {
+        return { ok: false, error: 'Only the owner can add bots' };
+    }
+    if (room.game) {
+        return { ok: false, error: 'Game already started' };
+    }
+    if (room.players.length >= MAX_PLAYERS) {
+        return { ok: false, error: 'Room is full' };
+    }
+
+    // first free number, so removing a bot can't lead to two bots with the same name
+    let botNumber = 1;
+    while (room.players.some(({ name }) => name === `bot #${botNumber}`)) {
+        botNumber += 1;
+    }
+    // bots never connect, the token only keeps addSeat and removeSeat working
+    addSeat(room, {
+        name: `bot #${botNumber}`,
+        socketId: null,
+        token: randomUUID(),
+        isBot: true,
+    });
+    return { ok: true };
+}
+
+export function removeBot({ room, player }: Seat, botId: string): Result {
+    if (player.id !== room.ownerId) {
+        return { ok: false, error: 'Only the owner can remove bots' };
+    }
+    if (room.game) {
+        return { ok: false, error: 'Game already started' };
+    }
+
+    const bot = room.players.find(({ id, isBot }) => id === botId && isBot);
+    if (!bot) {
+        return { ok: false, error: 'Bot not found' };
+    }
+    removeSeat({ room, player: bot });
+    return { ok: true };
 }
 
 export function getOnlineState(room: Room, player: Player): OnlineState {
@@ -158,10 +211,11 @@ export function getOnlineState(room: Room, player: Player): OnlineState {
             roomCode: room.code,
             ownerId: room.ownerId,
             myId: player.id,
-            players: room.players.map(({ id, name, socketId }) => ({
+            players: room.players.map(({ id, name, socketId, isBot }) => ({
                 id,
                 name,
-                online: socketId !== null,
+                online: isBot || socketId !== null,
+                isBot,
             })),
         },
         game: room.game ? getPlayerView(room.game, player.id) : null,
@@ -281,14 +335,22 @@ export function syncTurnTimer(room: Room, onTimeout: () => void) {
 
 function startTurnTimer(room: Room, game: GameState, onTimeout: () => void) {
     const { playersOrder, currentPlayerIndex } = game.round;
+
     const currentPlayerId = playersOrder[currentPlayerIndex];
     const currentPlayer = room.players.find(({ id }) => id === currentPlayerId);
-    const isOnline = currentPlayer && currentPlayer.socketId !== null;
-    const totalMs = isOnline ? TURN_TIMEOUT_MS : OFFLINE_TURN_TIMEOUT_MS;
+    if (!currentPlayer) {
+        throw new Error(`Player ${currentPlayerId} is not in the room`);
+    }
+
+    const { isBot, socketId } = currentPlayer;
+    const humanMs = socketId === null ? OFFLINE_TURN_TIMEOUT_MS : TURN_TIMEOUT_MS;
+    const totalMs = isBot ? BOT_MOVE_DELAY_MS : humanMs;
 
     const timeout = setTimeout(() => {
         try {
-            const result = applyTimeoutMove(game, currentPlayerId);
+            const result = isBot
+                ? applyBotMove(game, currentPlayerId)
+                : applyTimeoutMove(game, currentPlayerId);
             if (!result.ok) {
                 throw new Error(result.error);
             }

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { MIN_PLAYERS } from '../../shared/game';
+import { useEffect, useState, useTransition } from 'react';
+import { MAX_PLAYERS, MIN_PLAYERS } from '../../shared/game';
 import type { Result } from '../../shared/result';
 import type { RoomView } from '../../shared/socketEvents';
 import { Button } from './Button';
@@ -10,14 +10,23 @@ import { toast } from 'sonner';
 type Props = {
     room: RoomView;
     onStartGame: () => Promise<Result>;
+    onAddBot: () => Promise<Result>;
+    onRemoveBot: (botId: string) => Promise<Result>;
     onLeave: () => void;
     isLeaving?: boolean;
 };
 
-export function RoomScreen({ room, onStartGame, onLeave, isLeaving = false }: Props) {
+export function RoomScreen({
+    room,
+    onStartGame,
+    onAddBot,
+    onRemoveBot,
+    onLeave,
+    isLeaving = false,
+}: Props) {
     const { roomCode, myId, ownerId, players } = room;
     const [error, setError] = useState<string | null>(null);
-    const [isPending, setIsPending] = useState(false);
+    const [isPending, startTransition] = useTransition();
     const [isCopied, setIsCopied] = useState(false);
 
     useEffect(() => {
@@ -41,14 +50,14 @@ export function RoomScreen({ room, onStartGame, onLeave, isLeaving = false }: Pr
         }
     }
 
-    async function handleStartGame() {
+    function runAction(action: () => Promise<Result>) {
         setError(null);
-        setIsPending(true);
-        const result = await onStartGame();
-        setIsPending(false);
-        if (!result.ok) {
-            setError(result.error);
-        }
+        startTransition(async () => {
+            const result = await action();
+            if (!result.ok) {
+                setError(result.error);
+            }
+        });
     }
 
     return (
@@ -72,26 +81,46 @@ export function RoomScreen({ room, onStartGame, onLeave, isLeaving = false }: Pr
             <section className={styles.island}>
                 <h2 className={styles.heading}>players</h2>
                 <ul>
-                    {players.map(({ id, name }) => (
+                    {players.map(({ id, name, isBot }) => (
                         <li key={id} className={styles.player}>
                             {name}
+                            {isBot && <span className={styles.pill}>bot</span>}
                             {id === ownerId && <span className={styles.pill}>owner</span>}
                             {id === myId && (
                                 <span className={styles.pill} data-variant="me">
                                     me
                                 </span>
                             )}
+                            {isOwner && isBot && (
+                                <Button
+                                    variant="danger"
+                                    className={styles.removeBot}
+                                    onClick={() => runAction(() => onRemoveBot(id))}
+                                    disabled={isPending}
+                                    aria-label={`remove ${name}`}
+                                >
+                                    remove
+                                </Button>
+                            )}
                         </li>
                     ))}
                 </ul>
 
                 {isOwner ? (
-                    <Button
-                        onClick={handleStartGame}
-                        disabled={isPending || players.length < MIN_PLAYERS}
-                    >
-                        start game
-                    </Button>
+                    <>
+                        <Button
+                            onClick={() => runAction(onAddBot)}
+                            disabled={isPending || players.length >= MAX_PLAYERS}
+                        >
+                            add bot
+                        </Button>
+                        <Button
+                            onClick={() => runAction(onStartGame)}
+                            disabled={isPending || players.length < MIN_PLAYERS}
+                        >
+                            start game
+                        </Button>
+                    </>
                 ) : (
                     <p className={styles.waiting}>waiting for {ownerName} to start the game</p>
                 )}

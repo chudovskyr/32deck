@@ -55,8 +55,10 @@ const FULL_HAND = createDeck().filter(
 const TURN_TIMER: TurnTimer = { endsInMs: 25_000, totalMs: 25_000 };
 
 const ROOM_CODE = 'K7QD2M';
-const ME = { id: 'me', name: 'My Name', online: true };
-const PLAYER_A = { id: 'a', name: 'Player A', online: true };
+const ME = { id: 'me', name: 'My Name', online: true, isBot: false };
+const PLAYER_A = { id: 'a', name: 'Player A', online: true, isBot: false };
+const BOT_1 = { id: 'bot-1', name: 'bot #1', online: true, isBot: true };
+const BOT_2 = { id: 'bot-2', name: 'bot #2', online: true, isBot: true };
 
 const ok = async (): Promise<Result> => ({ ok: true });
 const noop = () => {};
@@ -70,20 +72,35 @@ function room(overrides: Partial<RoomView> = {}) {
         players: [ME],
         ...overrides,
     };
-    return <RoomScreen room={roomView} onStartGame={ok} onLeave={noop} />;
+    return (
+        <RoomScreen
+            room={roomView}
+            onStartGame={ok}
+            onAddBot={ok}
+            onRemoveBot={ok}
+            onLeave={noop}
+        />
+    );
 }
 
 type GameOptions = Partial<PlayerView> & {
     offlinePlayerIds?: string[];
+    botIds?: string[];
     turnTimer?: TurnTimer | null;
 };
 
-function game({ offlinePlayerIds = [], turnTimer = TURN_TIMER, ...overrides }: GameOptions = {}) {
+function game({
+    offlinePlayerIds = [],
+    botIds = [],
+    turnTimer = TURN_TIMER,
+    ...overrides
+}: GameOptions = {}) {
     return (
         <PlayerScreen
             playerView={makePlayerView(overrides)}
             roomCode={ROOM_CODE}
             offlinePlayerIds={offlinePlayerIds}
+            botIds={botIds}
             turnTimer={turnTimer}
             onMove={(move) => console.log('move', move)}
             onNextRound={noop}
@@ -127,7 +144,10 @@ const STATES: Record<string, ReactNode> = {
 
     'room-ready': room({ players: [ME, PLAYER_A] }),
 
-    'room-guest': room({ ownerId: 'a', players: [PLAYER_A, ME] }),
+    // I'm the owner, so every bot has a remove button
+    'room-bots': room({ players: [ME, PLAYER_A, BOT_1, BOT_2] }),
+
+    'room-guest': room({ ownerId: 'a', players: [PLAYER_A, ME, BOT_1, BOT_2] }),
 
     'my-turn': game(),
 
@@ -184,16 +204,17 @@ const STATES: Record<string, ReactNode> = {
         opponents: [{ id: 'a', name: 'Player A', cardCount: 4 }],
     }),
 
-    // B is on the move, D is offline
+    // B is on the move, D is offline, the first opponent is a bot
     'four-players': game({
         ...NOTHING_TO_PLAY,
         opponents: [
-            { id: 'a', name: 'Player A', cardCount: 4 },
+            { id: 'bot-1', name: 'bot #1', cardCount: 4 },
             { id: 'b', name: 'Player B', cardCount: 3 },
             { id: 'd', name: 'Player D', cardCount: 6 },
         ],
         currentPlayerId: 'b',
         offlinePlayerIds: ['d'],
+        botIds: ['bot-1'],
     }),
 
     'round-over': game({

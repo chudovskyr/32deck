@@ -59,3 +59,11 @@
     font-size: var(--text-sm);
     text-align: center;
 }
+
+.player .removeBot {
+    min-height: 0;
+    margin-left: auto;
+    padding: 0 var(--space-2);
+    border-width: 1px;
+    font-size: var(--text-xs);
+}

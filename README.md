@@ -15,7 +15,7 @@ The first load can take up to a minute while the server wakes up.
 - Create a room and send the invite link, or join an existing one.
 - On your turn, match the top card's suit or rank, or draw a card.
 - Get rid of your cards. The last player holding cards loses the round.
-- To try it alone, open the invite link in a private window.
+- To try it alone, create a room and play against bots.
 
 Full rules: [Slovak Mau-Mau](docs/slovak-maumau.md).
 
@@ -26,6 +26,7 @@ Full rules: [Slovak Mau-Mau](docs/slovak-maumau.md).
 - Reconnects: get your seat back after losing the connection (60 s grace period)
 - One seat per browser: opening the game in a second tab moves you there
 - Turn timer: the server plays for slow or offline players
+- Bots: the room owner can fill empty seats with bots that play on the server
 
 ## Tech stack
 
@@ -51,7 +52,7 @@ src/      React client
 - **Pure engine.** `shared/` is plain functions on plain data, so the rules are covered by 90+ unit tests that run without a server or a browser.
 - **Thin socket layer on the client.** The `useOnlineGame` hook owns the socket, components only get state and callbacks.
 
-More details: [multiplayer](docs/multiplayer.md) (how a move travels, reconnects, leaving) and [errors](docs/errors.md) (when to return an error and when to throw).
+More details: [multiplayer](docs/multiplayer.md) (how a move travels, reconnects, leaving, bots) and [errors](docs/errors.md) (when to return an error and when to throw).
 
 ## Run locally
 

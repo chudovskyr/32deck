@@ -22,6 +22,8 @@ export function OnlineGame() {
         startNextRound,
         returnToRoom,
         leaveRoom,
+        addBot,
+        removeBot,
     } = useOnlineGame();
 
     function handleMove(move: Move) {
@@ -76,6 +78,8 @@ export function OnlineGame() {
                 <RoomScreen
                     room={room}
                     onStartGame={startGame}
+                    onAddBot={addBot}
+                    onRemoveBot={removeBot}
                     onLeave={handleLeave}
                     isLeaving={isPending}
                 />
@@ -85,12 +89,14 @@ export function OnlineGame() {
         const offlinePlayerIds = room.players
             .filter((player) => !player.online)
             .map((player) => player.id);
+        const botIds = room.players.filter((player) => player.isBot).map((player) => player.id);
 
         return (
             <PlayerScreen
                 playerView={game}
                 roomCode={room.roomCode}
                 offlinePlayerIds={offlinePlayerIds}
+                botIds={botIds}
                 turnTimer={turnTimer}
                 isPending={isPending}
                 onMove={handleMove}

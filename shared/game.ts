@@ -1,3 +1,4 @@
+import { SUITS, type Card } from './deck.ts';
 import {
     applyMove,
     createRound,
@@ -80,6 +81,61 @@ export function makeMove(game: GameState, move: Move): Result<{ game: GameState 
     }
     const { round } = result;
     return { ok: true, game: { ...game, round, loser: findLoser(game.players, round) } };
+}
+
+function getSameRankCardIds(hand: Card[], card: Card) {
+    const sameRankCards = hand
+        .filter((c) => c.id !== card.id && c.rank === card.rank)
+        .map((c) => c.id);
+    return [card.id, ...sameRankCards];
+}
+
+export function applyBotMove(game: GameState, botId: string): Result<{ game: GameState }> {
+    const { canDraw, canSkip, playableCardIds, myHand } = getPlayerView(game, botId);
+
+    if (playableCardIds.length) {
+        const playableCards = myHand.filter((c) => playableCardIds.includes(c.id));
+
+        // first try to play 7 or ace, then non-ober cards, then obers
+        const sevenOrAce = playableCards.find((c) => c.rank === '7' || c.rank === 'ace');
+        const nonOber = playableCards.find((c) => c.rank !== 'ober');
+        const firstCardToPlay = sevenOrAce ?? nonOber ?? playableCards[0];
+        const cardIdsToPlay = getSameRankCardIds(myHand, firstCardToPlay);
+
+        let chosenSuit = undefined;
+        if (firstCardToPlay.rank === 'ober') {
+            // pick the suit the bot has most of after this move
+            const cardsLeft = myHand.filter((c) => !cardIdsToPlay.includes(c.id));
+            const suitsLeft = SUITS.map((suit) => ({
+                suit,
+                count: cardsLeft.filter((c) => c.suit === suit).length,
+            }));
+            chosenSuit = suitsLeft.sort((a, b) => b.count - a.count)[0].suit;
+        }
+
+        return makeMove(game, {
+            playerId: botId,
+            type: 'play',
+            playedCardsIds: cardIdsToPlay,
+            chosenSuit,
+        });
+    }
+
+    if (canSkip) {
+        return makeMove(game, {
+            playerId: botId,
+            type: 'skip',
+        });
+    }
+
+    if (canDraw) {
+        return makeMove(game, {
+            playerId: botId,
+            type: 'draw',
+        });
+    }
+
+    throw new Error(`No bot move for ${botId}`);
 }
 
 export function applyTimeoutMove(game: GameState, playerId: string): Result<{ game: GameState }> {

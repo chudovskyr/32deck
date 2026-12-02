@@ -8,6 +8,7 @@ type Props = {
     opponent: PlayerView['opponents'][number];
     isOnTurn: boolean;
     isOffline: boolean;
+    isBot: boolean;
     turnTimer: TurnTimer | null;
 };
 
@@ -17,7 +18,7 @@ function getFillStyle({ endsInMs, totalMs }: TurnTimer): CSSProperties {
     return { animationDuration: `${totalMs}ms`, animationDelay: `${-elapsedMs}ms` };
 }
 
-export function Opponent({ opponent, isOnTurn, isOffline, turnTimer }: Props) {
+export function Opponent({ opponent, isOnTurn, isOffline, isBot, turnTimer }: Props) {
     const { name, cardCount } = opponent;
 
     return (
@@ -25,6 +26,7 @@ export function Opponent({ opponent, isOnTurn, isOffline, turnTimer }: Props) {
             <h3 className={styles.name}>
                 {name}
                 {isOffline && ' (offline)'}
+                {isBot && ' (bot)'}
                 {isOnTurn && (
                     <span className={styles.turn}>
                         {turnTimer && (

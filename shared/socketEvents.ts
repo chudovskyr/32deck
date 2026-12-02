@@ -10,6 +10,7 @@ export interface RoomView {
         id: string;
         name: string;
         online: boolean;
+        isBot: boolean;
     }[];
 }
 
@@ -48,6 +49,10 @@ export interface ClientToServerEvents {
     startNextRound: (ack: Acknowledgement) => void;
 
     move: (move: Move, ack: Acknowledgement) => void;
+
+    addBot: (ack: Acknowledgement) => void;
+
+    removeBot: (botId: string, ack: Acknowledgement) => void;
 }
 
 export interface ServerToClientEvents {
