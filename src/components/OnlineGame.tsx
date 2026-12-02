@@ -87,7 +87,7 @@ export function OnlineGame() {
         }
 
         const offlinePlayerIds = room.players
-            .filter((player) => !player.online && !player.isBot)
+            .filter((player) => !player.online)
             .map((player) => player.id);
         const botIds = room.players.filter((player) => player.isBot).map((player) => player.id);
 

@@ -57,8 +57,8 @@ const TURN_TIMER: TurnTimer = { endsInMs: 25_000, totalMs: 25_000 };
 const ROOM_CODE = 'K7QD2M';
 const ME = { id: 'me', name: 'My Name', online: true, isBot: false };
 const PLAYER_A = { id: 'a', name: 'Player A', online: true, isBot: false };
-const BOT_1 = { id: 'bot-1', name: 'bot #1', online: false, isBot: true };
-const BOT_2 = { id: 'bot-2', name: 'bot #2', online: false, isBot: true };
+const BOT_1 = { id: 'bot-1', name: 'bot #1', online: true, isBot: true };
+const BOT_2 = { id: 'bot-2', name: 'bot #2', online: true, isBot: true };
 
 const ok = async (): Promise<Result> => ({ ok: true });
 const noop = () => {};
