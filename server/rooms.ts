@@ -25,7 +25,7 @@ interface Player {
     isBot: boolean;
 }
 
-type NewPlayer = Omit<Player, 'id' | 'removeTimer'>;
+type NewPlayer = Omit<Player, 'id' | 'removeTimer' | 'isBot'> & { isBot?: boolean };
 
 export interface Room {
     code: string;
@@ -48,7 +48,7 @@ export interface Seat {
 const OFFLINE_TIMEOUT_MS = 60 * 1000;
 const TURN_TIMEOUT_MS = 25 * 1000;
 const OFFLINE_TURN_TIMEOUT_MS = 6 * 1000;
-const BOT_MOVE_DELAY_MS = 1.5 * 1000;
+const BOT_MOVE_DELAY_MS = 2 * 1000;
 
 const rooms = new Map<string, Room>();
 const roomCodeByToken = new Map<string, string>();
@@ -78,7 +78,7 @@ export function findSocketSeat(token: string, socketId: string): Seat | null {
 
 // the only way to enter a room
 function addSeat(room: Room, newPlayer: NewPlayer): Seat {
-    const player: Player = { id: randomUUID(), ...newPlayer, removeTimer: null };
+    const player: Player = { id: randomUUID(), isBot: false, ...newPlayer, removeTimer: null };
     room.players.push(player);
     roomCodeByToken.set(player.token, room.code);
     return { room, player };
@@ -214,7 +214,7 @@ export function getOnlineState(room: Room, player: Player): OnlineState {
             players: room.players.map(({ id, name, socketId, isBot }) => ({
                 id,
                 name,
-                online: socketId !== null,
+                online: isBot || socketId !== null,
                 isBot,
             })),
         },
@@ -342,13 +342,9 @@ function startTurnTimer(room: Room, game: GameState, onTimeout: () => void) {
         throw new Error(`Player ${currentPlayerId} is not in the room`);
     }
 
-    const isOnline = currentPlayer.socketId !== null;
-    const isBot = currentPlayer.isBot;
-    const totalMs = isBot
-        ? BOT_MOVE_DELAY_MS
-        : isOnline
-          ? TURN_TIMEOUT_MS
-          : OFFLINE_TURN_TIMEOUT_MS;
+    const { isBot, socketId } = currentPlayer;
+    const humanMs = socketId === null ? OFFLINE_TURN_TIMEOUT_MS : TURN_TIMEOUT_MS;
+    const totalMs = isBot ? BOT_MOVE_DELAY_MS : humanMs;
 
     const timeout = setTimeout(() => {
         try {

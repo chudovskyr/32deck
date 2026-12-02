@@ -122,7 +122,6 @@ io.on('connection', (socket) => {
                 name: parsed.data,
                 socketId: socket.id,
                 token,
-                isBot: false,
             });
             if (!result.ok) {
                 return result;
@@ -143,7 +142,6 @@ io.on('connection', (socket) => {
                 name: playerName,
                 socketId: socket.id,
                 token,
-                isBot: false,
             });
             if (!result.ok) {
                 return result;
