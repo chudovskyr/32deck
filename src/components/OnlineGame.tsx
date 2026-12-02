@@ -23,6 +23,7 @@ export function OnlineGame() {
         returnToRoom,
         leaveRoom,
         addBot,
+        removeBot,
     } = useOnlineGame();
 
     function handleMove(move: Move) {
@@ -78,6 +79,7 @@ export function OnlineGame() {
                     room={room}
                     onStartGame={startGame}
                     onAddBot={addBot}
+                    onRemoveBot={removeBot}
                     onLeave={handleLeave}
                     isLeaving={isPending}
                 />

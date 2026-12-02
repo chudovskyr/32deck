@@ -11,11 +11,19 @@ type Props = {
     room: RoomView;
     onStartGame: () => Promise<Result>;
     onAddBot: () => Promise<Result>;
+    onRemoveBot: (botId: string) => Promise<Result>;
     onLeave: () => void;
     isLeaving?: boolean;
 };
 
-export function RoomScreen({ room, onStartGame, onAddBot, onLeave, isLeaving = false }: Props) {
+export function RoomScreen({
+    room,
+    onStartGame,
+    onAddBot,
+    onRemoveBot,
+    onLeave,
+    isLeaving = false,
+}: Props) {
     const { roomCode, myId, ownerId, players } = room;
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
@@ -82,6 +90,17 @@ export function RoomScreen({ room, onStartGame, onAddBot, onLeave, isLeaving = f
                                 <span className={styles.pill} data-variant="me">
                                     me
                                 </span>
+                            )}
+                            {isOwner && isBot && (
+                                <Button
+                                    variant="danger"
+                                    className={styles.removeBot}
+                                    onClick={() => runAction(() => onRemoveBot(id))}
+                                    disabled={isPending}
+                                    aria-label={`remove ${name}`}
+                                >
+                                    remove
+                                </Button>
                             )}
                         </li>
                     ))}

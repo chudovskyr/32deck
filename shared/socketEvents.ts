@@ -51,6 +51,8 @@ export interface ClientToServerEvents {
     move: (move: Move, ack: Acknowledgement) => void;
 
     addBot: (ack: Acknowledgement) => void;
+
+    removeBot: (botId: string, ack: Acknowledgement) => void;
 }
 
 export interface ServerToClientEvents {

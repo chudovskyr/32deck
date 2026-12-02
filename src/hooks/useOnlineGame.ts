@@ -81,6 +81,10 @@ export function useOnlineGame() {
         return timeoutEmit((s) => s.emitWithAck('addBot'));
     }
 
+    function removeBot(botId: string) {
+        return timeoutEmit((s) => s.emitWithAck('removeBot', botId));
+    }
+
     return {
         room: state?.room ?? null,
         game: state?.game ?? null,
@@ -94,5 +98,6 @@ export function useOnlineGame() {
         returnToRoom,
         leaveRoom,
         addBot,
+        removeBot,
     };
 }

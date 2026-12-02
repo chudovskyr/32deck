@@ -10,6 +10,7 @@ import {
     joinRoom,
     nextRound,
     playMove,
+    removeBot,
     removeSeat,
     rejoinSeat,
     returnToRoom,
@@ -19,7 +20,13 @@ import {
     type Room,
     type Seat,
 } from './rooms.ts';
-import { joinRoomSchema, moveSchema, playerNameSchema, tokenSchema } from './schemas.ts';
+import {
+    joinRoomSchema,
+    moveSchema,
+    playerIdSchema,
+    playerNameSchema,
+    tokenSchema,
+} from './schemas.ts';
 
 const port = Number(process.env.PORT ?? 3001);
 const clientOrigin = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
@@ -190,6 +197,16 @@ io.on('connection', (socket) => {
     });
 
     socket.on('addBot', (ack) => handleSeatAction(ack, addBot));
+
+    socket.on('removeBot', (botId, ack) =>
+        handleSeatAction(ack, (seat) => {
+            const parsed = playerIdSchema.safeParse(botId);
+            if (!parsed.success) {
+                return { ok: false, error: 'Invalid bot id' };
+            }
+            return removeBot(seat, parsed.data);
+        }),
+    );
 });
 
 console.log(`✅ server on port ${port} 🫡`);

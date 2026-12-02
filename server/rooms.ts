@@ -174,14 +174,34 @@ export function addBot({ room, player }: Seat): Result {
         return { ok: false, error: 'Room is full' };
     }
 
-    const botCount = room.players.filter(({ isBot }) => isBot).length;
+    // first free number, so removing a bot can't lead to two bots with the same name
+    let botNumber = 1;
+    while (room.players.some(({ name }) => name === `bot #${botNumber}`)) {
+        botNumber += 1;
+    }
     // bots never connect, the token only keeps addSeat and removeSeat working
     addSeat(room, {
-        name: `bot #${botCount + 1}`,
+        name: `bot #${botNumber}`,
         socketId: null,
         token: randomUUID(),
         isBot: true,
     });
+    return { ok: true };
+}
+
+export function removeBot({ room, player }: Seat, botId: string): Result {
+    if (player.id !== room.ownerId) {
+        return { ok: false, error: 'Only the owner can remove bots' };
+    }
+    if (room.game) {
+        return { ok: false, error: 'Game already started' };
+    }
+
+    const bot = room.players.find(({ id, isBot }) => id === botId && isBot);
+    if (!bot) {
+        return { ok: false, error: 'Bot not found' };
+    }
+    removeSeat({ room, player: bot });
     return { ok: true };
 }
 

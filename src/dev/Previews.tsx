@@ -72,7 +72,15 @@ function room(overrides: Partial<RoomView> = {}) {
         players: [ME],
         ...overrides,
     };
-    return <RoomScreen room={roomView} onStartGame={ok} onAddBot={ok} onLeave={noop} />;
+    return (
+        <RoomScreen
+            room={roomView}
+            onStartGame={ok}
+            onAddBot={ok}
+            onRemoveBot={ok}
+            onLeave={noop}
+        />
+    );
 }
 
 type GameOptions = Partial<PlayerView> & {
@@ -135,6 +143,9 @@ const STATES: Record<string, ReactNode> = {
     'room-waiting': room(),
 
     'room-ready': room({ players: [ME, PLAYER_A] }),
+
+    // I'm the owner, so every bot has a remove button
+    'room-bots': room({ players: [ME, PLAYER_A, BOT_1, BOT_2] }),
 
     'room-guest': room({ ownerId: 'a', players: [PLAYER_A, ME, BOT_1, BOT_2] }),
 
