@@ -3,6 +3,7 @@ import { Server } from 'socket.io';
 import type { Result } from '../shared/result.ts';
 import type { ClientToServerEvents, ServerToClientEvents } from '../shared/socketEvents.ts';
 import {
+    addBot,
     createRoom,
     findSocketSeat,
     getOnlineState,
@@ -114,6 +115,7 @@ io.on('connection', (socket) => {
                 name: parsed.data,
                 socketId: socket.id,
                 token,
+                isBot: false,
             });
             if (!result.ok) {
                 return result;
@@ -134,6 +136,7 @@ io.on('connection', (socket) => {
                 name: playerName,
                 socketId: socket.id,
                 token,
+                isBot: false,
             });
             if (!result.ok) {
                 return result;
@@ -185,6 +188,8 @@ io.on('connection', (socket) => {
             console.error(error);
         }
     });
+
+    socket.on('addBot', (ack) => handleSeatAction(ack, addBot));
 });
 
 console.log(`✅ server on port ${port} 🫡`);

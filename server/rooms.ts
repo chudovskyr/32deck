@@ -4,6 +4,7 @@ import {
     createGame,
     getPlayerView,
     makeMove,
+    MAX_PLAYERS,
     MIN_PLAYERS,
     removePlayer,
     startNextRound,
@@ -20,6 +21,7 @@ interface Player {
     socketId: string | null; // null === offline, but can be rejoined
     token: string; // for rejoining
     removeTimer: NodeJS.Timeout | null; // starts when player goes offline and removes them
+    isBot: boolean;
 }
 
 type NewPlayer = Omit<Player, 'id' | 'removeTimer'>;
@@ -148,8 +150,33 @@ export function joinRoom(roomCode: string, newPlayer: NewPlayer): Result<{ seat:
     if (room.game) {
         return { ok: false, error: 'Game already started' };
     }
+    if (room.players.length >= MAX_PLAYERS) {
+        return { ok: false, error: 'Room is full' };
+    }
 
     return { ok: true, seat: addSeat(room, newPlayer) };
+}
+
+export function addBot({ room, player }: Seat): Result {
+    if (player.id !== room.ownerId) {
+        return { ok: false, error: 'Only the owner can add bots' };
+    }
+    if (room.game) {
+        return { ok: false, error: 'Game already started' };
+    }
+    if (room.players.length >= MAX_PLAYERS) {
+        return { ok: false, error: 'Room is full' };
+    }
+
+    const botCount = room.players.filter(({ isBot }) => isBot).length;
+    // bots never connect, the token only keeps addSeat and removeSeat working
+    addSeat(room, {
+        name: `bot #${botCount + 1}`,
+        socketId: null,
+        token: randomUUID(),
+        isBot: true,
+    });
+    return { ok: true };
 }
 
 export function getOnlineState(room: Room, player: Player): OnlineState {
@@ -158,10 +185,11 @@ export function getOnlineState(room: Room, player: Player): OnlineState {
             roomCode: room.code,
             ownerId: room.ownerId,
             myId: player.id,
-            players: room.players.map(({ id, name, socketId }) => ({
+            players: room.players.map(({ id, name, socketId, isBot }) => ({
                 id,
                 name,
                 online: socketId !== null,
+                isBot,
             })),
         },
         game: room.game ? getPlayerView(room.game, player.id) : null,
