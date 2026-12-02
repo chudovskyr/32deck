@@ -73,9 +73,10 @@ export function RoomScreen({ room, onStartGame, onAddBot, onLeave, isLeaving = f
             <section className={styles.island}>
                 <h2 className={styles.heading}>players</h2>
                 <ul>
-                    {players.map(({ id, name }) => (
+                    {players.map(({ id, name, isBot }) => (
                         <li key={id} className={styles.player}>
                             {name}
+                            {isBot && <span className={styles.pill}>bot</span>}
                             {id === ownerId && <span className={styles.pill}>owner</span>}
                             {id === myId && (
                                 <span className={styles.pill} data-variant="me">
