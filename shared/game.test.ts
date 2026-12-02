@@ -2,6 +2,7 @@ import { assert, describe, expect, test } from 'vitest';
 import type { Card, Rank, Suit } from './deck.ts';
 import type { RoundState } from './engine.ts';
 import {
+    applyBotMove,
     applyTimeoutMove,
     createGame,
     getPlayerView,
@@ -191,6 +192,143 @@ describe('applyTimeoutMove', () => {
 
     test('throws for a player who is not on turn', () => {
         expect(() => applyTimeoutMove(makeGame(), 'c')).toThrow('No timeout move for c');
+    });
+});
+
+describe('applyBotMove', () => {
+    test('plays a playable card instead of drawing', () => {
+        const result = applyBotMove(makeGame(), 'a');
+        assert(result.ok);
+
+        expect(result.game.round.playPile.at(-1)).toEqual(card('hearts-8'));
+    });
+
+    test('prefers a 7', () => {
+        const game = makeGame();
+        game.round.hands.a = [card('hearts-8'), card('hearts-7')];
+
+        const result = applyBotMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.playPile.at(-1)).toEqual(card('hearts-7'));
+        expect(result.game.round.pending).toEqual({ type: 'draws', count: 3 });
+    });
+
+    test('prefers an ace', () => {
+        const game = makeGame();
+        game.round.hands.a = [card('hearts-8'), card('hearts-ace')];
+
+        const result = applyBotMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.playPile.at(-1)).toEqual(card('hearts-ace'));
+        expect(result.game.round.pending).toEqual({ type: 'skips', count: 1 });
+    });
+
+    test('plays all cards of the same rank together', () => {
+        const game = makeGame();
+        game.round.hands.a = [card('hearts-8'), card('leaves-8'), card('bells-king')];
+
+        const result = applyBotMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.hands.a).toEqual([card('bells-king')]);
+    });
+
+    test('saves obers for when nothing else fits', () => {
+        const game = makeGame();
+        game.round.hands.a = [card('leaves-ober'), card('hearts-10')];
+
+        const result = applyBotMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.hands.a).toEqual([card('leaves-ober')]);
+    });
+
+    test('an ober picks the suit with the most cards left in hand', () => {
+        const game = makeGame();
+        game.round.hands.a = [
+            card('acorns-8'),
+            card('hearts-ober'),
+            card('bells-7'),
+            card('leaves-ober'),
+            card('leaves-10'),
+            card('bells-king'),
+        ];
+
+        const result = applyBotMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.hands.a).toEqual([
+            card('acorns-8'),
+            card('bells-7'),
+            card('leaves-10'),
+            card('bells-king'),
+        ]);
+        expect(result.game.round.currentSuit).toBe('bells');
+    });
+
+    test('answers a pending ace with an ace', () => {
+        const game = makeGame();
+        game.round.pending = { type: 'skips', count: 1 };
+        game.round.hands.a = [card('hearts-8'), card('bells-ace')];
+
+        const result = applyBotMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.playPile.at(-1)).toEqual(card('bells-ace'));
+    });
+
+    test('skips a pending ace without an ace', () => {
+        const game = makeGame();
+        game.round.pending = { type: 'skips', count: 1 };
+
+        const result = applyBotMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.hands.a).toEqual([card('hearts-8')]);
+        expect(currentPlayerId(result.game.round)).toBe('c');
+    });
+
+    test('draws when nothing is playable', () => {
+        const game = makeGame();
+        game.round.hands.a = [card('bells-10')];
+
+        const result = applyBotMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.hands.a).toHaveLength(2);
+    });
+
+    test('skips when nothing is playable and there is nothing to draw', () => {
+        const game = makeGame();
+        game.round.hands.a = [card('bells-10')];
+        game.round.drawPile = [];
+
+        const result = applyBotMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.hands.a).toEqual([card('bells-10')]);
+        expect(currentPlayerId(result.game.round)).toBe('c');
+    });
+
+    // smoke test
+    test('bots play a whole game without an invalid move', () => {
+        const created = createGame(makePlayers(3));
+        assert(created.ok);
+        let game = created.game;
+
+        for (let step = 0; step < 10_000 && !game.loser?.isGameLoser; step++) {
+            const result = game.loser
+                ? startNextRound(game)
+                : applyBotMove(game, currentPlayerId(game.round));
+            if (!result.ok) {
+                throw new Error(result.error);
+            }
+            game = result.game;
+        }
+
+        expect(game.loser?.isGameLoser).toBe(true);
     });
 });
 
