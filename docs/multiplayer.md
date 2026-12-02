@@ -25,7 +25,7 @@ Other players' cards never leave the server.
 
 All typed in `shared/socketEvents.ts`.
 
-**Client → server:** `createRoom`, `joinRoom`, `startGame`, `move`, `startNextRound`, `returnToRoom`, `leaveRoom`. Each gets a reply: ok, or an error message. The new state always comes separately, through `stateUpdated`.
+**Client → server:** `createRoom`, `joinRoom`, `addBot`, `removeBot`, `startGame`, `move`, `startNextRound`, `returnToRoom`, `leaveRoom`. Each gets a reply: ok, or an error message. The new state always comes separately, through `stateUpdated`.
 
 **Server → client:**
 
@@ -47,13 +47,20 @@ Your **seat** (your place in a room) belongs to a secret token in `localStorage`
 
 - During a game: your cards go back into the draw pile and the game goes on.
 - Fewer than 2 players left → the remaining player goes back to the lobby.
-- The owner leaves → the next player becomes the owner.
-- The last player leaves → the room is deleted.
+- The owner leaves → the next human player becomes the owner.
+- The last human leaves → the room is deleted, bots included.
 
 ## Turn timer
 
 - Each turn has 25 s, or 6 s when the player on turn is offline.
 - Time runs out → the server plays for them: draw (or take the penalty / skip), otherwise the first playable card.
+
+## Bots
+
+- The owner adds and removes bots in the room, before the game starts. They take seats like players (5 at most).
+- A bot moves after 2 s, through the same timer. It plays a card when it can (a 7 or an ace first, an ober last), otherwise it skips or draws.
+- A bot decides from the same view a human player gets, so it can't see other hands.
+- Bots stay in the room after a game.
 
 ## Hosting
 
