@@ -21,6 +21,11 @@ Other players' cards never leave the server.
 | `server/schemas.ts`                           | checks incoming data                           |
 | `src/socket.ts`, `src/hooks/useOnlineGame.ts` | the only client code that talks to the server  |
 
+## Inside the server
+
+- `addSeat` and `removeSeat` (`rooms.ts`) are the only way into or out of a room, so the clean-up (new owner, ending the game, deleting the room) lives in one place.
+- Every change ends with `emitState`: it sends each player their view and syncs the turn timer. A new game object means a new turn, so AFK moves and bots need no extra wiring.
+
 ## Events
 
 All typed in `shared/socketEvents.ts`.
