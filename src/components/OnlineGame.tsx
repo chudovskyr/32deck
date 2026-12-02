@@ -22,6 +22,7 @@ export function OnlineGame() {
         startNextRound,
         returnToRoom,
         leaveRoom,
+        addBot,
     } = useOnlineGame();
 
     function handleMove(move: Move) {
@@ -76,6 +77,7 @@ export function OnlineGame() {
                 <RoomScreen
                     room={room}
                     onStartGame={startGame}
+                    onAddBot={addBot}
                     onLeave={handleLeave}
                     isLeaving={isPending}
                 />

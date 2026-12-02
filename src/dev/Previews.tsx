@@ -70,7 +70,7 @@ function room(overrides: Partial<RoomView> = {}) {
         players: [ME],
         ...overrides,
     };
-    return <RoomScreen room={roomView} onStartGame={ok} onLeave={noop} />;
+    return <RoomScreen room={roomView} onStartGame={ok} onAddBot={ok} onLeave={noop} />;
 }
 
 type GameOptions = Partial<PlayerView> & {

@@ -48,6 +48,8 @@ export interface ClientToServerEvents {
     startNextRound: (ack: Acknowledgement) => void;
 
     move: (move: Move, ack: Acknowledgement) => void;
+
+    addBot: (ack: Acknowledgement) => void;
 }
 
 export interface ServerToClientEvents {
