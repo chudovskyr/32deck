@@ -9,6 +9,7 @@ import {
     type RoundView,
 } from './engine.ts';
 import type { Result } from './result.ts';
+import { SLOVAK_RULES, type Rules } from './rules.ts';
 
 export { type Move, type Pending } from './engine.ts';
 
@@ -25,6 +26,7 @@ export interface Loser {
 }
 
 export interface GameState {
+    rules: Rules;
     players: Player[]; // seat order
     round: RoundState;
     roundNumber: number;
@@ -38,23 +40,26 @@ export interface PlayerView extends RoundView {
     roundNumber: number;
 }
 
-const STARTING_CARDS = 5;
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 5;
 
-export function createGame(players: { id: string; name: string }[]): Result<{ game: GameState }> {
+export function createGame(
+    players: { id: string; name: string }[],
+    rules: Rules = SLOVAK_RULES,
+): Result<{ game: GameState }> {
     if (players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) {
         return { ok: false, error: `Game needs ${MIN_PLAYERS}-${MAX_PLAYERS} players` };
     }
 
-    const gamePlayers = players.map((player) => ({ ...player, cardsToDeal: STARTING_CARDS }));
+    const gamePlayers = players.map((player) => ({ ...player, cardsToDeal: rules.startingCards }));
     const startingPlayer = players[Math.floor(Math.random() * players.length)];
 
     return {
         ok: true,
         game: {
+            rules,
             players: gamePlayers,
-            round: createRound(gamePlayers, startingPlayer.id),
+            round: createRound(gamePlayers, startingPlayer.id, rules),
             roundNumber: 1,
             loser: null,
         },
@@ -94,19 +99,22 @@ function getSameRankCardIds(hand: Card[], card: Card) {
 }
 
 export function applyBotMove(game: GameState, botId: string): Result<{ game: GameState }> {
+    const { rules } = game;
     const { canDraw, canSkip, playableCardIds, myHand } = getPlayerView(game, botId);
 
     if (playableCardIds.length) {
         const playableCards = myHand.filter((c) => playableCardIds.includes(c.id));
 
-        // first try to play 7 or ace, then non-ober cards, then obers
-        const sevenOrAce = playableCards.find((c) => c.rank === '7' || c.rank === 'ace');
-        const nonOber = playableCards.find((c) => c.rank !== 'ober');
-        const firstCardToPlay = sevenOrAce ?? nonOber ?? playableCards[0];
+        // first try to play a draw or skip card, then normal cards, then suit changers
+        const drawOrSkipCard = playableCards.find(
+            (c) => c.rank === rules.drawRank || c.rank === rules.skipRank,
+        );
+        const nonSuitChangerCard = playableCards.find((c) => c.rank !== rules.suitChangerRank);
+        const firstCardToPlay = drawOrSkipCard ?? nonSuitChangerCard ?? playableCards[0];
         const cardIdsToPlay = getSameRankCardIds(myHand, firstCardToPlay);
 
         let chosenSuit = undefined;
-        if (firstCardToPlay.rank === 'ober') {
+        if (firstCardToPlay.rank === rules.suitChangerRank) {
             // pick the suit the bot has most of after this move
             const cardsLeft = myHand.filter((c) => !cardIdsToPlay.includes(c.id));
             const suitsLeft = SUITS.map((suit) => ({
@@ -164,7 +172,10 @@ export function applyTimeoutMove(game: GameState, playerId: string): Result<{ ga
             playerId,
             type: 'play',
             playedCardsIds: [firstPlayableCard.id],
-            chosenSuit: firstPlayableCard.rank === 'ober' ? firstPlayableCard.suit : undefined,
+            chosenSuit:
+                firstPlayableCard.rank === game.rules.suitChangerRank
+                    ? firstPlayableCard.suit
+                    : undefined,
         });
     }
 
@@ -221,8 +232,9 @@ export function startNextRound(game: GameState): Result<{ game: GameState }> {
     return {
         ok: true,
         game: {
+            ...game,
             players,
-            round: createRound(players, startingPlayerId),
+            round: createRound(players, startingPlayerId, game.rules),
             roundNumber: game.roundNumber + 1,
             loser: null,
         },

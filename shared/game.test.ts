@@ -11,6 +11,7 @@ import {
     startNextRound,
     type GameState,
 } from './game.ts';
+import { SLOVAK_RULES } from './rules.ts';
 
 // 'hearts-7' transforms to { suit: 'hearts', rank: '7', id: 'hearts-7' }
 function card(id: Card['id']): Card {
@@ -27,6 +28,7 @@ function makePlayers(count: number): { id: string; name: string }[] {
 // a's turn, b is already out, a can end the round by playing hearts-8
 function makeGame(): GameState {
     const round: RoundState = {
+        rules: SLOVAK_RULES,
         playersOrder: ['a', 'b', 'c'],
         currentPlayerIndex: 0,
         hands: {
@@ -41,6 +43,7 @@ function makeGame(): GameState {
         loserId: null,
     };
     return {
+        rules: SLOVAK_RULES,
         players: [
             { id: 'a', name: 'A', cardsToDeal: 5 },
             { id: 'b', name: 'B', cardsToDeal: 5 },
