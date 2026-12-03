@@ -55,7 +55,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
+            playedCardIds: ['hearts-8'],
         });
 
         expect(error).toBe('Round is over');
@@ -67,7 +67,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'b',
             type: 'play',
-            playedCardsIds: ['bells-8'],
+            playedCardIds: ['bells-8'],
         });
 
         expect(error).toBe('Not your turn');
@@ -238,7 +238,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: [],
+            playedCardIds: [],
         });
 
         expect(error).toBe('No cards played');
@@ -251,7 +251,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: [cardNotInHand],
+            playedCardIds: [cardNotInHand],
         });
 
         expect(error).toBe(`${cardNotInHand} not in hand`);
@@ -264,7 +264,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: [duplicatedCardId, duplicatedCardId],
+            playedCardIds: [duplicatedCardId, duplicatedCardId],
         });
 
         expect(error).toBe(`${duplicatedCardId} played twice`);
@@ -282,7 +282,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8', 'hearts-10'],
+            playedCardIds: ['hearts-8', 'hearts-10'],
         });
 
         expect(error).toBe("Cards don't match in rank");
@@ -303,7 +303,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: [playedCardId],
+            playedCardIds: [playedCardId],
         });
 
         expect(error).toBe(null);
@@ -321,7 +321,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8', 'leaves-8'],
+            playedCardIds: ['hearts-8', 'leaves-8'],
         });
 
         expect(error).toBe(null);
@@ -337,7 +337,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: [playedCardId],
+            playedCardIds: [playedCardId],
         });
 
         expect(error).toBe(`${playedCardId} doesn't match the table`);
@@ -355,7 +355,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['acorns-ober'],
+            playedCardIds: ['acorns-ober'],
             chosenSuit: 'leaves',
         });
 
@@ -376,7 +376,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['bells-8'],
+            playedCardIds: ['bells-8'],
         });
 
         expect(error).toBe(null);
@@ -392,7 +392,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: [playedCardId],
+            playedCardIds: [playedCardId],
         });
 
         expect(error).toBe(`${playedCardId} doesn't match the table`);
@@ -410,7 +410,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-ober'],
+            playedCardIds: ['hearts-ober'],
         });
 
         expect(error).toBe('Choose a suit for the ober');
@@ -422,7 +422,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
+            playedCardIds: ['hearts-8'],
             chosenSuit: 'acorns',
         });
 
@@ -448,7 +448,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-ober'],
+            playedCardIds: ['hearts-ober'],
             chosenSuit: 'leaves',
         });
 
@@ -473,7 +473,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['leaves-7'],
+            playedCardIds: ['leaves-7'],
         });
 
         expect(error).toBe(null);
@@ -491,7 +491,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
+            playedCardIds: ['hearts-8'],
         });
 
         expect(error).toBe('Play ace or skip');
@@ -514,7 +514,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-ace'],
+            playedCardIds: ['hearts-ace'],
         });
 
         expect(error).toBe(null);
@@ -534,7 +534,7 @@ describe('applyMove', () => {
     });
 
     test.each<Move>([
-        { playerId: 'a', type: 'play', playedCardsIds: ['hearts-8'] },
+        { playerId: 'a', type: 'play', playedCardIds: ['hearts-8'] },
         { playerId: 'a', type: 'draw' },
     ])('$type does not mutate the original state', (move) => {
         // empty draw pile, so draw has to reshuffle the play pile
@@ -555,7 +555,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
+            playedCardIds: ['hearts-8'],
         });
 
         expect(result).toMatchObject(
@@ -572,7 +572,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
+            playedCardIds: ['hearts-8'],
         });
 
         expect(result).toMatchObject(
@@ -594,7 +594,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8', 'leaves-8'],
+            playedCardIds: ['hearts-8', 'leaves-8'],
         });
 
         expect(result).toMatchObject(
@@ -618,7 +618,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-ober'],
+            playedCardIds: ['hearts-ober'],
             chosenSuit: 'bells',
         });
 
@@ -647,7 +647,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['leaves-7'],
+            playedCardIds: ['leaves-7'],
         });
 
         expect(result).toMatchObject(
@@ -669,7 +669,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-7', 'leaves-7'],
+            playedCardIds: ['hearts-7', 'leaves-7'],
         });
 
         expect(result).toMatchObject(
@@ -691,7 +691,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-ace', 'leaves-ace'],
+            playedCardIds: ['hearts-ace', 'leaves-ace'],
         });
 
         expect(result).toMatchObject(
@@ -719,7 +719,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-ace'],
+            playedCardIds: ['hearts-ace'],
         });
 
         expect(result).toMatchObject(
@@ -905,7 +905,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
+            playedCardIds: ['hearts-8'],
         });
 
         expect(result).toMatchObject(
@@ -1187,7 +1187,7 @@ describe('custom rules', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-10'],
+            playedCardIds: ['hearts-10'],
         });
 
         expect(result).toMatchObject(okRound({ pending: { type: 'draws', count: 2 } }));
@@ -1199,7 +1199,7 @@ describe('custom rules', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-king'],
+            playedCardIds: ['hearts-king'],
         });
 
         expect(result).toMatchObject(okRound({ pending: { type: 'skips', count: 1 } }));
@@ -1208,7 +1208,7 @@ describe('custom rules', () => {
     test.each<Card['id']>(['hearts-7', 'hearts-ace'])('%s has no effect', (cardId) => {
         const round = makeCustomRound([card(cardId)]);
 
-        const result = applyMove(round, { playerId: 'a', type: 'play', playedCardsIds: [cardId] });
+        const result = applyMove(round, { playerId: 'a', type: 'play', playedCardIds: [cardId] });
 
         expect(result).toMatchObject(okRound({ pending: null }));
     });
@@ -1225,7 +1225,7 @@ describe('custom rules', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['bells-unter'],
+            playedCardIds: ['bells-unter'],
             chosenSuit: 'leaves',
         });
 

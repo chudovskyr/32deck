@@ -66,15 +66,10 @@ export function createGame(
     };
 }
 
-function getPlayer(game: GameState, playerId: string): Player {
-    const player = game.players.find(({ id }) => id === playerId);
-    if (!player) {
-        throw new Error(`Player ${playerId} is not in the game`);
-    }
-    return player;
-}
-
 function findLoser(players: Player[], round: RoundState): Loser | null {
+    if (!round.loserId) {
+        return null;
+    }
     const loser = players.find(({ id }) => id === round.loserId);
     if (!loser) {
         return null;
@@ -127,7 +122,7 @@ export function applyBotMove(game: GameState, botId: string): Result<{ game: Gam
         return makeMove(game, {
             playerId: botId,
             type: 'play',
-            playedCardsIds: cardIdsToPlay,
+            playedCardIds: cardIdsToPlay,
             chosenSuit,
         });
     }
@@ -171,7 +166,7 @@ export function applyTimeoutMove(game: GameState, playerId: string): Result<{ ga
         return makeMove(game, {
             playerId,
             type: 'play',
-            playedCardsIds: [firstPlayableCard.id],
+            playedCardIds: [firstPlayableCard.id],
             chosenSuit:
                 firstPlayableCard.rank === game.rules.suitChangerRank
                     ? firstPlayableCard.suit
@@ -198,13 +193,16 @@ export function getPlayerView(game: GameState, playerId: string): PlayerView {
 
     // seat order starting with the player after me
     const myIndex = players.findIndex(({ id }) => id === playerId);
+    if (myIndex === -1) {
+        throw new Error(`Player ${playerId} is not in the game`);
+    }
     const opponents = [...players.slice(myIndex + 1), ...players.slice(0, myIndex)].map(
         ({ id, name }) => ({ id, name, cardCount: round.hands[id].length }),
     );
 
     return {
         ...getRoundView(round, playerId),
-        myName: getPlayer(game, playerId).name,
+        myName: players[myIndex].name,
         opponents,
         loser: game.loser,
         roundNumber,

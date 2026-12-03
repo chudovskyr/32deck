@@ -65,7 +65,7 @@ function makeGame(rules: Rules = SLOVAK_RULES): GameState {
 
 // a plays the last card, c is the only one left with cards
 function endRoundWithLoserC(game: GameState): GameState {
-    const result = makeMove(game, { playerId: 'a', type: 'play', playedCardsIds: ['hearts-8'] });
+    const result = makeMove(game, { playerId: 'a', type: 'play', playedCardIds: ['hearts-8'] });
     assert(result.ok);
     return result.game;
 }

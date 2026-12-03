@@ -35,7 +35,7 @@ export interface RoundView {
 }
 
 export type Move = { playerId: string } & (
-    | { type: 'play'; playedCardsIds: string[]; chosenSuit?: Suit }
+    | { type: 'play'; playedCardIds: string[]; chosenSuit?: Suit }
     | { type: 'draw' }
     | { type: 'skip' }
 );
@@ -191,14 +191,14 @@ export function getMoveError(state: RoundState, move: Move): string | null {
         return null;
     }
 
-    const { playedCardsIds } = move;
+    const { playedCardIds } = move;
 
-    if (!playedCardsIds.length) {
+    if (!playedCardIds.length) {
         return 'No cards played';
     }
 
     const playedCards: Card[] = [];
-    for (const id of playedCardsIds) {
+    for (const id of playedCardIds) {
         const foundCard = hand.find((c) => c.id === id);
         if (!foundCard) {
             return `${id} not in hand`;
@@ -310,8 +310,7 @@ function applyDraw(state: RoundState): RoundState {
 
     const hand = hands[playersOrder[currentPlayerIndex]];
 
-    const pendingDraws = pending?.type === 'draws' ? pending.count : 0;
-    const cardsToDraw = Math.max(1, pendingDraws);
+    const cardsToDraw = pending?.type === 'draws' ? pending.count : 1;
 
     // refill before each card, a draw card can empty the draw pile midway
     for (let i = 0; i < cardsToDraw; i++) {
@@ -348,12 +347,12 @@ function applySkip(state: RoundState): RoundState {
 // mutates state, only call on the clone from applyMove
 function applyPlay(state: RoundState, move: Extract<Move, { type: 'play' }>): RoundState {
     const { rules, currentPlayerIndex, hands, playersOrder, playPile, pending } = state;
-    const { playedCardsIds } = move;
+    const { playedCardIds } = move;
 
     const hand = hands[playersOrder[currentPlayerIndex]];
 
     const playedCards: Card[] = [];
-    for (const cardId of playedCardsIds) {
+    for (const cardId of playedCardIds) {
         const cardIndex = hand.findIndex((card) => card.id === cardId);
         if (cardIndex === -1) {
             throw new Error(`Card ${cardId} not found`);
