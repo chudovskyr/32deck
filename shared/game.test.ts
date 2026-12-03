@@ -11,7 +11,15 @@ import {
     startNextRound,
     type GameState,
 } from './game.ts';
-import { SLOVAK_RULES } from './rules.ts';
+import { SLOVAK_RULES, type Rules } from './rules.ts';
+
+const CUSTOM_RULES: Rules = {
+    startingCards: 4,
+    drawRank: '10',
+    drawCount: 2,
+    skipRank: 'king',
+    suitChangerRank: 'unter',
+};
 
 // 'hearts-7' transforms to { suit: 'hearts', rank: '7', id: 'hearts-7' }
 function card(id: Card['id']): Card {
@@ -26,9 +34,9 @@ function makePlayers(count: number): { id: string; name: string }[] {
 }
 
 // a's turn, b is already out, a can end the round by playing hearts-8
-function makeGame(): GameState {
+function makeGame(rules: Rules = SLOVAK_RULES): GameState {
     const round: RoundState = {
-        rules: SLOVAK_RULES,
+        rules,
         playersOrder: ['a', 'b', 'c'],
         currentPlayerIndex: 0,
         hands: {
@@ -43,7 +51,7 @@ function makeGame(): GameState {
         loserId: null,
     };
     return {
-        rules: SLOVAK_RULES,
+        rules,
         players: [
             { id: 'a', name: 'A', cardsToDeal: 5 },
             { id: 'b', name: 'B', cardsToDeal: 5 },
@@ -91,6 +99,15 @@ describe('createGame', () => {
         expect(['a', 'b', 'c']).toContain(currentPlayerId(round));
         expect(roundNumber).toBe(1);
         expect(loser).toBe(null);
+    });
+
+    test('deals the starting cards from the rules', () => {
+        const result = createGame(makePlayers(3), CUSTOM_RULES);
+        assert(result.ok);
+        const { players, round } = result.game;
+
+        expect(players.map(({ cardsToDeal }) => cardsToDeal)).toEqual([4, 4, 4]);
+        expect(Object.values(round.hands).map((hand) => hand.length)).toEqual([4, 4, 4]);
     });
 });
 
@@ -195,6 +212,18 @@ describe('applyTimeoutMove', () => {
         expect(result.game.round.currentSuit).toBe('leaves');
     });
 
+    test('a forced suit changer from the rules keeps its own suit', () => {
+        const game = makeGame(CUSTOM_RULES);
+        game.round.drawPile = [];
+        game.round.hands.a = [card('leaves-unter')];
+
+        const result = applyTimeoutMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.playPile.at(-1)).toEqual(card('leaves-unter'));
+        expect(result.game.round.currentSuit).toBe('leaves');
+    });
+
     test('throws for a player who is not on turn', () => {
         expect(() => applyTimeoutMove(makeGame(), 'c')).toThrow('No timeout move for c');
     });
@@ -248,6 +277,27 @@ describe('applyBotMove', () => {
         assert(result.ok);
 
         expect(result.game.round.hands.a).toEqual([card('leaves-ober')]);
+    });
+
+    test('prefers the skip rank from the rules', () => {
+        const game = makeGame(CUSTOM_RULES);
+        game.round.hands.a = [card('hearts-ace'), card('hearts-king')];
+
+        const result = applyBotMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.playPile.at(-1)).toEqual(card('hearts-king'));
+        expect(result.game.round.pending).toEqual({ type: 'skips', count: 1 });
+    });
+
+    test('saves the suit changer from the rules, an ober is a normal card', () => {
+        const game = makeGame(CUSTOM_RULES);
+        game.round.hands.a = [card('leaves-unter'), card('hearts-ober')];
+
+        const result = applyBotMove(game, 'a');
+        assert(result.ok);
+
+        expect(result.game.round.hands.a).toEqual([card('leaves-unter')]);
     });
 
     test('an ober picks the suit with the most cards left in hand', () => {
