@@ -25,9 +25,17 @@ export interface OnlineState {
     turnTimer: TurnTimer | null;
 }
 
+export interface CreateRoomPayload {
+    playerName: string;
+}
+
 export interface JoinRoomPayload {
     roomCode: string;
     playerName: string;
+}
+
+export interface RemoveBotPayload {
+    botId: string;
 }
 
 // Socket.IO acknowledgement
@@ -36,7 +44,7 @@ type Acknowledgement = (result: Result) => void;
 export interface ClientToServerEvents {
     echo: (text: string, ack: (reply: string) => void) => void;
 
-    createRoom: (ownerName: string, ack: Acknowledgement) => void;
+    createRoom: (payload: CreateRoomPayload, ack: Acknowledgement) => void;
 
     joinRoom: (payload: JoinRoomPayload, ack: Acknowledgement) => void;
 
@@ -52,7 +60,7 @@ export interface ClientToServerEvents {
 
     addBot: (ack: Acknowledgement) => void;
 
-    removeBot: (botId: string, ack: Acknowledgement) => void;
+    removeBot: (payload: RemoveBotPayload, ack: Acknowledgement) => void;
 }
 
 export interface ServerToClientEvents {
