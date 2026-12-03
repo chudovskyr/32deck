@@ -33,7 +33,7 @@ export const moveSchema = z.toZod<Move>()(
             playerId: playerIdSchema,
             type: z.literal('play'),
             // at most the 4 cards of one rank
-            playedCardsIds: z.array(z.string()).min(1).max(4),
+            playedCardIds: z.array(z.string()).min(1).max(4),
             chosenSuit: z.enum(SUITS).optional(),
         }),
         z.object({ playerId: playerIdSchema, type: z.literal('draw') }),

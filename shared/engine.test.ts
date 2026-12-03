@@ -10,6 +10,7 @@ import {
     type Move,
     type RoundState,
 } from './engine.ts';
+import { SLOVAK_RULES, type Rules } from './rules.ts';
 
 // 'hearts-7' transforms to { suit: 'hearts', rank: '7', id: 'hearts-7' }
 function card(id: Card['id']): Card {
@@ -19,6 +20,7 @@ function card(id: Card['id']): Card {
 
 function makeRound(overrides: Partial<RoundState> = {}): RoundState {
     return {
+        rules: SLOVAK_RULES,
         playersOrder: ['a', 'b', 'c'],
         currentPlayerIndex: 0,
         hands: {
@@ -53,7 +55,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
+            playedCardIds: ['hearts-8'],
         });
 
         expect(error).toBe('Round is over');
@@ -65,7 +67,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'b',
             type: 'play',
-            playedCardsIds: ['bells-8'],
+            playedCardIds: ['bells-8'],
         });
 
         expect(error).toBe('Not your turn');
@@ -227,7 +229,7 @@ describe('getMoveError', () => {
             type: 'draw',
         });
 
-        expect(error).toBe('Play an ace or skip');
+        expect(error).toBe('Play ace or skip');
     });
 
     test('rejects play if no cards are played', () => {
@@ -236,7 +238,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: [],
+            playedCardIds: [],
         });
 
         expect(error).toBe('No cards played');
@@ -249,7 +251,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: [cardNotInHand],
+            playedCardIds: [cardNotInHand],
         });
 
         expect(error).toBe(`${cardNotInHand} not in hand`);
@@ -262,7 +264,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: [duplicatedCardId, duplicatedCardId],
+            playedCardIds: [duplicatedCardId, duplicatedCardId],
         });
 
         expect(error).toBe(`${duplicatedCardId} played twice`);
@@ -280,7 +282,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8', 'hearts-10'],
+            playedCardIds: ['hearts-8', 'hearts-10'],
         });
 
         expect(error).toBe("Cards don't match in rank");
@@ -301,7 +303,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: [playedCardId],
+            playedCardIds: [playedCardId],
         });
 
         expect(error).toBe(null);
@@ -319,7 +321,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8', 'leaves-8'],
+            playedCardIds: ['hearts-8', 'leaves-8'],
         });
 
         expect(error).toBe(null);
@@ -335,7 +337,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: [playedCardId],
+            playedCardIds: [playedCardId],
         });
 
         expect(error).toBe(`${playedCardId} doesn't match the table`);
@@ -353,7 +355,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['acorns-ober'],
+            playedCardIds: ['acorns-ober'],
             chosenSuit: 'leaves',
         });
 
@@ -374,7 +376,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['bells-8'],
+            playedCardIds: ['bells-8'],
         });
 
         expect(error).toBe(null);
@@ -390,7 +392,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: [playedCardId],
+            playedCardIds: [playedCardId],
         });
 
         expect(error).toBe(`${playedCardId} doesn't match the table`);
@@ -408,7 +410,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-ober'],
+            playedCardIds: ['hearts-ober'],
         });
 
         expect(error).toBe('Choose a suit for the ober');
@@ -420,11 +422,11 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
+            playedCardIds: ['hearts-8'],
             chosenSuit: 'acorns',
         });
 
-        expect(error).toBe('Only an ober can change the suit');
+        expect(error).toBe('Only the ober can change the suit');
     });
 
     test('rejects non-7 cards if draws are pending', () => {
@@ -446,11 +448,11 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-ober'],
+            playedCardIds: ['hearts-ober'],
             chosenSuit: 'leaves',
         });
 
-        expect(error).toBe('Play a 7 or draw');
+        expect(error).toBe('Play 7 or draw');
     });
 
     test('accepts a 7 if draws are pending', () => {
@@ -471,7 +473,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['leaves-7'],
+            playedCardIds: ['leaves-7'],
         });
 
         expect(error).toBe(null);
@@ -489,10 +491,10 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
+            playedCardIds: ['hearts-8'],
         });
 
-        expect(error).toBe('Play an ace or skip');
+        expect(error).toBe('Play ace or skip');
     });
 
     test('accepts an ace if skips are pending', () => {
@@ -512,7 +514,7 @@ describe('getMoveError', () => {
         const error = getMoveError(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-ace'],
+            playedCardIds: ['hearts-ace'],
         });
 
         expect(error).toBe(null);
@@ -532,7 +534,7 @@ describe('applyMove', () => {
     });
 
     test.each<Move>([
-        { playerId: 'a', type: 'play', playedCardsIds: ['hearts-8'] },
+        { playerId: 'a', type: 'play', playedCardIds: ['hearts-8'] },
         { playerId: 'a', type: 'draw' },
     ])('$type does not mutate the original state', (move) => {
         // empty draw pile, so draw has to reshuffle the play pile
@@ -553,7 +555,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
+            playedCardIds: ['hearts-8'],
         });
 
         expect(result).toMatchObject(
@@ -570,7 +572,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
+            playedCardIds: ['hearts-8'],
         });
 
         expect(result).toMatchObject(
@@ -592,7 +594,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8', 'leaves-8'],
+            playedCardIds: ['hearts-8', 'leaves-8'],
         });
 
         expect(result).toMatchObject(
@@ -616,7 +618,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-ober'],
+            playedCardIds: ['hearts-ober'],
             chosenSuit: 'bells',
         });
 
@@ -645,7 +647,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['leaves-7'],
+            playedCardIds: ['leaves-7'],
         });
 
         expect(result).toMatchObject(
@@ -667,7 +669,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-7', 'leaves-7'],
+            playedCardIds: ['hearts-7', 'leaves-7'],
         });
 
         expect(result).toMatchObject(
@@ -689,7 +691,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-ace', 'leaves-ace'],
+            playedCardIds: ['hearts-ace', 'leaves-ace'],
         });
 
         expect(result).toMatchObject(
@@ -717,7 +719,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-ace'],
+            playedCardIds: ['hearts-ace'],
         });
 
         expect(result).toMatchObject(
@@ -903,7 +905,7 @@ describe('applyMove', () => {
         const result = applyMove(round, {
             playerId: 'a',
             type: 'play',
-            playedCardsIds: ['hearts-8'],
+            playedCardIds: ['hearts-8'],
         });
 
         expect(result).toMatchObject(
@@ -939,6 +941,7 @@ describe('createRound', () => {
                 { id: 'b', cardsToDeal: 3 },
             ],
             'a',
+            SLOVAK_RULES,
         );
 
         expect(round.hands.a).toHaveLength(5);
@@ -954,6 +957,7 @@ describe('createRound', () => {
                 { id: 'b', cardsToDeal: 3 },
             ],
             'a',
+            SLOVAK_RULES,
         );
 
         const allCards = [...round.hands.a, ...round.hands.b, ...round.playPile, ...round.drawPile];
@@ -969,6 +973,7 @@ describe('createRound', () => {
                 { id: 'b', cardsToDeal: 3 },
             ],
             'b',
+            SLOVAK_RULES,
         );
 
         expect(round).toMatchObject({
@@ -979,7 +984,7 @@ describe('createRound', () => {
     });
 
     test('throws if the starting player is not in the round', () => {
-        expect(() => createRound([{ id: 'a', cardsToDeal: 5 }], 'x')).toThrow(
+        expect(() => createRound([{ id: 'a', cardsToDeal: 5 }], 'x', SLOVAK_RULES)).toThrow(
             'Starting player x is not in the round',
         );
     });
@@ -987,13 +992,15 @@ describe('createRound', () => {
     test('throws if there are not enough cards to deal', () => {
         const players = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, cardsToDeal: 7 }));
 
-        expect(() => createRound(players, 'a')).toThrow('Not enough cards in the deck');
+        expect(() => createRound(players, 'a', SLOVAK_RULES)).toThrow(
+            'Not enough cards in the deck',
+        );
     });
 
     test('throws if no card is left for the play pile', () => {
         const players = ['a', 'b', 'c', 'd'].map((id) => ({ id, cardsToDeal: 8 }));
 
-        expect(() => createRound(players, 'a')).toThrow('No cards left in the deck');
+        expect(() => createRound(players, 'a', SLOVAK_RULES)).toThrow('No cards left in the deck');
     });
 });
 
@@ -1153,5 +1160,84 @@ describe('removePlayer', () => {
 
     test('throws if the player is not in the round', () => {
         expect(() => removePlayer(makeRound(), 'x')).toThrow('Player x is not in the round');
+    });
+});
+
+describe('custom rules', () => {
+    const CUSTOM_RULES: Rules = {
+        startingCards: 4,
+        drawRank: '10',
+        drawCount: 2,
+        skipRank: 'king',
+        suitChangerRank: 'unter',
+    };
+
+    // top card hearts-9, a plays first
+    function makeCustomRound(handA: Card[], overrides: Partial<RoundState> = {}): RoundState {
+        return makeRound({
+            rules: CUSTOM_RULES,
+            hands: { a: handA, b: [card('bells-8')], c: [card('acorns-8')] },
+            ...overrides,
+        });
+    }
+
+    test('the draw rank adds drawCount draws per card', () => {
+        const round = makeCustomRound([card('hearts-10')]);
+
+        const result = applyMove(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardIds: ['hearts-10'],
+        });
+
+        expect(result).toMatchObject(okRound({ pending: { type: 'draws', count: 2 } }));
+    });
+
+    test('the skip rank skips the next player', () => {
+        const round = makeCustomRound([card('hearts-king')]);
+
+        const result = applyMove(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardIds: ['hearts-king'],
+        });
+
+        expect(result).toMatchObject(okRound({ pending: { type: 'skips', count: 1 } }));
+    });
+
+    test.each<Card['id']>(['hearts-7', 'hearts-ace'])('%s has no effect', (cardId) => {
+        const round = makeCustomRound([card(cardId)]);
+
+        const result = applyMove(round, { playerId: 'a', type: 'play', playedCardIds: [cardId] });
+
+        expect(result).toMatchObject(okRound({ pending: null }));
+    });
+
+    test('only the suit changer rank goes on any card', () => {
+        const round = makeCustomRound([card('bells-unter'), card('bells-ober')]);
+
+        expect(getRoundView(round, 'a').playableCardIds).toEqual(['bells-unter']);
+    });
+
+    test('the suit changer rank sets the chosen suit', () => {
+        const round = makeCustomRound([card('bells-unter')]);
+
+        const result = applyMove(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardIds: ['bells-unter'],
+            chosenSuit: 'leaves',
+        });
+
+        expect(result).toMatchObject(okRound({ currentSuit: 'leaves' }));
+    });
+
+    test('pending draws can only be answered with the draw rank', () => {
+        const round = makeCustomRound([card('leaves-10'), card('leaves-7')], {
+            playPile: [card('hearts-10')],
+            pending: { type: 'draws', count: 2 },
+        });
+
+        expect(getRoundView(round, 'a').playableCardIds).toEqual(['leaves-10']);
     });
 });

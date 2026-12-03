@@ -127,8 +127,8 @@ export function PlayerScreen({
     const selection = useCardSelection({
         hand: myHand,
         playableCardIds,
-        onPlay: (playedCardsIds, suit) => {
-            onMove({ playerId: myId, type: 'play', playedCardsIds, chosenSuit: suit });
+        onPlay: (playedCardIds, suit) => {
+            onMove({ playerId: myId, type: 'play', playedCardIds, chosenSuit: suit });
         },
     });
 
