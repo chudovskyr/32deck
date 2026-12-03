@@ -6,7 +6,9 @@ Mau-Mau card game playable online with friends. Uses Slovak rules (Faraón/Fará
 
 **[Play it here](https://32deck.pages.dev)**
 
-<img src="docs/demo.gif" alt="Playing against two bots" width="700">
+<img src="docs/demo.gif" alt="Playing against two bots" width="800">
+
+![demo](docs/demo.gif)
 
 The first load can take longer while the server wakes up.
 
