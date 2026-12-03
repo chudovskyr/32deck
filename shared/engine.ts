@@ -1,4 +1,4 @@
-import { createDeck, shuffleCards, type Card, type Rank, type Suit } from './deck.ts';
+import { createDeck, shuffleCards, type Card, type Suit } from './deck.ts';
 import type { Result } from './result.ts';
 import type { Rules } from './rules.ts';
 
@@ -81,7 +81,7 @@ export function createRound(
         currentPlayerIndex: playersOrder.indexOf(startingPlayerId),
 
         // the starting card's effect applies to the first player
-        pending: getPending(topCard.rank, 1, null, rules),
+        pending: getPendingAfterPlay({ playedCards: [topCard], pendingBefore: null, rules }),
         loserId: null,
     };
 }
@@ -130,21 +130,24 @@ function isPlayable(card: Card, { rules, playPile, currentSuit, pending }: Round
     );
 }
 
-// pending effect after `cardsCount` cards of `rank` are played on top of `prev`
-function getPending(
-    rank: Rank,
-    cardsCount: number,
-    prev: Pending | null,
-    rules: Rules,
-): Pending | null {
+function getPendingAfterPlay({
+    playedCards,
+    pendingBefore,
+    rules,
+}: {
+    playedCards: Card[];
+    pendingBefore: Pending | null;
+    rules: Rules;
+}): Pending | null {
+    const { rank } = playedCards[0];
+
     if (rank === rules.drawRank) {
-        const prevDraws = prev?.type === 'draws' ? prev.count : 0;
-        return { type: 'draws', count: prevDraws + rules.drawCount * cardsCount };
+        const drawsSoFar = pendingBefore?.type === 'draws' ? pendingBefore.count : 0;
+        return { type: 'draws', count: drawsSoFar + playedCards.length * rules.drawCount };
     }
     if (rank === rules.skipRank) {
-        // a skipped player who plays skip cards isn't skipped, the remaining skips carry on
-        const prevSkips = prev?.type === 'skips' ? prev.count - 1 : 0;
-        return { type: 'skips', count: prevSkips + cardsCount };
+        const skipsLeft = pendingBefore?.type === 'skips' ? pendingBefore.count - 1 : 0;
+        return { type: 'skips', count: skipsLeft + playedCards.length };
     }
     return null;
 }
@@ -349,21 +352,23 @@ function applyPlay(state: RoundState, move: Extract<Move, { type: 'play' }>): Ro
 
     const hand = hands[playersOrder[currentPlayerIndex]];
 
+    const playedCards: Card[] = [];
     for (const cardId of playedCardsIds) {
         const cardIndex = hand.findIndex((card) => card.id === cardId);
         if (cardIndex === -1) {
             throw new Error(`Card ${cardId} not found`);
         }
         const [cardToPlay] = hand.splice(cardIndex, 1);
-        playPile.push(cardToPlay);
+        playedCards.push(cardToPlay);
     }
+    playPile.push(...playedCards);
 
     const topCard = playPile.at(-1)!;
 
     return {
         ...state,
         currentSuit: move.chosenSuit ?? topCard.suit,
-        pending: getPending(topCard.rank, playedCardsIds.length, pending, rules),
+        pending: getPendingAfterPlay({ playedCards, pendingBefore: pending, rules }),
         currentPlayerIndex: getNextPlayerIndex(state),
     };
 }
