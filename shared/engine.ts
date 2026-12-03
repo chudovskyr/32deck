@@ -142,7 +142,7 @@ function getPending(
         return { type: 'draws', count: prevDraws + rules.drawCount * cardsCount };
     }
     if (rank === rules.skipRank) {
-        // a skipped player who plays aces isn't skipped, the remaining skips carry on
+        // a skipped player who plays skip cards isn't skipped, the remaining skips carry on
         const prevSkips = prev?.type === 'skips' ? prev.count - 1 : 0;
         return { type: 'skips', count: prevSkips + cardsCount };
     }
@@ -180,7 +180,7 @@ export function getMoveError(state: RoundState, move: Move): string | null {
 
     if (move.type === 'draw') {
         if (pending?.type === 'skips') {
-            return 'Play an ace or skip';
+            return `Play ${rules.skipRank} or skip`;
         }
         if (!hasCardsToDraw(state)) {
             return 'No cards left to draw';
@@ -215,20 +215,20 @@ export function getMoveError(state: RoundState, move: Move): string | null {
 
     if (!isPlayable(firstCard, state)) {
         if (pending?.type === 'draws') {
-            return 'Play a 7 or draw';
+            return `Play ${rules.drawRank} or draw`;
         }
         if (pending?.type === 'skips') {
-            return 'Play an ace or skip';
+            return `Play ${rules.skipRank} or skip`;
         }
         return `${firstCard.id} doesn't match the table`;
     }
 
     const changesSuit = firstCard.rank === rules.suitChangerRank;
     if (changesSuit && !move.chosenSuit) {
-        return 'Choose a suit for the ober';
+        return `Choose a suit for the ${rules.suitChangerRank}`;
     }
     if (!changesSuit && move.chosenSuit) {
-        return 'Only an ober can change the suit';
+        return `Only the ${rules.suitChangerRank} can change the suit`;
     }
 
     return null;
@@ -310,7 +310,7 @@ function applyDraw(state: RoundState): RoundState {
     const pendingDraws = pending?.type === 'draws' ? pending.count : 0;
     const cardsToDraw = Math.max(1, pendingDraws);
 
-    // refill before each card, 7 can empty the draw pile midway
+    // refill before each card, a draw card can empty the draw pile midway
     for (let i = 0; i < cardsToDraw; i++) {
         if (!hasCardsToDraw(state)) {
             break;

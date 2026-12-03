@@ -229,7 +229,7 @@ describe('getMoveError', () => {
             type: 'draw',
         });
 
-        expect(error).toBe('Play an ace or skip');
+        expect(error).toBe('Play ace or skip');
     });
 
     test('rejects play if no cards are played', () => {
@@ -426,7 +426,7 @@ describe('getMoveError', () => {
             chosenSuit: 'acorns',
         });
 
-        expect(error).toBe('Only an ober can change the suit');
+        expect(error).toBe('Only the ober can change the suit');
     });
 
     test('rejects non-7 cards if draws are pending', () => {
@@ -452,7 +452,7 @@ describe('getMoveError', () => {
             chosenSuit: 'leaves',
         });
 
-        expect(error).toBe('Play a 7 or draw');
+        expect(error).toBe('Play 7 or draw');
     });
 
     test('accepts a 7 if draws are pending', () => {
@@ -494,7 +494,7 @@ describe('getMoveError', () => {
             playedCardsIds: ['hearts-8'],
         });
 
-        expect(error).toBe('Play an ace or skip');
+        expect(error).toBe('Play ace or skip');
     });
 
     test('accepts an ace if skips are pending', () => {
