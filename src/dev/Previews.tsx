@@ -72,6 +72,7 @@ function room(overrides: Partial<RoomView> = {}) {
         roomCode: ROOM_CODE,
         myId: 'me',
         ownerId: 'me',
+        rules: SLOVAK_RULES,
         players: [ME],
         ...overrides,
     };

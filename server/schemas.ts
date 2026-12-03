@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { MAX_NAME_LENGTH, ROOM_CODE_LENGTH } from '../shared/constants.ts';
-import { SUITS } from '../shared/deck.ts';
+import { RANKS, SUITS } from '../shared/deck.ts';
 import type { Move } from '../shared/engine.ts';
 import type {
     CreateRoomPayload,
     JoinRoomPayload,
     RemoveBotPayload,
+    SetRulesPayload,
 } from '../shared/socketEvents.ts';
 
 export const tokenSchema = z.uuid();
@@ -26,6 +27,24 @@ export const joinRoomSchema = z.toZod<JoinRoomPayload>()(
 );
 
 export const removeBotSchema = z.toZod<RemoveBotPayload>()(z.object({ botId: playerIdSchema }));
+
+export const setRulesSchema = z.toZod<SetRulesPayload>()(
+    z.object({
+        rules: z
+            .object({
+                startingCards: z.int().min(1).max(6),
+                drawRank: z.enum(RANKS),
+                drawCount: z.int().min(1).max(30),
+                skipRank: z.enum(RANKS),
+                suitChangerRank: z.enum(RANKS),
+            })
+            // one rank can't have two effects
+            .refine(
+                ({ drawRank, skipRank, suitChangerRank }) =>
+                    new Set([drawRank, skipRank, suitChangerRank]).size === 3,
+            ),
+    }),
+);
 
 export const moveSchema = z.toZod<Move>()(
     z.discriminatedUnion('type', [

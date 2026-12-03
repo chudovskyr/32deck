@@ -13,6 +13,7 @@ import {
     type Move,
 } from '../shared/game.ts';
 import type { Result } from '../shared/result.ts';
+import { SLOVAK_RULES, type Rules } from '../shared/rules.ts';
 import { ROOM_CODE_LENGTH } from '../shared/constants.ts';
 import type { OnlineState } from '../shared/socketEvents.ts';
 import { logger } from './logger.ts';
@@ -34,6 +35,7 @@ export interface Room {
     code: string;
     ownerId: string;
     players: Player[];
+    rules: Rules;
     game: GameState | null;
     turnTimer: {
         timeout: NodeJS.Timeout;
@@ -139,6 +141,7 @@ export function createRoom(owner: NewPlayer): Result<{ seat: Seat }> {
         code: createRoomCode(),
         ownerId: '',
         players: [],
+        rules: SLOVAK_RULES,
         game: null,
         turnTimer: null,
     };
@@ -209,12 +212,25 @@ export function removeBot({ room, player }: Seat, botId: string): Result {
     return { ok: true };
 }
 
+export function setRules({ room, player }: Seat, rules: Rules): Result {
+    if (player.id !== room.ownerId) {
+        return { ok: false, error: 'Only the owner can change the rules' };
+    }
+    if (room.game) {
+        return { ok: false, error: 'Game already started' };
+    }
+
+    room.rules = rules;
+    return { ok: true };
+}
+
 export function getOnlineState(room: Room, player: Player): OnlineState {
     return {
         room: {
             roomCode: room.code,
             ownerId: room.ownerId,
             myId: player.id,
+            rules: room.rules,
             players: room.players.map(({ id, name, socketId, isBot }) => ({
                 id,
                 name,
@@ -237,7 +253,10 @@ export function startGame({ room, player }: Seat): Result {
         return { ok: false, error: 'Game already started' };
     }
 
-    const result = createGame(room.players.map(({ id, name }) => ({ id, name })));
+    const result = createGame(
+        room.players.map(({ id, name }) => ({ id, name })),
+        room.rules,
+    );
     if (!result.ok) {
         return result;
     }
