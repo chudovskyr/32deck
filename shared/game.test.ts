@@ -47,6 +47,7 @@ function makeGame(): GameState {
             { id: 'c', name: 'C', cardsToDeal: 5 },
         ],
         round,
+        roundNumber: 1,
         loser: null,
     };
 }
@@ -77,14 +78,15 @@ describe('createGame', () => {
         expect(createGame(makePlayers(6))).toEqual(error);
     });
 
-    test('deals 5 cards to every player, nobody has lost yet', () => {
+    test('deals 5 cards to every player, starts round 1, nobody has lost yet', () => {
         const result = createGame(makePlayers(3));
         assert(result.ok);
-        const { players, round, loser } = result.game;
+        const { players, round, roundNumber, loser } = result.game;
 
         expect(players.map(({ cardsToDeal }) => cardsToDeal)).toEqual([5, 5, 5]);
         expect(Object.values(round.hands).map((hand) => hand.length)).toEqual([5, 5, 5]);
         expect(['a', 'b', 'c']).toContain(currentPlayerId(round));
+        expect(roundNumber).toBe(1);
         expect(loser).toBe(null);
     });
 });
@@ -360,6 +362,12 @@ describe('removePlayer', () => {
 
         expect(game.loser).toEqual({ id: 'c', name: 'C', isGameLoser: true });
     });
+
+    test('keeps the round number', () => {
+        const game = removePlayer({ ...makeGame(), roundNumber: 3 }, 'b');
+
+        expect(game.roundNumber).toBe(3);
+    });
 });
 
 describe('startNextRound', () => {
@@ -389,5 +397,12 @@ describe('startNextRound', () => {
 
         expect(round.playersOrder).toEqual(['a', 'b']);
         expect(currentPlayerId(round)).toBe('a');
+    });
+
+    test('counts up the round number', () => {
+        const result = startNextRound(endRoundWithLoserC(makeGame()));
+        assert(result.ok);
+
+        expect(result.game.roundNumber).toBe(2);
     });
 });

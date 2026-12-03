@@ -46,27 +46,43 @@ function getEffectText({ pending, playPileTop, currentSuit }: PlayerView): strin
     return null;
 }
 
-type ActionText = { name?: string; text: string };
-
-function getActionText(playerView: PlayerView): ActionText | null {
-    const { loser, currentPlayerId, myId } = playerView;
-    if (loser) {
-        return {
-            name: loser.id === myId ? 'You' : loser.name,
-            text: loser.isGameLoser ? 'lost the game' : 'lost the round',
-        };
-    }
-    if (currentPlayerId === myId) {
-        const hint = getPendingHint(playerView);
-        return { text: hint ? `your turn, ${hint}` : 'your turn' };
-    }
-    return null;
-}
-
 // negative delay = the animation starts as if it ran for elapsedMs already
 function getFillStyle({ endsInMs, totalMs }: TurnTimer): CSSProperties {
     const elapsedMs = totalMs - endsInMs;
     return { animationDuration: `${totalMs}ms`, animationDelay: `${-elapsedMs}ms` };
+}
+
+type ActionTextProps = { playerView: PlayerView; turnTimer: TurnTimer | null };
+
+function ActionText({ playerView, turnTimer }: ActionTextProps) {
+    const { loser, currentPlayerId, myId, roundNumber } = playerView;
+
+    if (loser) {
+        return (
+            <p className={styles.actionText}>
+                <span className={styles.actionName}>{loser.id === myId ? 'You' : loser.name}</span>
+                {loser.isGameLoser ? ' lost the game' : ` lost round ${roundNumber}`}
+            </p>
+        );
+    }
+
+    if (currentPlayerId === myId) {
+        const hint = getPendingHint(playerView);
+        return (
+            <p className={styles.actionText} data-my-turn>
+                {hint ? `your turn, ${hint}` : 'your turn'}
+                {turnTimer && (
+                    <span
+                        key={turnTimer.endsInMs}
+                        className={styles.fill}
+                        style={getFillStyle(turnTimer)}
+                    />
+                )}
+            </p>
+        );
+    }
+
+    return null;
 }
 
 type Props = {
@@ -103,6 +119,7 @@ export function PlayerScreen({
         playableCardIds,
         canDraw,
         canSkip,
+        roundNumber,
     } = playerView;
 
     const phase = getPhase(playerView);
@@ -115,7 +132,6 @@ export function PlayerScreen({
         },
     });
 
-    const actionText = getActionText(playerView);
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;
     const effectText = getEffectText(playerView);
     const canDrawNow = canDraw && !selection.isPickingSuit && !isPending;
@@ -135,7 +151,7 @@ export function PlayerScreen({
             <header className={styles.header}>
                 <p className={styles.gameInfo}>
                     {roomCode && <span>room #{roomCode}</span>}
-                    <span>round X</span>
+                    <span>round {roundNumber}</span>
                 </p>
                 {onLeave && (
                     <Button variant="danger" onClick={onLeave} disabled={isPending}>
@@ -190,21 +206,7 @@ export function PlayerScreen({
             </div>
 
             <div className={styles.actionArea}>
-                {actionText && (
-                    <p className={styles.actionText} data-my-turn={isMyTurn}>
-                        {isMyTurn && turnTimer && (
-                            <span
-                                key={turnTimer.endsInMs}
-                                className={styles.fill}
-                                style={getFillStyle(turnTimer)}
-                            />
-                        )}
-                        {actionText.name && (
-                            <span className={styles.actionName}>{actionText.name}</span>
-                        )}{' '}
-                        {actionText.text}
-                    </p>
-                )}
+                <ActionText playerView={playerView} turnTimer={turnTimer} />
                 <ButtonBar
                     selection={selection}
                     isPending={isPending}
