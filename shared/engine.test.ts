@@ -10,6 +10,7 @@ import {
     type Move,
     type RoundState,
 } from './engine.ts';
+import { SLOVAK_RULES } from './rules.ts';
 
 // 'hearts-7' transforms to { suit: 'hearts', rank: '7', id: 'hearts-7' }
 function card(id: Card['id']): Card {
@@ -19,6 +20,7 @@ function card(id: Card['id']): Card {
 
 function makeRound(overrides: Partial<RoundState> = {}): RoundState {
     return {
+        rules: SLOVAK_RULES,
         playersOrder: ['a', 'b', 'c'],
         currentPlayerIndex: 0,
         hands: {
@@ -939,6 +941,7 @@ describe('createRound', () => {
                 { id: 'b', cardsToDeal: 3 },
             ],
             'a',
+            SLOVAK_RULES,
         );
 
         expect(round.hands.a).toHaveLength(5);
@@ -954,6 +957,7 @@ describe('createRound', () => {
                 { id: 'b', cardsToDeal: 3 },
             ],
             'a',
+            SLOVAK_RULES,
         );
 
         const allCards = [...round.hands.a, ...round.hands.b, ...round.playPile, ...round.drawPile];
@@ -969,6 +973,7 @@ describe('createRound', () => {
                 { id: 'b', cardsToDeal: 3 },
             ],
             'b',
+            SLOVAK_RULES,
         );
 
         expect(round).toMatchObject({
@@ -979,7 +984,7 @@ describe('createRound', () => {
     });
 
     test('throws if the starting player is not in the round', () => {
-        expect(() => createRound([{ id: 'a', cardsToDeal: 5 }], 'x')).toThrow(
+        expect(() => createRound([{ id: 'a', cardsToDeal: 5 }], 'x', SLOVAK_RULES)).toThrow(
             'Starting player x is not in the round',
         );
     });
@@ -987,13 +992,15 @@ describe('createRound', () => {
     test('throws if there are not enough cards to deal', () => {
         const players = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, cardsToDeal: 7 }));
 
-        expect(() => createRound(players, 'a')).toThrow('Not enough cards in the deck');
+        expect(() => createRound(players, 'a', SLOVAK_RULES)).toThrow(
+            'Not enough cards in the deck',
+        );
     });
 
     test('throws if no card is left for the play pile', () => {
         const players = ['a', 'b', 'c', 'd'].map((id) => ({ id, cardsToDeal: 8 }));
 
-        expect(() => createRound(players, 'a')).toThrow('No cards left in the deck');
+        expect(() => createRound(players, 'a', SLOVAK_RULES)).toThrow('No cards left in the deck');
     });
 });
 
