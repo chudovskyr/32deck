@@ -103,6 +103,7 @@ export function PlayerScreen({
         playableCardIds,
         canDraw,
         canSkip,
+        roundNumber,
     } = playerView;
 
     const phase = getPhase(playerView);
@@ -135,7 +136,7 @@ export function PlayerScreen({
             <header className={styles.header}>
                 <p className={styles.gameInfo}>
                     {roomCode && <span>room #{roomCode}</span>}
-                    <span>round X</span>
+                    <span>round {roundNumber}</span>
                 </p>
                 {onLeave && (
                     <Button variant="danger" onClick={onLeave} disabled={isPending}>

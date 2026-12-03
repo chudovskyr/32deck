@@ -38,6 +38,7 @@ function makePlayerView(overrides: Partial<PlayerView> = {}): PlayerView {
         canDraw: true,
         canSkip: false,
         loser: null,
+        roundNumber: 1,
         ...overrides,
     };
 }

@@ -27,6 +27,7 @@ export interface Loser {
 export interface GameState {
     players: Player[]; // seat order
     round: RoundState;
+    roundNumber: number;
     loser: Loser | null; // kept in case the loser leaves
 }
 
@@ -34,6 +35,7 @@ export interface PlayerView extends RoundView {
     myName: string;
     opponents: { id: string; name: string; cardCount: number }[];
     loser: Loser | null;
+    roundNumber: number;
 }
 
 const STARTING_CARDS = 5;
@@ -53,6 +55,7 @@ export function createGame(players: { id: string; name: string }[]): Result<{ ga
         game: {
             players: gamePlayers,
             round: createRound(gamePlayers, startingPlayer.id),
+            roundNumber: 1,
             loser: null,
         },
     };
@@ -176,11 +179,11 @@ export function removePlayer(game: GameState, playerId: string): GameState {
 
     const round = removeRoundPlayer(game.round, playerId);
     // the loser is kept even if they left, if leaving ends the round, the leaver loses
-    return { players, round, loser: game.loser ?? findLoser(game.players, round) };
+    return { ...game, players, round, loser: game.loser ?? findLoser(game.players, round) };
 }
 
 export function getPlayerView(game: GameState, playerId: string): PlayerView {
-    const { players, round } = game;
+    const { players, round, roundNumber } = game;
 
     // seat order starting with the player after me
     const myIndex = players.findIndex(({ id }) => id === playerId);
@@ -193,6 +196,7 @@ export function getPlayerView(game: GameState, playerId: string): PlayerView {
         myName: getPlayer(game, playerId).name,
         opponents,
         loser: game.loser,
+        roundNumber,
     };
 }
 
@@ -216,6 +220,11 @@ export function startNextRound(game: GameState): Result<{ game: GameState }> {
 
     return {
         ok: true,
-        game: { players, round: createRound(players, startingPlayerId), loser: null },
+        game: {
+            players,
+            round: createRound(players, startingPlayerId),
+            roundNumber: game.roundNumber + 1,
+            loser: null,
+        },
     };
 }
