@@ -1,17 +1,19 @@
 import { useState } from 'react';
-import type { Card, Suit } from '../../shared/deck';
+import type { Card, Rank, Suit } from '../../shared/deck';
 
 type Params = {
     hand: Card[];
     playableCardIds: string[];
+    suitChangerRank: Rank;
     onPlay: (cardIds: string[], suit?: Suit) => void;
 };
 
-export function useCardSelection({ hand, playableCardIds, onPlay }: Params) {
+export function useCardSelection({ hand, playableCardIds, suitChangerRank, onPlay }: Params) {
     const [selectedCardsIds, setSelectedCardsIds] = useState<string[]>([]);
     const [isPickingSuit, setIsPickingSuit] = useState(false);
 
     const selectedRank = hand.find((c) => c.id === selectedCardsIds[0])?.rank || null;
+    const needsSuit = selectedRank === suitChangerRank;
 
     function clearSelection() {
         setIsPickingSuit(false);
@@ -59,7 +61,7 @@ export function useCardSelection({ hand, playableCardIds, onPlay }: Params) {
     }
 
     function handlePlayButtonClick() {
-        if (selectedRank === 'ober') {
+        if (needsSuit) {
             setIsPickingSuit(true);
         } else {
             playCards(selectedCardsIds);
@@ -69,6 +71,7 @@ export function useCardSelection({ hand, playableCardIds, onPlay }: Params) {
     return {
         selectedCardsIds,
         selectedRank,
+        needsSuit,
         isPickingSuit,
         showPlayButton: selectedCardsIds.length > 0,
         canBeClicked,

@@ -26,12 +26,12 @@ const SEAT_ANGLES: Record<number, number[]> = {
     4: [180, 240, 300, 360],
 };
 
-function getPendingHint({ pending, canDraw, canSkip }: PlayerView): string | null {
+function getPendingHint({ rules, pending, canDraw, canSkip }: PlayerView): string | null {
     if (pending?.type === 'skips' && canSkip) {
-        return 'play ace or skip';
+        return `play ${rules.skipRank} or skip`;
     }
     if (pending?.type === 'draws' && canDraw) {
-        return `play 7 or draw ${pending.count} cards`;
+        return `play ${rules.drawRank} or draw ${pending.count} cards`;
     }
     return null;
 }
@@ -40,7 +40,7 @@ function getEffectText({ pending, playPileTop, currentSuit }: PlayerView): strin
     if (pending) {
         return `${pending.type} +${pending.count}`;
     }
-    if (playPileTop.at(-1)?.rank === 'ober') {
+    if (playPileTop.at(-1)?.suit !== currentSuit) {
         return `suit: ${currentSuit}`;
     }
     return null;
@@ -111,6 +111,7 @@ export function PlayerScreen({
     onLeave,
 }: Props) {
     const {
+        rules,
         myHand,
         opponents,
         myId,
@@ -127,6 +128,7 @@ export function PlayerScreen({
     const selection = useCardSelection({
         hand: myHand,
         playableCardIds,
+        suitChangerRank: rules.suitChangerRank,
         onPlay: (playedCardIds, suit) => {
             onMove({ playerId: myId, type: 'play', playedCardIds, chosenSuit: suit });
         },

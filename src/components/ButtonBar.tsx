@@ -35,7 +35,7 @@ export function ButtonBar({ selection, onNextRound, onPlayAgain, onSkip, isPendi
                     className={styles.button}
                     disabled={selection.isPickingSuit || isPending}
                 >
-                    {selection.selectedRank === 'ober' ? 'pick suit' : 'play cards'}
+                    {selection.needsSuit ? 'pick suit' : 'play cards'}
                 </Button>
             )}
             {selection.isPickingSuit && (
