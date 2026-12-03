@@ -49,8 +49,8 @@ export function useOnlineGame() {
         }
     }
 
-    function createRoom(ownerName: string) {
-        return timeoutEmit((s) => s.emitWithAck('createRoom', ownerName));
+    function createRoom(playerName: string) {
+        return timeoutEmit((s) => s.emitWithAck('createRoom', { playerName }));
     }
 
     function joinRoom(payload: JoinRoomPayload) {
@@ -82,7 +82,7 @@ export function useOnlineGame() {
     }
 
     function removeBot(botId: string) {
-        return timeoutEmit((s) => s.emitWithAck('removeBot', botId));
+        return timeoutEmit((s) => s.emitWithAck('removeBot', { botId }));
     }
 
     return {

@@ -22,10 +22,10 @@ import {
     type Seat,
 } from './rooms.ts';
 import {
+    createRoomSchema,
     joinRoomSchema,
     moveSchema,
-    playerIdSchema,
-    playerNameSchema,
+    removeBotSchema,
     tokenSchema,
 } from './schemas.ts';
 import { logger } from './logger.ts';
@@ -123,14 +123,14 @@ io.on('connection', (socket) => {
         }
     });
 
-    socket.on('createRoom', (ownerName, ack) => {
+    socket.on('createRoom', (payload, ack) => {
         handleSafely(log, ack, () => {
-            const parsed = playerNameSchema.safeParse(ownerName);
+            const parsed = createRoomSchema.safeParse(payload);
             if (!parsed.success) {
                 return { ok: false, error: 'Invalid name' };
             }
             const result = createRoom({
-                name: parsed.data,
+                name: parsed.data.playerName,
                 socketId: socket.id,
                 token,
             });
@@ -220,13 +220,13 @@ io.on('connection', (socket) => {
 
     socket.on('addBot', (ack) => handleSeatAction(ack, addBot));
 
-    socket.on('removeBot', (botId, ack) =>
+    socket.on('removeBot', (payload, ack) =>
         handleSeatAction(ack, (seat) => {
-            const parsed = playerIdSchema.safeParse(botId);
+            const parsed = removeBotSchema.safeParse(payload);
             if (!parsed.success) {
                 return { ok: false, error: 'Invalid bot id' };
             }
-            return removeBot(seat, parsed.data);
+            return removeBot(seat, parsed.data.botId);
         }),
     );
 });
