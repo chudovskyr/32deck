@@ -20,6 +20,15 @@ export const SLOVAK_RULES: Rules = {
     suitChangerRank: 'ober',
 };
 
+export const CZECH_RULES: Rules = {
+    startingCards: 4,
+    drawRank: '7',
+    drawCount: 2,
+    skipRank: 'ace',
+    suitChangerRank: 'ober',
+};
+
 export const RULES_PRESETS: Record<string, Rules> = {
     slovak: SLOVAK_RULES,
+    czech: CZECH_RULES,
 };
