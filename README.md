@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/chudovskyr/32deck/actions/workflows/ci.yml/badge.svg)
 
-Mau-Mau card game playable online with friends. Uses Slovak rules (Faraón/Farár). Built so more 32-card games can be added later.
+Mau-Mau card game playable online with friends. Uses Slovak (Farón) or Czech (Prší) rules, but you can also set your own. Built so more 32-card games can be added later.
 
 **[Play it here](https://32deck.pages.dev)**
 
@@ -12,10 +12,11 @@ The first load can take longer while the server wakes up.
 
 ## How to play
 
-- Create a room and send the invite link, or join an existing one.
-- On your turn, match the top card's suit or rank, or draw a card.
-- Get rid of your cards. The last player holding cards loses the round.
-- To try it alone, create a room and play against bots.
+- create a room and send the invite link, or join an existing one
+- set custom rules before the game starts
+- on your turn, match the top card's suit or rank, or draw a card
+- get rid of your cards, the last player holding cards loses the round
+- to try it alone, create a room and play against bots
 
 Full rules: [Slovak Mau-Mau](docs/slovak-maumau.md).
 
@@ -27,6 +28,7 @@ Full rules: [Slovak Mau-Mau](docs/slovak-maumau.md).
 - One seat per browser: opening the game in a second tab moves you there
 - Turn timer: the server plays for slow or offline players
 - Bots: the room owner can fill empty seats with bots that play on the server
+- House rules: the room owner picks a preset (Slovak, Czech) or sets their own: starting cards, which card makes the next player draw and how many, the skip card, the suit changer
 
 ## Tech stack
 
@@ -53,7 +55,7 @@ src/      React client
 - **Thin socket layer on the client.** The `useOnlineGame` hook owns the socket, components only get state and callbacks.
 - **Structured logs.** Every log line carries its socket id, so you can follow one player's session.
 
-More details: [multiplayer](docs/multiplayer.md) (how a move travels, reconnects, leaving, bots) and [errors](docs/errors.md) (when to return an error and when to throw).
+More details: [multiplayer](docs/multiplayer.md) (how a move travels, reconnects, leaving, bots, rules) and [errors](docs/errors.md) (when to return an error and when to throw).
 
 ## Run locally
 

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { createDeck, SUITS, type Card, type Rank, type Suit } from '../../shared/deck';
 import type { PlayerView } from '../../shared/game';
 import type { Result } from '../../shared/result';
+import { SLOVAK_RULES } from '../../shared/rules';
 import type { RoomView, TurnTimer } from '../../shared/socketEvents';
 import { Card as CardView } from '../components/Card';
 import { PlayerScreen } from '../components/PlayerScreen';
@@ -22,6 +23,7 @@ function makeCards(...ids: Card['id'][]): Card[] {
 // my turn, top card 9 of hearts: the king, the ober and both 9s are playable
 function makePlayerView(overrides: Partial<PlayerView> = {}): PlayerView {
     return {
+        rules: SLOVAK_RULES,
         myId: 'me',
         myName: 'My Name',
         myHand: makeCards('leaves-7', 'bells-9', 'acorns-9', 'acorns-ober', 'hearts-king'),
@@ -70,6 +72,7 @@ function room(overrides: Partial<RoomView> = {}) {
         roomCode: ROOM_CODE,
         myId: 'me',
         ownerId: 'me',
+        rules: SLOVAK_RULES,
         players: [ME],
         ...overrides,
     };
@@ -79,6 +82,7 @@ function room(overrides: Partial<RoomView> = {}) {
             onStartGame={ok}
             onAddBot={ok}
             onRemoveBot={ok}
+            onSetRules={ok}
             onLeave={noop}
         />
     );

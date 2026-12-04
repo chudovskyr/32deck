@@ -1,11 +1,13 @@
 import type { Move } from './engine.ts';
 import type { PlayerView } from './game.ts';
 import type { Result } from './result.ts';
+import type { Rules } from './rules.ts';
 
 export interface RoomView {
     roomCode: string;
     myId: string;
     ownerId: string;
+    rules: Rules;
     players: {
         id: string;
         name: string;
@@ -38,6 +40,10 @@ export interface RemoveBotPayload {
     botId: string;
 }
 
+export interface SetRulesPayload {
+    rules: Rules;
+}
+
 // Socket.IO acknowledgement
 type Acknowledgement = (result: Result) => void;
 
@@ -61,6 +67,8 @@ export interface ClientToServerEvents {
     addBot: (ack: Acknowledgement) => void;
 
     removeBot: (payload: RemoveBotPayload, ack: Acknowledgement) => void;
+
+    setRules: (payload: SetRulesPayload, ack: Acknowledgement) => void;
 }
 
 export interface ServerToClientEvents {

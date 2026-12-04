@@ -20,6 +20,7 @@ export interface RoundState {
 }
 
 export interface RoundView {
+    rules: Rules;
     myId: string;
     myHand: Card[];
 
@@ -93,11 +94,20 @@ export function findLoserId(round: RoundState): string | null {
 }
 
 export function getRoundView(state: RoundState, playerId: string): RoundView {
-    const { playPile, drawPile, currentSuit, hands, currentPlayerIndex, playersOrder, pending } =
-        state;
+    const {
+        rules,
+        playPile,
+        drawPile,
+        currentSuit,
+        hands,
+        currentPlayerIndex,
+        playersOrder,
+        pending,
+    } = state;
     const isMyTurn = !state.loserId && playersOrder[currentPlayerIndex] === playerId;
 
     return {
+        rules,
         myId: playerId,
         myHand: hands[playerId],
         drawPileLength: drawPile.length,

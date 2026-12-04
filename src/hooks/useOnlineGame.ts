@@ -3,6 +3,7 @@ import { socket } from '../socket';
 import type { JoinRoomPayload, OnlineState } from '../../shared/socketEvents';
 import type { Move } from '../../shared/game';
 import type { Result } from '../../shared/result';
+import type { Rules } from '../../shared/rules';
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'replaced';
 
@@ -85,6 +86,10 @@ export function useOnlineGame() {
         return timeoutEmit((s) => s.emitWithAck('removeBot', { botId }));
     }
 
+    function setRules(rules: Rules) {
+        return timeoutEmit((s) => s.emitWithAck('setRules', { rules }));
+    }
+
     return {
         room: state?.room ?? null,
         game: state?.game ?? null,
@@ -99,5 +104,6 @@ export function useOnlineGame() {
         leaveRoom,
         addBot,
         removeBot,
+        setRules,
     };
 }

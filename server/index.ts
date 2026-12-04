@@ -16,6 +16,7 @@ import {
     rejoinSeat,
     returnToRoom,
     setOffline,
+    setRules,
     startGame,
     syncTurnTimer,
     type Room,
@@ -26,6 +27,7 @@ import {
     joinRoomSchema,
     moveSchema,
     removeBotSchema,
+    setRulesSchema,
     tokenSchema,
 } from './schemas.ts';
 import { logger } from './logger.ts';
@@ -103,6 +105,7 @@ io.on('connection', (socket) => {
         log.error({ err: error }, 'rejoin failed');
     }
 
+    // finds the player's seat, runs the action, sends the new state to the room if it worked
     function handleSeatAction(ack: (result: Result) => void, action: (seat: Seat) => Result) {
         handleSafely(log, ack, () => {
             const seat = findSocketSeat(token, socket.id);
@@ -227,6 +230,16 @@ io.on('connection', (socket) => {
                 return { ok: false, error: 'Invalid bot id' };
             }
             return removeBot(seat, parsed.data.botId);
+        }),
+    );
+
+    socket.on('setRules', (payload, ack) =>
+        handleSeatAction(ack, (seat) => {
+            const parsed = setRulesSchema.safeParse(payload);
+            if (!parsed.success) {
+                return { ok: false, error: 'Invalid rules' };
+            }
+            return setRules(seat, parsed.data.rules);
         }),
     );
 });

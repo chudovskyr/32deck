@@ -1,9 +1,11 @@
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useOptimistic, useState, useTransition } from 'react';
 import { MAX_PLAYERS, MIN_PLAYERS } from '../../shared/game';
 import type { Result } from '../../shared/result';
+import type { Rules } from '../../shared/rules';
 import type { RoomView } from '../../shared/socketEvents';
 import { Button } from './Button';
 import { MenuScreenLayout } from './MenuScreenLayout';
+import { RulesForm } from './RulesForm';
 import styles from './RoomScreen.module.css';
 import { toast } from 'sonner';
 
@@ -12,6 +14,7 @@ type Props = {
     onStartGame: () => Promise<Result>;
     onAddBot: () => Promise<Result>;
     onRemoveBot: (botId: string) => Promise<Result>;
+    onSetRules: (rules: Rules) => Promise<Result>;
     onLeave: () => void;
     isLeaving?: boolean;
 };
@@ -21,13 +24,15 @@ export function RoomScreen({
     onStartGame,
     onAddBot,
     onRemoveBot,
+    onSetRules,
     onLeave,
     isLeaving = false,
 }: Props) {
-    const { roomCode, myId, ownerId, players } = room;
+    const { roomCode, myId, ownerId, rules, players } = room;
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
     const [isCopied, setIsCopied] = useState(false);
+    const [optimisticRules, setOptimisticRules] = useOptimistic(rules);
 
     useEffect(() => {
         if (!isCopied) {
@@ -60,6 +65,13 @@ export function RoomScreen({
         });
     }
 
+    function handleChange(newRules: Rules) {
+        runAction(() => {
+            setOptimisticRules(newRules);
+            return onSetRules(newRules);
+        });
+    }
+
     return (
         <MenuScreenLayout
             action={
@@ -76,6 +88,11 @@ export function RoomScreen({
                         {isCopied ? 'copied!' : 'copy invite link'}
                     </Button>
                 </div>
+            </section>
+
+            <section className={styles.island}>
+                <h2 className={styles.heading}>rules</h2>
+                <RulesForm rules={optimisticRules} disabled={!isOwner} onChange={handleChange} />
             </section>
 
             <section className={styles.island}>
