@@ -82,6 +82,7 @@ function room(overrides: Partial<RoomView> = {}) {
             onStartGame={ok}
             onAddBot={ok}
             onRemoveBot={ok}
+            onSetRules={ok}
             onLeave={noop}
         />
     );
