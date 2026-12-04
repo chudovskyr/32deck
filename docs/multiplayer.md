@@ -30,7 +30,7 @@ Other players' cards never leave the server.
 
 All typed in `shared/socketEvents.ts`.
 
-**Client → server:** `createRoom`, `joinRoom`, `addBot`, `removeBot`, `startGame`, `move`, `startNextRound`, `returnToRoom`, `leaveRoom`. Each gets a reply: ok, or an error message. The new state always comes separately, through `stateUpdated`.
+**Client → server:** `createRoom`, `joinRoom`, `addBot`, `removeBot`, `setRules`, `startGame`, `move`, `startNextRound`, `returnToRoom`, `leaveRoom`. Each gets a reply: ok, or an error message. The new state always comes separately, through `stateUpdated`.
 
 **Server → client:**
 
@@ -63,9 +63,17 @@ Your **seat** (your place in a room) belongs to a secret token in `localStorage`
 ## Bots
 
 - The owner adds and removes bots in the room, before the game starts. They take seats like players (5 at most).
-- A bot moves after 2 s, through the same timer. It plays a card when it can (a 7 or an ace first, an ober last), otherwise it skips or draws.
+- A bot moves after 2 s, through the same timer. It plays a card when it can (the draw or skip card first, the suit changer last), otherwise it skips or draws.
 - A bot decides from the same view a human player gets, so it can't see other hands.
 - Bots stay in the room after a game.
+
+## Rules
+
+- The room stores the rules for the next game, Slovak by default.
+- Only the owner changes them, and only in the lobby (`setRules`). Every change sends the whole rules object.
+- Zod checks the limits (1–6 starting cards, 1–30 cards to draw) and that the draw, skip and suit changer cards are all different.
+- Presets (Slovak, Czech) are just filled-in rules. The client shows "custom" when the values match no preset.
+- `startGame` copies the rules into the game. Every player's view includes them, so the hints ("play 7 or draw 3 cards") follow the rules.
 
 ## Hosting
 
