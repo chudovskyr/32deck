@@ -1,26 +1,41 @@
 .hand {
-    display: flex;
-    justify-content: center;
-    padding: var(--hand-lift-room) 0 var(--space-4);
+    position: relative;
     min-height: calc(
         var(--card-width) / (var(--card-ratio)) + var(--hand-lift-room) + var(--space-4)
     );
+
+    /* normal overlap or squeezed when the hand gets too wide */
+    --normal-step: calc(var(--card-width) * (1 - var(--hand-overlap)));
+    --squeezed-step: calc((90% - var(--card-width)) / max(var(--n) - 1, 1));
+    --step: min(var(--normal-step), var(--squeezed-step));
 }
 
+/* each card is placed by its index, so when one is added or removed the others slide */
 .cardSlot {
+    --steps-from-middle: calc(var(--i) - (var(--n) - 1) / 2);
+
+    position: absolute;
+    top: var(--hand-lift-room);
+    translate: -50% 0;
+    left: calc(50% + var(--steps-from-middle) * var(--step));
     display: flex;
-    flex-direction: column;
-    align-items: center;
 }
 
-.cardSlot + .cardSlot {
-    margin-left: min(
-        var(--card-width) * var(--hand-overlap) * -1,
-        (100% - var(--card-width)) / (var(--n) - 1) - var(--card-width)
-    );
+@media (prefers-reduced-motion: no-preference) {
+    .cardSlot {
+        transition: left var(--duration-move) var(--ease-spring);
+        animation: slide-in var(--duration-drop) var(--ease-spring) backwards;
+        animation-delay: calc(var(--new-order) * 80ms);
+    }
+}
+
+@keyframes slide-in {
+    from {
+        translate: -50% -50%;
+        opacity: 0;
+    }
 }
 
 .cardSlot:last-child {
     --lift-shift: 0;
-    --hover-tilt: 0deg;
 }
