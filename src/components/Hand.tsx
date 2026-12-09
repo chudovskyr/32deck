@@ -1,8 +1,9 @@
 import type { Card as CardType } from '../../shared/deck';
 import type { CardSelection } from '../hooks/useCardSelection';
 import { InteractiveCard } from './InteractiveCard';
+import { useNewIds } from '../hooks/useNewIds';
 import styles from './Hand.module.css';
-import { useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 
 type Props = {
     cards: CardType[];
@@ -10,14 +11,7 @@ type Props = {
 };
 
 export function Hand({ cards, selection }: Props) {
-    // ids of cards that just arrived so they can slide in one by one
-    const [prevCards, setPrevCards] = useState(cards);
-    const [newIds, setNewIds] = useState(() => cards.map((card) => card.id));
-    if (cards !== prevCards) {
-        const prevIds = prevCards.map((card) => card.id);
-        setPrevCards(cards);
-        setNewIds(cards.map((card) => card.id).filter((id) => !prevIds.includes(id)));
-    }
+    const newIds = useNewIds(cards);
 
     return (
         <ul className={styles.hand} style={{ '--n': cards.length } as CSSProperties}>
