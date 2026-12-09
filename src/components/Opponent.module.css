@@ -40,8 +40,19 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .turn {
+        animation: pop-in var(--duration-pop) var(--ease-spring);
+    }
+
     .letter {
         animation: wave 1.2s ease-in-out infinite;
+    }
+}
+
+@keyframes pop-in {
+    from {
+        scale: 0.4;
+        opacity: 0;
     }
 }
 
@@ -73,7 +84,7 @@
     --middle-card-index: calc((var(--card-count) - 1) / 2);
     --steps-from-middle: calc(var(--card-index) - var(--middle-card-index));
     /* negative, --seat-angle points away from the middle */
-    --fly-distance: calc(var(--card-width) * -1.5);
+    --fly-distance: calc(var(--card-width) * -2);
 
     position: absolute;
     top: 0;

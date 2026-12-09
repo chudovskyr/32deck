@@ -59,7 +59,7 @@ function ActionText({ playerView, turnTimer }: ActionTextProps) {
 
     if (loser) {
         return (
-            <p className={styles.actionText}>
+            <p key="loser" className={styles.actionText}>
                 <span className={styles.actionName}>{loser.id === myId ? 'You' : loser.name}</span>
                 {loser.isGameLoser ? ' lost the game' : ` lost round ${roundNumber}`}
             </p>
@@ -69,7 +69,7 @@ function ActionText({ playerView, turnTimer }: ActionTextProps) {
     if (currentPlayerId === myId) {
         const hint = getPendingHint(playerView);
         return (
-            <p className={styles.actionText} data-my-turn>
+            <p key="turn" className={styles.actionText} data-my-turn>
                 {hint ? `your turn, ${hint}` : 'your turn'}
                 {turnTimer && (
                     <span
