@@ -8,6 +8,8 @@
     --normal-step: calc(var(--card-width) * (1 - var(--hand-overlap)));
     --squeezed-step: calc((90% - var(--card-width)) / max(var(--n) - 1, 1));
     --step: min(var(--normal-step), var(--squeezed-step));
+
+    perspective: 400px;
 }
 
 /* each card is placed by its index, so when one is added or removed the others slide */
@@ -33,6 +35,7 @@
     from {
         translate: -50% -50%;
         opacity: 0;
+        transform: rotateY(90deg);
     }
 }
 
