@@ -78,11 +78,11 @@
 
 .seat {
     position: absolute;
-    left: calc(50% + cos(var(--angle)) * 50%);
-    top: calc(50% + sin(var(--angle)) * 55%);
+    left: calc(50% + cos(var(--seat-angle)) * 50%);
+    top: calc(50% + sin(var(--seat-angle)) * 55%);
     /* horizontally the seat hangs inwards so it never leaves the table:
        left side (cos = -1) → 0%, top (cos = 0) → -50%, right side (cos = 1) → -100% */
-    translate: calc(-50% - cos(var(--angle)) * 50%) -50%;
+    translate: calc(-50% - cos(var(--seat-angle)) * 50%) -50%;
     width: max-content;
 }
 

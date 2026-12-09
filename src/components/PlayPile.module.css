@@ -23,7 +23,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .pileCard {
-        --delay: calc(var(--new-order) * 160ms);
+        --delay: calc(var(--arrival-order) * 160ms);
 
         animation: land var(--duration-play) var(--ease-spring) backwards;
         animation-delay: var(--delay);

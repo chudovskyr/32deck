@@ -24,7 +24,7 @@ export function PlayPile({ cards }: Props) {
                         {
                             '--suit-color': `var(--color-${card.suit})`,
                             '--tilt': `${getTilt(card.id)}deg`,
-                            '--new-order': Math.max(newIds.indexOf(card.id), 0),
+                            '--arrival-order': Math.max(newIds.indexOf(card.id), 0),
                         } as CSSProperties
                     }
                 >

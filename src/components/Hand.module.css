@@ -6,7 +6,7 @@
 
     /* normal overlap or squeezed when the hand gets too wide */
     --normal-step: calc(var(--card-width) * (1 - var(--hand-overlap)));
-    --squeezed-step: calc((90% - var(--card-width)) / max(var(--n) - 1, 1));
+    --squeezed-step: calc((90% - var(--card-width)) / max(var(--card-count) - 1, 1));
     --step: min(var(--normal-step), var(--squeezed-step));
 
     perspective: 400px;
@@ -14,20 +14,20 @@
 
 /* each card is placed by its index, so when one is added or removed the others slide */
 .cardSlot {
-    --steps-from-middle: calc(var(--i) - (var(--n) - 1) / 2);
+    --middle-card-index: calc((var(--card-count) - 1) / 2);
+    --steps-from-middle: calc(var(--card-index) - var(--middle-card-index));
 
     position: absolute;
     top: var(--hand-lift-room);
     translate: -50% 0;
     left: calc(50% + var(--steps-from-middle) * var(--step));
-    display: flex;
 }
 
 @media (prefers-reduced-motion: no-preference) {
     .cardSlot {
         transition: left var(--duration-move) var(--ease-spring);
         animation: slide-in var(--duration-draw) var(--ease-spring) backwards;
-        animation-delay: calc(var(--new-order) * 80ms);
+        animation-delay: calc(var(--arrival-order) * 80ms);
     }
 }
 

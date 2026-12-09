@@ -14,7 +14,7 @@ export function Hand({ cards, selection }: Props) {
     const newIds = useNewIds(cards);
 
     return (
-        <ul className={styles.hand} style={{ '--n': cards.length } as CSSProperties}>
+        <ul className={styles.hand} style={{ '--card-count': cards.length } as CSSProperties}>
             {cards.map((card, index) => {
                 const selectedIndex = selection.selectedCardsIds.indexOf(card.id);
                 return (
@@ -23,8 +23,8 @@ export function Hand({ cards, selection }: Props) {
                         className={styles.cardSlot}
                         style={
                             {
-                                '--i': index,
-                                '--new-order': Math.max(newIds.indexOf(card.id), 0),
+                                '--card-index': index,
+                                '--arrival-order': Math.max(newIds.indexOf(card.id), 0),
                             } as CSSProperties
                         }
                     >

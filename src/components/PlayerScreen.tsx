@@ -170,7 +170,7 @@ export function PlayerScreen({
                             className={styles.seat}
                             style={
                                 {
-                                    '--angle': `${SEAT_ANGLES[opponents.length][i]}deg`,
+                                    '--seat-angle': `${SEAT_ANGLES[opponents.length][i]}deg`,
                                 } as CSSProperties
                             }
                         >
