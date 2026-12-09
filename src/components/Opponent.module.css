@@ -58,17 +58,44 @@
     --card-width: var(--opponent-card-width);
     --card-border-width: 1px;
     --card-radius: var(--opponent-card-radius);
-    display: flex;
-    justify-content: center;
+    position: relative;
     width: calc(var(--card-width) * 4);
+    height: calc(var(--card-width) / (var(--card-ratio)));
     margin-inline: auto;
+
+    /* same as in Hand.module.css */
+    --normal-step: calc(var(--card-width) * (1 - var(--opponent-overlap)));
+    --squeezed-step: calc((100% - var(--card-width)) / max(var(--card-count) - 1, 1));
+    --step: min(var(--normal-step), var(--squeezed-step));
 }
 
-.cards > * + * {
-    margin-left: min(
-        var(--card-width) * var(--opponent-overlap) * -1,
-        (100% - var(--card-width)) / (var(--n) - 1) - var(--card-width)
-    );
+.cardSlot {
+    --middle-card-index: calc((var(--card-count) - 1) / 2);
+    --steps-from-middle: calc(var(--card-index) - var(--middle-card-index));
+    /* negative, --seat-angle points away from the middle */
+    --fly-distance: calc(var(--card-width) * -1.5);
+
+    position: absolute;
+    top: 0;
+    translate: -50% 0;
+    left: calc(50% + var(--steps-from-middle) * var(--step));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cardSlot {
+        transition: left var(--duration-move) var(--ease-spring);
+        animation: arrive var(--duration-draw) var(--ease-spring) backwards;
+        animation-delay: calc(var(--arrival-order) * 80ms);
+    }
+}
+
+/* a drawn card comes from the middle of the table */
+@keyframes arrive {
+    from {
+        translate: calc(-50% + cos(var(--seat-angle)) * var(--fly-distance))
+            calc(sin(var(--seat-angle)) * var(--fly-distance));
+        opacity: 0;
+    }
 }
 
 .cards[data-on-turn='true'] {

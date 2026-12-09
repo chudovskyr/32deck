@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { PlayerView } from '../../shared/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { Card } from './Card';
@@ -20,6 +20,13 @@ function getFillStyle({ endsInMs, totalMs }: TurnTimer): CSSProperties {
 
 export function Opponent({ opponent, isOnTurn, isOffline, isBot, turnTimer }: Props) {
     const { name, cardCount } = opponent;
+
+    const [prevCount, setPrevCount] = useState(cardCount);
+    const [firstNewIndex, setFirstNewIndex] = useState(0);
+    if (cardCount !== prevCount) {
+        setPrevCount(cardCount);
+        setFirstNewIndex(prevCount);
+    }
 
     return (
         <>
@@ -52,10 +59,21 @@ export function Opponent({ opponent, isOnTurn, isOffline, isBot, turnTimer }: Pr
             <div
                 className={styles.cards}
                 data-on-turn={isOnTurn}
-                style={{ '--n': cardCount } as CSSProperties}
+                style={{ '--card-count': cardCount } as CSSProperties}
             >
                 {Array.from({ length: cardCount }, (_, i) => (
-                    <Card key={i} />
+                    <span
+                        key={i}
+                        className={styles.cardSlot}
+                        style={
+                            {
+                                '--card-index': i,
+                                '--arrival-order': Math.max(i - firstNewIndex, 0),
+                            } as CSSProperties
+                        }
+                    >
+                        <Card />
+                    </span>
                 ))}
             </div>
             <p className={styles.count}>

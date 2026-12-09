@@ -26,7 +26,7 @@
 @media (prefers-reduced-motion: no-preference) {
     .cardSlot {
         transition: left var(--duration-move) var(--ease-spring);
-        animation: slide-in var(--duration-drop) var(--ease-spring) backwards;
+        animation: slide-in var(--duration-draw) var(--ease-spring) backwards;
         animation-delay: calc(var(--new-order) * 80ms);
     }
 }
