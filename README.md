@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/chudovskyr/32deck/actions/workflows/ci.yml/badge.svg)
 
-Mau-Mau card game playable online with friends. Uses Slovak (Farón) or Czech (Prší) rules, but you can also set your own. Built so more 32-card games can be added later.
+Mau-Mau card game playable online with friends. Uses Slovak (Faraón) or Czech (Prší) rules, but you can also set your own. Built so more 32-card games can be added later.
 
 **[Play it here](https://32deck.pages.dev)**
 
