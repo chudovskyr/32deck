@@ -5,6 +5,7 @@ import type { Result } from '../../shared/result';
 import type { JoinRoomPayload } from '../../shared/socketEvents';
 import { Button } from './Button';
 import { Card } from './Card';
+import { Logo } from './Logo';
 import styles from './StartScreen.module.css';
 
 const NAME_KEY = 'playerName';
@@ -66,7 +67,7 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
             </div>
 
             <div className={styles.panel}>
-                <h1 className={styles.logo}>32deck</h1>
+                <Logo />
 
                 <section className={styles.island}>
                     <label className={styles.field}>

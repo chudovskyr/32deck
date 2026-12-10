@@ -1,0 +1,6 @@
+.logo {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    text-align: center;
+    letter-spacing: -0.09em;
+}
