@@ -1,0 +1,102 @@
+.drawPile {
+    --lift-duration: 300ms;
+    --reshuffle-duration: 250ms;
+
+    position: relative;
+    display: grid;
+}
+
+/* everything on one spot */
+.drawPile > * {
+    grid-area: 1 / 1;
+}
+
+.cardBelow {
+    --card-border-color: var(--color-muted);
+}
+
+.emptySlot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--card-width);
+    aspect-ratio: var(--card-ratio);
+    padding: 0;
+    border: var(--card-border-width) dotted var(--color-muted);
+    border-radius: var(--card-radius);
+    background: none;
+    transition: border-color var(--duration-base);
+}
+
+button.emptySlot {
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    button.emptySlot:hover {
+        border-color: var(--color-accent);
+    }
+}
+
+/* same as the "draw" label in InteractiveCard.module.css */
+.label {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+}
+
+/* animated copies of the top card, the real deck has its own hover and shake */
+.movedCards {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* same dimming as a disabled InteractiveCard */
+.movedCards[data-dimmed='true'] {
+    filter: brightness(0.7) saturate(0.7);
+}
+
+/* only visible while animating */
+.movedCard {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .movedCard[data-animation='draw'] {
+        animation: lift var(--lift-duration) ease-out backwards;
+        animation-delay: calc(var(--arrival-order) * 120ms);
+    }
+
+    .movedCard[data-animation='reshuffle'] {
+        animation: reshuffle var(--reshuffle-duration) ease-out backwards;
+        animation-delay: calc(var(--arrival-order) * 40ms);
+    }
+}
+
+@keyframes lift {
+    from {
+        opacity: 1;
+    }
+    to {
+        translate: 0 20%;
+        opacity: 0;
+    }
+}
+
+@keyframes reshuffle {
+    from {
+        translate: calc(-1 * (var(--card-width) + var(--pile-gap))) 0;
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}

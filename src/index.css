@@ -55,6 +55,12 @@
     --duration-fast: 40ms; /* press feedback */
     --duration-base: 120ms; /* hover, colour changes */
     --duration-slow: 250ms; /* shake */
+    --duration-move: 200ms; /* cards sliding aside */
+    --duration-draw: 130ms; /* a drawn card arriving in a hand */
+    --duration-play: 250ms; /* a card landing on the pile */
+    --duration-pop: 300ms; /* a badge or text popping in */
+
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 *,

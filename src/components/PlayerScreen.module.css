@@ -1,5 +1,6 @@
 .screen {
     height: 100dvh;
+    overflow: clip; /* if animations stick out */
     display: grid;
     grid-template-rows:
         calc(var(--control-height) + 2 * var(--space-2)) /* header (button plus padding) */
@@ -78,18 +79,20 @@
 
 .seat {
     position: absolute;
-    left: calc(50% + cos(var(--angle)) * 50%);
-    top: calc(50% + sin(var(--angle)) * 55%);
+    left: calc(50% + cos(var(--seat-angle)) * 50%);
+    top: calc(50% + sin(var(--seat-angle)) * 55%);
     /* horizontally the seat hangs inwards so it never leaves the table:
        left side (cos = -1) → 0%, top (cos = 0) → -50%, right side (cos = 1) → -100% */
-    translate: calc(-50% - cos(var(--angle)) * 50%) -50%;
+    translate: calc(-50% - cos(var(--seat-angle)) * 50%) -50%;
     width: max-content;
 }
 
 .piles {
+    --pile-gap: var(--space-6);
+
     display: flex;
     align-items: center;
-    gap: var(--space-6);
+    gap: var(--pile-gap);
 }
 
 .playArea {
@@ -104,8 +107,6 @@
 }
 
 .effect {
-    --pop-duration: 300ms;
-    --pop-easing: cubic-bezier(0.3, 1.6, 0.6, 1);
     --loop-duration: 1300ms;
 
     display: block;
@@ -123,14 +124,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .effect {
-        animation: pop-in var(--pop-duration) var(--pop-easing);
+    .effect,
+    .actionText {
+        animation: pop-in var(--duration-pop) var(--ease-spring);
     }
 
     .effect[data-my-turn='true'] {
         animation:
-            pop-in var(--pop-duration) var(--pop-easing),
-            ping var(--loop-duration) ease-in-out var(--pop-duration) infinite;
+            pop-in var(--duration-pop) var(--ease-spring),
+            ping var(--loop-duration) ease-in-out var(--duration-pop) infinite;
     }
 }
 

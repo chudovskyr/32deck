@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { type Move, type PlayerView } from '../../shared/game';
 import type { TurnTimer } from '../../shared/socketEvents';
-import { InteractiveCard } from './InteractiveCard';
+import { DrawPile } from './DrawPile';
 import { Hand } from './Hand';
 import { Opponent } from './Opponent';
 import { useCardSelection } from '../hooks/useCardSelection';
@@ -59,7 +59,7 @@ function ActionText({ playerView, turnTimer }: ActionTextProps) {
 
     if (loser) {
         return (
-            <p className={styles.actionText}>
+            <p key="loser" className={styles.actionText}>
                 <span className={styles.actionName}>{loser.id === myId ? 'You' : loser.name}</span>
                 {loser.isGameLoser ? ' lost the game' : ` lost round ${roundNumber}`}
             </p>
@@ -69,7 +69,7 @@ function ActionText({ playerView, turnTimer }: ActionTextProps) {
     if (currentPlayerId === myId) {
         const hint = getPendingHint(playerView);
         return (
-            <p className={styles.actionText} data-my-turn>
+            <p key="turn" className={styles.actionText} data-my-turn>
                 {hint ? `your turn, ${hint}` : 'your turn'}
                 {turnTimer && (
                     <span
@@ -116,6 +116,7 @@ export function PlayerScreen({
         opponents,
         myId,
         playPileTop,
+        drawPileLength,
         currentPlayerId,
         playableCardIds,
         canDraw,
@@ -170,7 +171,7 @@ export function PlayerScreen({
                             className={styles.seat}
                             style={
                                 {
-                                    '--angle': `${SEAT_ANGLES[opponents.length][i]}deg`,
+                                    '--seat-angle': `${SEAT_ANGLES[opponents.length][i]}deg`,
                                 } as CSSProperties
                             }
                         >
@@ -188,7 +189,8 @@ export function PlayerScreen({
                 <div className={styles.playArea}>
                     <div className={styles.piles}>
                         <PlayPile cards={playPileTop} />
-                        <InteractiveCard
+                        <DrawPile
+                            count={drawPileLength}
                             label={canDrawNow ? 'draw' : undefined}
                             onClick={canDrawNow ? drawCard : undefined}
                         />

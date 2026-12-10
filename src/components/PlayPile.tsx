@@ -1,5 +1,6 @@
 import type { Card as CardType } from '../../shared/deck';
 import { Card } from './Card';
+import { useNewIds } from '../hooks/useNewIds';
 import styles from './PlayPile.module.css';
 import type { CSSProperties } from 'react';
 
@@ -11,13 +12,21 @@ function getTilt(cardId: string): number {
 type Props = { cards: CardType[] };
 
 export function PlayPile({ cards }: Props) {
+    const newIds = useNewIds(cards);
+
     return (
         <div className={styles.playPile}>
             {cards.map((card) => (
                 <div
                     className={styles.pileCard}
                     key={card.id}
-                    style={{ '--tilt': `${getTilt(card.id)}deg` } as CSSProperties}
+                    style={
+                        {
+                            '--suit-color': `var(--color-${card.suit})`,
+                            '--tilt': `${getTilt(card.id)}deg`,
+                            '--arrival-order': Math.max(newIds.indexOf(card.id), 0),
+                        } as CSSProperties
+                    }
                 >
                     <Card card={card} />
                 </div>
