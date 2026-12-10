@@ -1,4 +1,6 @@
 .playPile {
+    position: relative;
+    z-index: 1; /* for card reshuffling */
     display: grid;
     width: fit-content;
     /* makes the flip look 3D, not squashed */

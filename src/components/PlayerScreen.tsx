@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { type Move, type PlayerView } from '../../shared/game';
 import type { TurnTimer } from '../../shared/socketEvents';
-import { InteractiveCard } from './InteractiveCard';
+import { DrawPile } from './DrawPile';
 import { Hand } from './Hand';
 import { Opponent } from './Opponent';
 import { useCardSelection } from '../hooks/useCardSelection';
@@ -116,6 +116,7 @@ export function PlayerScreen({
         opponents,
         myId,
         playPileTop,
+        drawPileLength,
         currentPlayerId,
         playableCardIds,
         canDraw,
@@ -188,7 +189,8 @@ export function PlayerScreen({
                 <div className={styles.playArea}>
                     <div className={styles.piles}>
                         <PlayPile cards={playPileTop} />
-                        <InteractiveCard
+                        <DrawPile
+                            count={drawPileLength}
                             label={canDrawNow ? 'draw' : undefined}
                             onClick={canDrawNow ? drawCard : undefined}
                         />
