@@ -22,7 +22,21 @@ export function DrawPile({ count, label, onClick }: Props) {
 
     return (
         <div className={styles.drawPile}>
-            <InteractiveCard label={label} onClick={onClick} />
+            {count > 1 && (
+                <span className={styles.cardBelow}>
+                    <Card />
+                </span>
+            )}
+            {count > 0 ? (
+                <InteractiveCard label={label} onClick={onClick} />
+            ) : onClick ? (
+                <button className={styles.emptySlot} onClick={onClick}>
+                    <span className={styles.label}>{label}</span>
+                </button>
+            ) : (
+                <div className={styles.emptySlot} />
+            )}
+            {/* for animations */}
             <div className={styles.movedCards} data-dimmed={!onClick} aria-hidden="true">
                 {Array.from({ length: movedCardCount }, (_, i) => (
                     // the key changes with the count, so every change plays the animation again
@@ -30,7 +44,6 @@ export function DrawPile({ count, label, onClick }: Props) {
                         key={`${count}-${i}`}
                         className={styles.movedCard}
                         data-animation={animation}
-                        // drawn cards leave from the top, the top one is last in the DOM
                         style={
                             {
                                 '--arrival-order':

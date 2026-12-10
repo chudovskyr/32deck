@@ -6,6 +6,49 @@
     display: grid;
 }
 
+/* everything on one spot */
+.drawPile > * {
+    grid-area: 1 / 1;
+}
+
+.cardBelow {
+    --card-border-color: var(--color-muted);
+}
+
+.emptySlot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--card-width);
+    aspect-ratio: var(--card-ratio);
+    padding: 0;
+    border: var(--card-border-width) dotted var(--color-muted);
+    border-radius: var(--card-radius);
+    background: none;
+    transition: border-color var(--duration-base);
+}
+
+button.emptySlot {
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    button.emptySlot:hover {
+        border-color: var(--color-accent);
+    }
+}
+
+/* same as the "draw" label in InteractiveCard.module.css */
+.label {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+}
+
 /* animated copies of the top card, the real deck has its own hover and shake */
 .movedCards {
     position: absolute;
