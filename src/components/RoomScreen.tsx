@@ -4,6 +4,7 @@ import type { Result } from '../../shared/result';
 import type { Rules } from '../../shared/rules';
 import type { RoomView } from '../../shared/socketEvents';
 import { Button } from './Button';
+import { Island } from './Island';
 import { MenuScreenLayout } from './MenuScreenLayout';
 import { RulesForm } from './RulesForm';
 import styles from './RoomScreen.module.css';
@@ -80,73 +81,93 @@ export function RoomScreen({
                 </Button>
             }
         >
-            <section className={styles.island}>
-                <h2 className={styles.heading}>room code</h2>
-                <div className={styles.codeRow}>
-                    <strong className={styles.code}>{roomCode}</strong>
-                    <Button onClick={handleCopy}>
-                        {isCopied ? 'copied!' : 'copy invite link'}
-                    </Button>
+            <div className={styles.columns}>
+                <div className={styles.column}>
+                    <Island heading="room code">
+                        <div className={styles.codeRow}>
+                            <strong className={styles.code}>{roomCode}</strong>
+                            <Button onClick={handleCopy}>
+                                {isCopied ? 'copied!' : 'copy invite link'}
+                            </Button>
+                        </div>
+                    </Island>
+
+                    <Island heading="rules">
+                        <RulesForm
+                            rules={optimisticRules}
+                            disabled={!isOwner}
+                            onChange={handleChange}
+                        />
+                    </Island>
                 </div>
-            </section>
 
-            <section className={styles.island}>
-                <h2 className={styles.heading}>rules</h2>
-                <RulesForm rules={optimisticRules} disabled={!isOwner} onChange={handleChange} />
-            </section>
+                <div className={styles.column}>
+                    <Island heading="players">
+                        <ul className={styles.players}>
+                            {players.map(({ id, name, isBot }) => (
+                                <li key={id} className={styles.player}>
+                                    {name}
+                                    {id === myId && (
+                                        <span className={styles.tag} data-variant="me">
+                                            me
+                                        </span>
+                                    )}
+                                    {id === ownerId && <span className={styles.tag}>owner</span>}
+                                    {isBot && (
+                                        <span className={styles.tag} data-variant="bot">
+                                            bot
+                                        </span>
+                                    )}
+                                    {isOwner && isBot && (
+                                        <Button
+                                            variant="danger"
+                                            className={styles.removeBot}
+                                            onClick={() => runAction(() => onRemoveBot(id))}
+                                            disabled={isPending}
+                                            aria-label={`remove ${name}`}
+                                        >
+                                            remove
+                                        </Button>
+                                    )}
+                                </li>
+                            ))}
+                            {/* empty seats to keep the table height */}
+                            {Array.from({ length: MAX_PLAYERS - players.length }, (_, i) => (
+                                <li key={`empty-${i}`} className={styles.player} aria-hidden />
+                            ))}
+                        </ul>
+                        {isOwner && (
+                            <Button
+                                onClick={() => runAction(onAddBot)}
+                                disabled={isPending || players.length >= MAX_PLAYERS}
+                            >
+                                add bot
+                            </Button>
+                        )}
+                    </Island>
 
-            <section className={styles.island}>
-                <h2 className={styles.heading}>players</h2>
-                <ul>
-                    {players.map(({ id, name, isBot }) => (
-                        <li key={id} className={styles.player}>
-                            {name}
-                            {isBot && <span className={styles.pill}>bot</span>}
-                            {id === ownerId && <span className={styles.pill}>owner</span>}
-                            {id === myId && (
-                                <span className={styles.pill} data-variant="me">
-                                    me
-                                </span>
-                            )}
-                            {isOwner && isBot && (
-                                <Button
-                                    variant="danger"
-                                    className={styles.removeBot}
-                                    onClick={() => runAction(() => onRemoveBot(id))}
-                                    disabled={isPending}
-                                    aria-label={`remove ${name}`}
-                                >
-                                    remove
-                                </Button>
-                            )}
-                        </li>
-                    ))}
-                </ul>
-
-                {isOwner ? (
-                    <>
+                    {isOwner ? (
                         <Button
-                            onClick={() => runAction(onAddBot)}
-                            disabled={isPending || players.length >= MAX_PLAYERS}
-                        >
-                            add bot
-                        </Button>
-                        <Button
+                            className={styles.startButton}
                             onClick={() => runAction(onStartGame)}
                             disabled={isPending || players.length < MIN_PLAYERS}
                         >
                             start game
                         </Button>
-                    </>
-                ) : (
-                    <p className={styles.waiting}>waiting for {ownerName} to start the game</p>
-                )}
-                {error !== null && (
-                    <p role="alert" className={styles.error}>
-                        {error}
-                    </p>
-                )}
-            </section>
+                    ) : (
+                        <Island>
+                            <p className={styles.waiting}>
+                                waiting for {ownerName} to start the game
+                            </p>
+                        </Island>
+                    )}
+                    {error !== null && (
+                        <p role="alert" className={styles.error}>
+                            {error}
+                        </p>
+                    )}
+                </div>
+            </div>
         </MenuScreenLayout>
     );
 }

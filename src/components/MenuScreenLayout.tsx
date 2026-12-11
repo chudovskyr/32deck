@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Logo } from './Logo';
 import styles from './MenuScreenLayout.module.css';
 
 type Props = {
@@ -10,7 +11,7 @@ export function MenuScreenLayout({ children, action }: Props) {
     return (
         <section className={styles.screen}>
             <header className={styles.header}>
-                <h1>32deck</h1>
+                <Logo />
                 {action}
             </header>
             <div className={styles.content}>{children}</div>

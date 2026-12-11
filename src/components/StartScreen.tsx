@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { MAX_NAME_LENGTH, ROOM_CODE_LENGTH } from '../../shared/constants';
 import type { Card as CardType } from '../../shared/deck';
 import type { Result } from '../../shared/result';
 import type { JoinRoomPayload } from '../../shared/socketEvents';
 import { Button } from './Button';
 import { Card } from './Card';
+import { Island } from './Island';
 import { Logo } from './Logo';
 import styles from './StartScreen.module.css';
 
@@ -23,24 +24,24 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
         () => new URLSearchParams(location.search).get('room') ?? '',
     );
     const [error, setError] = useState<string | null>(null);
-    const [isPending, setIsPending] = useState(false);
+    const [isPending, startTransition] = useTransition();
 
     const hasName = name.trim().length > 0;
 
-    async function handleCreateRoom() {
+    function handleCreateRoom() {
         setError(null);
         const trimmedName = name.trim();
-        setIsPending(true);
-        const result = await onCreateRoom(trimmedName);
-        if (!result.ok) {
-            setIsPending(false);
-            setError(result.error);
-            return;
-        }
-        localStorage.setItem(NAME_KEY, trimmedName);
+        startTransition(async () => {
+            const result = await onCreateRoom(trimmedName);
+            if (!result.ok) {
+                setError(result.error);
+                return;
+            }
+            localStorage.setItem(NAME_KEY, trimmedName);
+        });
     }
 
-    async function handleJoinRoom() {
+    function handleJoinRoom() {
         setError(null);
         const trimmedName = name.trim();
         const trimmedCode = roomCode.trim();
@@ -48,16 +49,16 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
             setError(`room code needs to have ${ROOM_CODE_LENGTH} characters`);
             return;
         }
-        setIsPending(true);
-        const result = await onJoinRoom({ roomCode: trimmedCode, playerName: trimmedName });
-        if (!result.ok) {
-            setError(result.error);
-            setIsPending(false);
-            return;
-        }
-        localStorage.setItem(NAME_KEY, trimmedName);
-        // leaving room shouldn't prefill the old code
-        history.replaceState(null, '', location.pathname);
+        startTransition(async () => {
+            const result = await onJoinRoom({ roomCode: trimmedCode, playerName: trimmedName });
+            if (!result.ok) {
+                setError(result.error);
+                return;
+            }
+            localStorage.setItem(NAME_KEY, trimmedName);
+            // leaving room shouldn't prefill the old code
+            history.replaceState(null, '', location.pathname);
+        });
     }
 
     return (
@@ -66,50 +67,50 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
                 <Card card={SHOWCASE_CARD} />
             </div>
 
-            <div className={styles.panel}>
+            <div className={styles.content}>
                 <Logo />
 
-                <section className={styles.island}>
-                    <label className={styles.field}>
-                        <span className={styles.heading}>your name</span>
+                <div className={styles.islands}>
+                    <Island heading="your name">
                         <input
                             className={styles.input}
+                            aria-label="your name"
                             value={name}
                             maxLength={MAX_NAME_LENGTH}
                             onChange={(e) => setName(e.target.value)}
                         />
-                    </label>
-                </section>
+                    </Island>
 
-                <section className={styles.island}>
-                    <div className={styles.joinRow}>
-                        <label className={styles.field}>
-                            room code
-                            <input
-                                className={styles.input}
-                                value={roomCode}
-                                maxLength={ROOM_CODE_LENGTH}
-                                onChange={(e) => setRoomCode(e.target.value)}
-                            />
-                        </label>
-                        <Button
-                            onClick={handleJoinRoom}
-                            disabled={isPending || !hasName || roomCode.length === 0}
-                        >
-                            join room
+                    <Island heading="join or create a room">
+                        <div className={styles.joinRow}>
+                            <label className={styles.field}>
+                                room code
+                                <input
+                                    className={styles.input}
+                                    value={roomCode}
+                                    maxLength={ROOM_CODE_LENGTH}
+                                    onChange={(e) => setRoomCode(e.target.value)}
+                                />
+                            </label>
+                            <Button
+                                onClick={handleJoinRoom}
+                                disabled={isPending || !hasName || roomCode.length === 0}
+                            >
+                                join room
+                            </Button>
+                        </div>
+                        <p className={styles.or}>or</p>
+                        <Button onClick={handleCreateRoom} disabled={isPending || !hasName}>
+                            create room
                         </Button>
-                    </div>
-                    <p className={styles.or}>or</p>
-                    <Button onClick={handleCreateRoom} disabled={isPending || !hasName}>
-                        create room
-                    </Button>
-                </section>
+                    </Island>
 
-                {error !== null && (
-                    <p role="alert" className={styles.error}>
-                        {error}
-                    </p>
-                )}
+                    {error !== null && (
+                        <p role="alert" className={styles.error}>
+                            {error}
+                        </p>
+                    )}
+                </div>
             </div>
         </section>
     );
