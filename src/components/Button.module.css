@@ -45,4 +45,5 @@
     border-color: var(--color-muted);
     color: var(--color-muted);
     cursor: default;
+    opacity: 0.8;
 }
