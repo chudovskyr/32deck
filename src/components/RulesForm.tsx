@@ -78,6 +78,7 @@ export function RulesForm({ rules, disabled, onChange }: Props) {
                 disabled={disabled}
                 onChange={(name) => onChange(RULES_PRESETS[name])}
             />
+            <hr className={styles.divider} />
             <RuleSelect
                 label="starting cards"
                 value={rules.startingCards}
