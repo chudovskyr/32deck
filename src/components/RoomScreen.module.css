@@ -27,10 +27,6 @@
     justify-content: space-between;
 }
 
-.codeRow > button {
-    min-width: 9rem;
-}
-
 .code {
     font-size: var(--text-lg);
     letter-spacing: 0.1em;
@@ -87,13 +83,13 @@
     color: var(--color-muted);
 }
 
-.tag[data-variant='set'] {
+.tag[data-variant='temporary'] {
     border-color: var(--color-info);
     background-color: var(--color-info);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .tag[data-variant='set'] {
+    .tag[data-variant='temporary'] {
         animation: pop-in var(--duration-pop) var(--ease-spring);
     }
 }
