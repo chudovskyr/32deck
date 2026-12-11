@@ -1,5 +1,5 @@
 .logo {
-    font-size: var(--text-xl);
+    font-size: var(--logo-size, var(--text-2xl));
     font-weight: var(--weight-bold);
     text-align: center;
     letter-spacing: -0.09em;
