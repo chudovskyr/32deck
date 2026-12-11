@@ -1,7 +1,7 @@
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
 import { MAX_PLAYERS, MIN_PLAYERS } from '../../shared/game';
 import type { Result } from '../../shared/result';
-import type { Rules } from '../../shared/rules';
+import { isSameRules, type Rules } from '../../shared/rules';
 import type { RoomView } from '../../shared/socketEvents';
 import { Button } from './Button';
 import { Island } from './Island';
@@ -34,6 +34,14 @@ export function RoomScreen({
     const [isPending, startTransition] = useTransition();
     const [isCopied, setIsCopied] = useState(false);
     const [optimisticRules, setOptimisticRules] = useOptimistic(rules);
+    const [prevRules, setPrevRules] = useState(rules);
+    // a new key on every rules change so it restarts the pop animation
+    const [rulesTagId, setRulesTagId] = useState<number | null>(null);
+
+    if (!isSameRules(rules, prevRules)) {
+        setPrevRules(rules);
+        setRulesTagId((id) => (id === null ? 1 : id + 1));
+    }
 
     useEffect(() => {
         if (!isCopied) {
@@ -42,6 +50,14 @@ export function RoomScreen({
         const timeoutId = setTimeout(() => setIsCopied(false), 2000);
         return () => clearTimeout(timeoutId);
     }, [isCopied]);
+
+    useEffect(() => {
+        if (rulesTagId === null) {
+            return;
+        }
+        const timeoutId = setTimeout(() => setRulesTagId(null), 3000);
+        return () => clearTimeout(timeoutId);
+    }, [rulesTagId]);
 
     const isOwner = myId === ownerId;
     const ownerName = players.find(({ id }) => id === ownerId)?.name;
@@ -92,7 +108,22 @@ export function RoomScreen({
                         </div>
                     </Island>
 
-                    <Island heading="rules">
+                    <Island
+                        heading={
+                            <>
+                                rules
+                                {rulesTagId !== null && (
+                                    <span
+                                        key={rulesTagId}
+                                        className={styles.tag}
+                                        data-variant="set"
+                                    >
+                                        set!
+                                    </span>
+                                )}
+                            </>
+                        }
+                    >
                         <RulesForm
                             rules={optimisticRules}
                             disabled={!isOwner}

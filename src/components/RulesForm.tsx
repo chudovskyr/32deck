@@ -1,10 +1,12 @@
 import { RANKS, type Rank } from '../../shared/deck';
-import { MAX_DRAW_COUNT, MAX_STARTING_CARDS, RULES_PRESETS, type Rules } from '../../shared/rules';
+import {
+    isSameRules,
+    MAX_DRAW_COUNT,
+    MAX_STARTING_CARDS,
+    RULES_PRESETS,
+    type Rules,
+} from '../../shared/rules';
 import styles from './RulesForm.module.css';
-
-function isSameRules(a: Rules, b: Rules): boolean {
-    return JSON.stringify(a) === JSON.stringify(b);
-}
 
 function getPresetName(rules: Rules): string {
     for (const [name, preset] of Object.entries(RULES_PRESETS)) {

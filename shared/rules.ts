@@ -8,6 +8,10 @@ export interface Rules {
     suitChangerRank: Rank;
 }
 
+export function isSameRules(a: Rules, b: Rules): boolean {
+    return JSON.stringify(a) === JSON.stringify(b);
+}
+
 // 5 players × 6 cards + 1 on the table still fits in the 32-card deck
 export const MAX_STARTING_CARDS = 6;
 export const MAX_DRAW_COUNT = 30;

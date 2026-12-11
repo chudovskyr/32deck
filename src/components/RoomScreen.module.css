@@ -87,6 +87,24 @@
     color: var(--color-muted);
 }
 
+.tag[data-variant='set'] {
+    border-color: var(--color-info);
+    background-color: var(--color-info);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .tag[data-variant='set'] {
+        animation: pop-in var(--duration-pop) var(--ease-spring);
+    }
+}
+
+@keyframes pop-in {
+    from {
+        scale: 0.4;
+        opacity: 0;
+    }
+}
+
 .waiting {
     color: var(--color-muted);
     text-align: center;

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import styles from './Island.module.css';
 
 type Props = {
-    heading?: string;
+    heading?: ReactNode;
     children: ReactNode;
 };
 
