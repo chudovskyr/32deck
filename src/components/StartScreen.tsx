@@ -1,4 +1,5 @@
 import { useState, useTransition } from 'react';
+import { toast } from 'sonner';
 import { MAX_NAME_LENGTH, ROOM_CODE_LENGTH } from '../../shared/constants';
 import type { Card as CardType } from '../../shared/deck';
 import type { Result } from '../../shared/result';
@@ -23,18 +24,16 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
     const [roomCode, setRoomCode] = useState(
         () => new URLSearchParams(location.search).get('room') ?? '',
     );
-    const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
     const hasName = name.trim().length > 0;
 
     function handleCreateRoom() {
-        setError(null);
         const trimmedName = name.trim();
         startTransition(async () => {
             const result = await onCreateRoom(trimmedName);
             if (!result.ok) {
-                setError(result.error);
+                toast.error(result.error);
                 return;
             }
             localStorage.setItem(NAME_KEY, trimmedName);
@@ -42,17 +41,16 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
     }
 
     function handleJoinRoom() {
-        setError(null);
         const trimmedName = name.trim();
         const trimmedCode = roomCode.trim();
         if (trimmedCode.length !== ROOM_CODE_LENGTH) {
-            setError(`room code needs to have ${ROOM_CODE_LENGTH} characters`);
+            toast.error(`room code needs to have ${ROOM_CODE_LENGTH} characters`);
             return;
         }
         startTransition(async () => {
             const result = await onJoinRoom({ roomCode: trimmedCode, playerName: trimmedName });
             if (!result.ok) {
-                setError(result.error);
+                toast.error(result.error);
                 return;
             }
             localStorage.setItem(NAME_KEY, trimmedName);
@@ -104,12 +102,6 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
                             create room
                         </Button>
                     </Island>
-
-                    {error !== null && (
-                        <p role="alert" className={styles.error}>
-                            {error}
-                        </p>
-                    )}
                 </div>
             </div>
         </section>

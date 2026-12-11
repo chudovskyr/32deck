@@ -39,12 +39,6 @@
     flex: none;
 }
 
-.error {
-    color: var(--color-danger);
-    font-size: var(--text-sm);
-    text-align: center;
-}
-
 .screen {
     min-height: 100dvh;
     display: grid;

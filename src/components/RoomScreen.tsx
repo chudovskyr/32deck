@@ -31,7 +31,6 @@ export function RoomScreen({
     isLeaving = false,
 }: Props) {
     const { roomCode, myId, ownerId, rules, players } = room;
-    const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
     const [optimisticRules, setOptimisticRules] = useOptimistic(rules);
     const [prevRules, setPrevRules] = useState(rules);
@@ -57,11 +56,10 @@ export function RoomScreen({
     }
 
     function runAction(action: () => Promise<Result>) {
-        setError(null);
         startTransition(async () => {
             const result = await action();
             if (!result.ok) {
-                setError(result.error);
+                toast.error(result.error);
             }
         });
     }
@@ -188,11 +186,6 @@ export function RoomScreen({
                                 waiting for {ownerName} to start the game
                             </p>
                         </Island>
-                    )}
-                    {error !== null && (
-                        <p role="alert" className={styles.error}>
-                            {error}
-                        </p>
                     )}
                 </div>
             </div>
