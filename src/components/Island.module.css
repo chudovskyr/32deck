@@ -7,6 +7,19 @@
     border-radius: var(--radius-md);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .island {
+        animation: drop var(--duration-pop) var(--ease-spring);
+    }
+}
+
+@keyframes drop {
+    from {
+        opacity: 0;
+        translate: 0 calc(-1 * var(--space-3));
+    }
+}
+
 .heading {
     display: flex;
     align-items: center;

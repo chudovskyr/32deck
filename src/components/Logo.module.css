@@ -3,4 +3,37 @@
     font-weight: var(--weight-bold);
     text-align: center;
     letter-spacing: -0.09em;
+    /* padding-inline: 0.1em; tight letter spacing would cut the shine at the edges */
+    background: linear-gradient(110deg, var(--color-fg) 40%, white 50%, var(--color-fg) 60%) 0 0 /
+        300% 100% no-repeat;
+    background-clip: text;
+    color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .logo {
+        animation: shine 5s ease-in-out infinite;
+    }
+
+    .logo.pop {
+        animation:
+            pop-in var(--duration-pop) var(--ease-spring),
+            shine 5s ease-in-out infinite;
+    }
+}
+
+@keyframes pop-in {
+    from {
+        opacity: 0;
+        scale: 0.4;
+    }
+}
+
+@keyframes shine {
+    from {
+        background-position: 100% 0;
+    }
+    to {
+        background-position: 0% 0;
+    }
 }

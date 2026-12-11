@@ -66,7 +66,7 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
             </div>
 
             <div className={styles.content}>
-                <Logo />
+                <Logo pop />
 
                 <div className={styles.islands}>
                     <Island heading="your name">

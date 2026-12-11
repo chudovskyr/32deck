@@ -15,6 +15,19 @@
     font-size: var(--text-md);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .column .startButton {
+        animation: drop var(--duration-pop) var(--ease-spring);
+    }
+}
+
+@keyframes drop {
+    from {
+        opacity: 0;
+        translate: 0 calc(-1 * var(--space-4));
+    }
+}
+
 @media (max-width: 50rem) {
     .columns {
         grid-template-columns: min(100%, var(--menu-column-width));
