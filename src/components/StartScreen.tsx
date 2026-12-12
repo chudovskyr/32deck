@@ -1,4 +1,4 @@
-import { useState, useTransition } from 'react';
+import { useState, useTransition, type PointerEvent } from 'react';
 import { toast } from 'sonner';
 import { MAX_NAME_LENGTH, ROOM_CODE_LENGTH } from '../../shared/constants';
 import type { Card as CardType } from '../../shared/deck';
@@ -13,6 +13,20 @@ import styles from './StartScreen.module.css';
 const NAME_KEY = 'playerName';
 
 const SHOWCASE_CARD: CardType = { id: 'hearts-7', suit: 'hearts', rank: '7' };
+const MAX_TILT_DEG = 30;
+
+function tiltTowardsPointer(e: PointerEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    e.currentTarget.style.setProperty('--ry', `${x * MAX_TILT_DEG}deg`);
+    e.currentTarget.style.setProperty('--rx', `${-y * MAX_TILT_DEG}deg`);
+}
+
+function resetTilt(e: PointerEvent<HTMLDivElement>) {
+    e.currentTarget.style.removeProperty('--rx');
+    e.currentTarget.style.removeProperty('--ry');
+}
 
 type Props = {
     onJoinRoom: (payload: JoinRoomPayload) => Promise<Result>;
@@ -61,7 +75,11 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
 
     return (
         <section className={styles.screen}>
-            <div className={styles.card}>
+            <div
+                className={styles.card}
+                onPointerMove={tiltTowardsPointer}
+                onPointerLeave={resetTilt}
+            >
                 <Card card={SHOWCASE_CARD} />
             </div>
 
