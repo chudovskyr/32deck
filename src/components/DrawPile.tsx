@@ -55,6 +55,7 @@ export function DrawPile({ count, label, onClick }: Props) {
                     </span>
                 ))}
             </div>
+            <p className={styles.count}>{`(${count})`}</p>
         </div>
     );
 }
