@@ -1,7 +1,7 @@
 import { useState, useTransition, type PointerEvent } from 'react';
 import { toast } from 'sonner';
 import { MAX_NAME_LENGTH, ROOM_CODE_LENGTH } from '../../shared/constants';
-import type { Card as CardType } from '../../shared/deck';
+import { RANKS, SUITS, type Card as CardType } from '../../shared/deck';
 import type { Result } from '../../shared/result';
 import type { JoinRoomPayload } from '../../shared/socketEvents';
 import { Button } from './Button';
@@ -11,11 +11,15 @@ import { Logo } from './Logo';
 import styles from './StartScreen.module.css';
 
 const NAME_KEY = 'playerName';
-
-const SHOWCASE_CARD: CardType = { id: 'hearts-7', suit: 'hearts', rank: '7' };
 const MAX_TILT_DEG = 30;
 
-function tiltTowardsPointer(e: PointerEvent<HTMLDivElement>) {
+function randomCard(): CardType {
+    const suit = SUITS[Math.floor(Math.random() * SUITS.length)];
+    const rank = RANKS[Math.floor(Math.random() * RANKS.length)];
+    return { id: `${suit}-${rank}`, suit, rank };
+}
+
+function tiltTowardsPointer(e: PointerEvent<HTMLButtonElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
@@ -23,7 +27,7 @@ function tiltTowardsPointer(e: PointerEvent<HTMLDivElement>) {
     e.currentTarget.style.setProperty('--rx', `${-y * MAX_TILT_DEG}deg`);
 }
 
-function resetTilt(e: PointerEvent<HTMLDivElement>) {
+function resetTilt(e: PointerEvent<HTMLButtonElement>) {
     e.currentTarget.style.removeProperty('--rx');
     e.currentTarget.style.removeProperty('--ry');
 }
@@ -39,6 +43,7 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
         () => new URLSearchParams(location.search).get('room') ?? '',
     );
     const [isPending, startTransition] = useTransition();
+    const [card, setCard] = useState(randomCard);
 
     const hasName = name.trim().length > 0;
 
@@ -75,13 +80,16 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
 
     return (
         <section className={styles.screen}>
-            <div
+            <button
+                type="button"
                 className={styles.card}
+                aria-label="show another card"
+                onClick={() => setCard(randomCard())}
                 onPointerMove={tiltTowardsPointer}
                 onPointerLeave={resetTilt}
             >
-                <Card card={SHOWCASE_CARD} />
-            </div>
+                <Card key={card.id} card={card} />
+            </button>
 
             <div className={styles.content}>
                 <Logo pop />

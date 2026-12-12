@@ -53,6 +53,10 @@
     --card-width: clamp(10rem, 22vw, 18rem);
     display: grid;
     place-items: center;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
     transition:
         transform var(--duration-slow) ease-out,
         scale var(--duration-fast);
@@ -61,12 +65,12 @@
 @media (prefers-reduced-motion: no-preference) {
     .card {
         animation:
-            bob 3s ease-in-out infinite alternate,
+            float 3s ease-in-out infinite alternate,
             sway 5s ease-in-out infinite alternate;
     }
 }
 
-@keyframes bob {
+@keyframes float {
     from {
         translate: 0 0;
     }
@@ -94,6 +98,19 @@
 
 .card:active {
     scale: 0.96;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .card > * {
+        animation: deal var(--duration-play) var(--ease-spring);
+    }
+}
+
+@keyframes deal {
+    from {
+        opacity: 0;
+        transform: rotateY(90deg);
+    }
 }
 
 .content {
