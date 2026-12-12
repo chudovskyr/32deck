@@ -213,6 +213,7 @@ export function PlayerScreen({
                 <ActionText playerView={playerView} turnTimer={turnTimer} />
                 <ButtonBar
                     selection={selection}
+                    isMyTurn={isMyTurn}
                     isPending={isPending}
                     onSkip={canSkip ? skipTurn : undefined}
                     onNextRound={phase === 'roundOver' ? onNextRound : undefined}

@@ -126,6 +126,7 @@
 @media (max-width: 40rem) {
     .screen {
         grid-template-columns: 1fr;
+        justify-items: center;
     }
 
     .card {

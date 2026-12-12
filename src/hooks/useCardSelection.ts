@@ -73,7 +73,6 @@ export function useCardSelection({ hand, playableCardIds, suitChangerRank, onPla
         selectedRank,
         needsSuit,
         isPickingSuit,
-        showPlayButton: selectedCardsIds.length > 0,
         canBeClicked,
         handleCardClick,
         handlePlayButtonClick,
