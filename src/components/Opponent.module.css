@@ -34,18 +34,9 @@
     }
 }
 
-.letter {
-    display: inline-block;
-    white-space: pre; /* keeps the space letter from shrinking to nothing */
-}
-
 @media (prefers-reduced-motion: no-preference) {
     .turn {
         animation: pop-in var(--duration-pop) var(--ease-spring);
-    }
-
-    .letter {
-        animation: wave 1.2s ease-in-out infinite;
     }
 }
 
@@ -53,15 +44,6 @@
     from {
         scale: 0.4;
         opacity: 0;
-    }
-}
-
-@keyframes wave {
-    15% {
-        translate: 0 -0.2em;
-    }
-    30% {
-        translate: 0;
     }
 }
 

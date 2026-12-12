@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import type { PlayerView } from '../../shared/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { Card } from './Card';
+import { WavingText } from './WavingText';
 import styles from './Opponent.module.css';
 
 type Props = {
@@ -44,15 +45,7 @@ export function Opponent({ opponent, isOnTurn, isOffline, isBot, turnTimer }: Pr
                                 style={getFillStyle(turnTimer)}
                             />
                         )}
-                        {[...'on turn'].map((letter, i) => (
-                            <span
-                                key={i}
-                                className={styles.letter}
-                                style={{ animationDelay: `${i * 50}ms` }}
-                            >
-                                {letter}
-                            </span>
-                        ))}
+                        <WavingText text="on turn" loop />
                     </span>
                 )}
             </h3>

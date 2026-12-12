@@ -8,6 +8,7 @@ import { useCardSelection } from '../hooks/useCardSelection';
 import { PlayPile } from './PlayPile';
 import { Button } from './Button';
 import { ButtonBar } from './ButtonBar';
+import { WavingText } from './WavingText';
 import styles from './PlayerScreen.module.css';
 
 type Phase = 'playing' | 'roundOver' | 'gameOver';
@@ -25,16 +26,6 @@ const SEAT_ANGLES: Record<number, number[]> = {
     3: [195, 270, 345],
     4: [180, 240, 300, 360],
 };
-
-function getPendingHint({ rules, pending, canDraw, canSkip }: PlayerView): string | null {
-    if (pending?.type === 'skips' && canSkip) {
-        return `play ${rules.skipRank} or skip`;
-    }
-    if (pending?.type === 'draws' && canDraw) {
-        return `play ${rules.drawRank} or draw ${pending.count} cards`;
-    }
-    return null;
-}
 
 function getEffectText({ pending, playPileTop, currentSuit }: PlayerView): string | null {
     if (pending) {
@@ -55,22 +46,21 @@ function getFillStyle({ endsInMs, totalMs }: TurnTimer): CSSProperties {
 type ActionTextProps = { playerView: PlayerView; turnTimer: TurnTimer | null };
 
 function ActionText({ playerView, turnTimer }: ActionTextProps) {
-    const { loser, currentPlayerId, myId, roundNumber } = playerView;
+    const { loser, currentPlayerId, myId } = playerView;
 
     if (loser) {
         return (
-            <p key="loser" className={styles.actionText}>
-                <span className={styles.actionName}>{loser.id === myId ? 'You' : loser.name}</span>
-                {loser.isGameLoser ? ' lost the game' : ` lost round ${roundNumber}`}
+            <p key="loser" className={styles.actionText} data-loser>
+                <span className={styles.actionName}>{loser.id === myId ? 'you' : loser.name}</span>
+                {` lost the ${loser.isGameLoser ? 'game' : 'round'}`}
             </p>
         );
     }
 
     if (currentPlayerId === myId) {
-        const hint = getPendingHint(playerView);
         return (
             <p key="turn" className={styles.actionText} data-my-turn>
-                {hint ? `your turn, ${hint}` : 'your turn'}
+                <WavingText text="your turn" />
                 {turnTimer && (
                     <span
                         key={turnTimer.endsInMs}
