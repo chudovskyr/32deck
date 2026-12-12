@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import type { PlayerView } from '../../shared/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { Card } from './Card';
+import { Tag } from './Tag';
 import { WavingText } from './WavingText';
 import styles from './Opponent.module.css';
 
@@ -33,8 +34,16 @@ export function Opponent({ opponent, isOnTurn, isOffline, isBot, turnTimer }: Pr
         <>
             <h3 className={styles.name}>
                 {name}
-                {isOffline && ' (offline)'}
-                {isBot && ' (bot)'}
+                {isOffline && (
+                    <Tag variant="offline" className={styles.tag}>
+                        offline
+                    </Tag>
+                )}
+                {isBot && (
+                    <Tag variant="bot" className={styles.tag}>
+                        bot
+                    </Tag>
+                )}
                 {isOnTurn && (
                     <span className={styles.turn}>
                         {turnTimer && (

@@ -76,44 +76,6 @@
     }
 }
 
-.tag {
-    padding: 0 var(--space-1);
-    border: var(--border-width) solid var(--color-muted);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-muted);
-    color: var(--color-bg);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-bold);
-}
-
-.tag[data-variant='me'] {
-    border-color: var(--color-info);
-    background-color: var(--color-info);
-}
-
-.tag[data-variant='bot'] {
-    background-color: transparent;
-    color: var(--color-muted);
-}
-
-.tag[data-variant='temporary'] {
-    border-color: var(--color-info);
-    background-color: var(--color-info);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .tag[data-variant='temporary'] {
-        animation: pop-in var(--duration-pop) var(--ease-spring);
-    }
-}
-
-@keyframes pop-in {
-    from {
-        scale: 0.4;
-        opacity: 0;
-    }
-}
-
 .waiting {
     color: var(--color-muted);
     text-align: center;

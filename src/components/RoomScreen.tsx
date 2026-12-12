@@ -8,6 +8,7 @@ import { Button } from './Button';
 import { Island } from './Island';
 import { MenuScreenLayout } from './MenuScreenLayout';
 import { RulesForm } from './RulesForm';
+import { Tag } from './Tag';
 import styles from './RoomScreen.module.css';
 import { toast } from 'sonner';
 
@@ -37,12 +38,15 @@ export function RoomScreen({
     const [rulesHighlightId, showRulesHighlight] = useTemporaryHighlight(2000);
     const [copiedHighlightId, showCopiedHighlight] = useTemporaryHighlight(2000);
 
+    const isOwner = myId === ownerId;
+
     if (!isSameRules(rules, prevRules)) {
         setPrevRules(rules);
-        showRulesHighlight();
+        if (myId === ownerId) {
+            showRulesHighlight();
+        }
     }
 
-    const isOwner = myId === ownerId;
     const ownerName = players.find(({ id }) => id === ownerId)?.name;
 
     async function handleCopy() {
@@ -86,13 +90,9 @@ export function RoomScreen({
                             <>
                                 room code
                                 {copiedHighlightId !== null && (
-                                    <span
-                                        key={copiedHighlightId}
-                                        className={styles.tag}
-                                        data-variant="temporary"
-                                    >
+                                    <Tag key={copiedHighlightId} variant="temporary">
                                         copied!
-                                    </span>
+                                    </Tag>
                                 )}
                             </>
                         }
@@ -108,13 +108,9 @@ export function RoomScreen({
                             <>
                                 rules
                                 {rulesHighlightId !== null && (
-                                    <span
-                                        key={rulesHighlightId}
-                                        className={styles.tag}
-                                        data-variant="temporary"
-                                    >
+                                    <Tag key={rulesHighlightId} variant="temporary">
                                         set!
-                                    </span>
+                                    </Tag>
                                 )}
                             </>
                         }
@@ -133,17 +129,9 @@ export function RoomScreen({
                             {players.map(({ id, name, isBot }) => (
                                 <li key={id} className={styles.player}>
                                     <span>{name}</span>
-                                    {id === myId && (
-                                        <span className={styles.tag} data-variant="me">
-                                            me
-                                        </span>
-                                    )}
-                                    {id === ownerId && <span className={styles.tag}>owner</span>}
-                                    {isBot && (
-                                        <span className={styles.tag} data-variant="bot">
-                                            bot
-                                        </span>
-                                    )}
+                                    {id === myId && <Tag variant="me">me</Tag>}
+                                    {id === ownerId && <Tag>owner</Tag>}
+                                    {isBot && <Tag variant="bot">bot</Tag>}
                                     {isOwner && isBot && (
                                         <Button
                                             variant="danger"
