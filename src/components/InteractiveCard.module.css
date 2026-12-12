@@ -1,9 +1,5 @@
 .interactiveCard {
     position: relative; /* anchor for the .order badge */
-    padding: 0;
-    border: none;
-    background: none;
-    cursor: pointer;
 }
 
 @media (prefers-reduced-motion: no-preference) {

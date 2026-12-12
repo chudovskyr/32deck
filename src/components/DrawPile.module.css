@@ -21,15 +21,9 @@
     justify-content: center;
     width: var(--card-width);
     aspect-ratio: var(--card-ratio);
-    padding: 0;
     border: var(--card-border-width) dotted var(--color-muted);
     border-radius: var(--card-radius);
-    background: none;
     transition: border-color var(--duration-base);
-}
-
-button.emptySlot {
-    cursor: pointer;
 }
 
 @media (hover: hover) {
