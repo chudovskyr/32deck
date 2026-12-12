@@ -3,7 +3,7 @@ import { MAX_PLAYERS, MIN_PLAYERS } from '../../shared/game';
 import type { Result } from '../../shared/result';
 import { isSameRules, type Rules } from '../../shared/rules';
 import type { RoomView } from '../../shared/socketEvents';
-import { useTemporaryTag } from '../hooks/useTemporaryTag';
+import { useTemporaryHighlight } from '../hooks/useTemporaryHighlight';
 import { Button } from './Button';
 import { Island } from './Island';
 import { MenuScreenLayout } from './MenuScreenLayout';
@@ -34,12 +34,12 @@ export function RoomScreen({
     const [isPending, startTransition] = useTransition();
     const [optimisticRules, setOptimisticRules] = useOptimistic(rules);
     const [prevRules, setPrevRules] = useState(rules);
-    const [rulesTagId, showRulesTag] = useTemporaryTag(2000);
-    const [copiedTagId, showCopiedTag] = useTemporaryTag(2000);
+    const [rulesHighlightId, showRulesHighlight] = useTemporaryHighlight(2000);
+    const [copiedHighlightId, showCopiedHighlight] = useTemporaryHighlight(2000);
 
     if (!isSameRules(rules, prevRules)) {
         setPrevRules(rules);
-        showRulesTag();
+        showRulesHighlight();
     }
 
     const isOwner = myId === ownerId;
@@ -49,7 +49,7 @@ export function RoomScreen({
         try {
             const inviteLink = `${location.origin}${location.pathname}?room=${roomCode}`;
             await navigator.clipboard.writeText(inviteLink);
-            showCopiedTag();
+            showCopiedHighlight();
         } catch {
             toast.error("couldn't copy the link");
         }
@@ -85,9 +85,9 @@ export function RoomScreen({
                         heading={
                             <>
                                 room code
-                                {copiedTagId !== null && (
+                                {copiedHighlightId !== null && (
                                     <span
-                                        key={copiedTagId}
+                                        key={copiedHighlightId}
                                         className={styles.tag}
                                         data-variant="temporary"
                                     >
@@ -107,9 +107,9 @@ export function RoomScreen({
                         heading={
                             <>
                                 rules
-                                {rulesTagId !== null && (
+                                {rulesHighlightId !== null && (
                                     <span
-                                        key={rulesTagId}
+                                        key={rulesHighlightId}
                                         className={styles.tag}
                                         data-variant="temporary"
                                     >

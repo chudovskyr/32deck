@@ -49,3 +49,16 @@
     color: var(--color-muted);
     cursor: default;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    .select[data-changed='true'] {
+        animation: changed calc(3 * var(--duration-pop)) ease-out;
+    }
+}
+
+@keyframes changed {
+    from {
+        border-color: var(--color-info);
+        scale: 1.05;
+    }
+}
