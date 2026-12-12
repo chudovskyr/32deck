@@ -70,7 +70,7 @@ export function Opponent({ opponent, isOnTurn, isOffline, isBot, turnTimer }: Pr
                 ))}
             </div>
             <p className={styles.count}>
-                {cardCount === 0 && 'No cards left'}
+                {cardCount === 0 && 'no cards left'}
                 {cardCount > 5 && `(${cardCount} cards)`}
             </p>
         </>

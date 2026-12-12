@@ -62,6 +62,10 @@
     --step: min(var(--normal-step), var(--squeezed-step));
 }
 
+.cards:empty {
+    display: none;
+}
+
 .cardSlot {
     --middle-card-index: calc((var(--card-count) - 1) / 2);
     --steps-from-middle: calc(var(--card-index) - var(--middle-card-index));
@@ -96,5 +100,6 @@
 }
 
 .count {
+    color: var(--color-muted);
     text-align: center;
 }
