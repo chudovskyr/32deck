@@ -2,7 +2,10 @@ import { useTransition } from 'react';
 import { toast } from 'sonner';
 import type { Move } from '../../shared/game';
 import { useOnlineGame } from '../hooks/useOnlineGame';
+import { Button } from './Button';
 import { ConnectionBanner } from './ConnectionBanner';
+import { Island } from './Island';
+import { MenuScreenLayout } from './MenuScreenLayout';
 import { PlayerScreen } from './PlayerScreen';
 import { RoomScreen } from './RoomScreen';
 import { StartScreen } from './StartScreen';
@@ -110,7 +113,14 @@ export function OnlineGame() {
     }
 
     if (status === 'replaced') {
-        return <p>this game is open in another tab</p>;
+        return (
+            <MenuScreenLayout>
+                <Island>
+                    <p>this game is open in another tab</p>
+                    <Button onClick={() => location.reload()}>play here instead</Button>
+                </Island>
+            </MenuScreenLayout>
+        );
     }
 
     return (
