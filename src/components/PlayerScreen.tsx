@@ -115,19 +115,20 @@ export function PlayerScreen({
     } = playerView;
 
     const phase = getPhase(playerView);
+    const isMyTurn = phase === 'playing' && currentPlayerId === myId;
 
     const selection = useCardSelection({
         hand: myHand,
         playableCardIds,
         suitChangerRank: rules.suitChangerRank,
+        isMyTurn,
         onPlay: (playedCardIds, suit) => {
             onMove({ playerId: myId, type: 'play', playedCardIds, chosenSuit: suit });
         },
     });
 
-    const isMyTurn = phase === 'playing' && currentPlayerId === myId;
     const effectText = getEffectText(playerView);
-    const canDrawNow = canDraw && !selection.isPickingSuit && !isPending;
+    const canDrawNow = canDraw && !isPending;
 
     function drawCard() {
         selection.clearSelection();

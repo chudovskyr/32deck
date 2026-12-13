@@ -1,26 +1,40 @@
-.suitPicker {
-    position: absolute;
-    z-index: 1;
-    top: 50%;
-    left: 50%;
-    translate: -50% -50%;
-    display: grid;
-    grid-template-columns: 5rem 5rem;
-    grid-auto-rows: 2.75rem;
-    gap: var(--space-12);
+.suit {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
 }
 
-.suitPicker .suit,
-.suitPicker .cancel {
-    background-color: var(--color-bg);
+.icon {
+    width: 1rem;
+    fill: none;
+    stroke: var(--suit-color);
+    transition: stroke var(--duration-base);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
 }
 
-.suitPicker .cancel {
-    position: absolute;
-    bottom: var(--space-2);
-    left: 50%;
-    translate: -50% 0;
-    width: 1.75rem;
-    min-height: 1.75rem;
-    padding: 0;
+@media (hover: hover) {
+    .suit:hover:not(:disabled) {
+        background-color: var(--suit-color);
+    }
+
+    .suit:hover:not(:disabled) .icon {
+        stroke: var(--color-bg);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .suit,
+    .cancel {
+        animation: pop-in var(--duration-pop) var(--ease-spring);
+    }
+}
+
+@keyframes pop-in {
+    from {
+        scale: 0.4;
+        opacity: 0;
+    }
 }

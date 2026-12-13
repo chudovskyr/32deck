@@ -39,22 +39,22 @@ export function ButtonBar({
                     skip
                 </Button>
             )}
-            {isMyTurn && (
-                <Button
-                    onClick={selection.handlePlayButtonClick}
-                    className={styles.button}
-                    disabled={!hasCardsSelected || selection.isPickingSuit || isPending}
-                >
-                    {selection.needsSuit ? 'pick suit' : 'play cards'}
-                </Button>
-            )}
-            {selection.isPickingSuit && (
-                <SuitPicker
-                    onPick={selection.pickSuit}
-                    onCancel={selection.clearSelection}
-                    disabled={isPending}
-                />
-            )}
+            {isMyTurn &&
+                (selection.needsSuit ? (
+                    <SuitPicker
+                        onPick={selection.pickSuit}
+                        onCancel={selection.clearSelection}
+                        disabled={isPending}
+                    />
+                ) : (
+                    <Button
+                        onClick={selection.playSelected}
+                        className={styles.button}
+                        disabled={!hasCardsSelected || isPending}
+                    >
+                        play cards
+                    </Button>
+                ))}
         </div>
     );
 }

@@ -78,7 +78,7 @@
     }
 
     .movedCard[data-animation='reshuffle'] {
-        animation: reshuffle var(--reshuffle-duration) ease-out backwards;
+        animation: reshuffle var(--reshuffle-duration) var(--ease-spring) backwards;
         animation-delay: calc(var(--arrival-order) * 40ms);
     }
 }

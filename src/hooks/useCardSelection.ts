@@ -5,18 +5,28 @@ type Params = {
     hand: Card[];
     playableCardIds: string[];
     suitChangerRank: Rank;
+    isMyTurn: boolean;
     onPlay: (cardIds: string[], suit?: Suit) => void;
 };
 
-export function useCardSelection({ hand, playableCardIds, suitChangerRank, onPlay }: Params) {
+export function useCardSelection({
+    hand,
+    playableCardIds,
+    suitChangerRank,
+    isMyTurn,
+    onPlay,
+}: Params) {
     const [selectedCardsIds, setSelectedCardsIds] = useState<string[]>([]);
-    const [isPickingSuit, setIsPickingSuit] = useState(false);
+
+    // for timeout moves as it ends the turn without a click
+    if (!isMyTurn && selectedCardsIds.length > 0) {
+        setSelectedCardsIds([]);
+    }
 
     const selectedRank = hand.find((c) => c.id === selectedCardsIds[0])?.rank || null;
     const needsSuit = selectedRank === suitChangerRank;
 
     function clearSelection() {
-        setIsPickingSuit(false);
         setSelectedCardsIds([]);
     }
 
@@ -30,10 +40,6 @@ export function useCardSelection({ hand, playableCardIds, suitChangerRank, onPla
     }
 
     function canBeClicked(card: Card) {
-        // a suit is currently being picked so no cards can be clicked
-        if (isPickingSuit) {
-            return false;
-        }
         if (selectedCardsIds.includes(card.id)) {
             // there's only one card in the selection so it can be deselected
             if (selectedCardsIds.length === 1) {
@@ -60,22 +66,17 @@ export function useCardSelection({ hand, playableCardIds, suitChangerRank, onPla
         setSelectedCardsIds((selectedIds) => [...selectedIds, card.id]);
     }
 
-    function handlePlayButtonClick() {
-        if (needsSuit) {
-            setIsPickingSuit(true);
-        } else {
-            playCards(selectedCardsIds);
-        }
+    function playSelected() {
+        playCards(selectedCardsIds);
     }
 
     return {
         selectedCardsIds,
         selectedRank,
         needsSuit,
-        isPickingSuit,
         canBeClicked,
         handleCardClick,
-        handlePlayButtonClick,
+        playSelected,
         pickSuit,
         clearSelection,
     };
