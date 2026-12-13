@@ -82,7 +82,7 @@
 @media (hover: hover) {
     .interactiveCard:has(.label):hover {
         --card-border-color: var(--color-accent);
-        translate: 0 -0.4rem;
+        translate: 0 -0.6rem;
         rotate: 0deg;
     }
 }

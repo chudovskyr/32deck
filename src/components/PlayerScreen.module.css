@@ -107,29 +107,7 @@
     gap: var(--space-2);
 }
 
-.effectSlot {
-    height: var(--control-height);
-}
-
-.effect {
-    --loop-duration: 1300ms;
-
-    display: block;
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-fg);
-    color: var(--color-bg);
-    font-weight: var(--weight-bold);
-    line-height: 1;
-    white-space: nowrap;
-}
-
-.effect[data-my-turn='true'] {
-    background-color: var(--color-info);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-    .effect,
     .actionText {
         animation: pop-in var(--duration-pop) var(--ease-spring);
     }
@@ -138,12 +116,6 @@
         animation:
             pop-in var(--duration-pop) var(--ease-spring),
             breathe 2.6s ease-in-out 0.5s infinite;
-    }
-
-    .effect[data-my-turn='true'] {
-        animation:
-            pop-in var(--duration-pop) var(--ease-spring),
-            ping var(--loop-duration) ease-in-out var(--duration-pop) infinite;
     }
 }
 
@@ -160,14 +132,5 @@
     }
     80% {
         scale: 1;
-    }
-}
-
-@keyframes ping {
-    from {
-        box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-info) 55%, transparent);
-    }
-    to {
-        box-shadow: 0 0 0 12px transparent;
     }
 }

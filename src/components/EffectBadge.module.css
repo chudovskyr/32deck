@@ -1,0 +1,45 @@
+.effect {
+    --effect-color: var(--color-info);
+
+    position: absolute;
+    z-index: 2;
+    bottom: 0;
+    left: 50%;
+    translate: -50% 50%;
+    width: max-content;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border: 2px solid var(--effect-color);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg);
+    color: var(--effect-color);
+    font-size: var(--text-md);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.icon {
+    width: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .effect {
+        animation: pop-in var(--duration-pop) var(--ease-spring);
+    }
+}
+
+@keyframes pop-in {
+    from {
+        scale: 0.4;
+        opacity: 0;
+    }
+}

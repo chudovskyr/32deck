@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { type Move, type PlayerView } from '../../shared/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { DrawPile } from './DrawPile';
+import { EffectBadge } from './EffectBadge';
 import { Hand } from './Hand';
 import { Opponent } from './Opponent';
 import { useCardSelection } from '../hooks/useCardSelection';
@@ -26,16 +27,6 @@ const SEAT_ANGLES: Record<number, number[]> = {
     3: [195, 270, 345],
     4: [180, 240, 300, 360],
 };
-
-function getEffectText({ pending, playPileTop, currentSuit }: PlayerView): string | null {
-    if (pending) {
-        return `${pending.type} +${pending.count}`;
-    }
-    if (playPileTop.at(-1)?.suit !== currentSuit) {
-        return `suit: ${currentSuit}`;
-    }
-    return null;
-}
 
 // negative delay = the animation starts as if it ran for elapsedMs already
 function getFillStyle({ endsInMs, totalMs }: TurnTimer): CSSProperties {
@@ -127,7 +118,6 @@ export function PlayerScreen({
         },
     });
 
-    const effectText = getEffectText(playerView);
     const canDrawNow = canDraw && !isPending;
 
     function drawCard() {
@@ -179,23 +169,15 @@ export function PlayerScreen({
 
                 <div className={styles.playArea}>
                     <div className={styles.piles}>
-                        <PlayPile cards={playPileTop} />
+                        <PlayPile
+                            cards={playPileTop}
+                            badge={<EffectBadge playerView={playerView} />}
+                        />
                         <DrawPile
                             count={drawPileLength}
                             label={canDrawNow ? 'draw' : undefined}
                             onClick={canDrawNow ? drawCard : undefined}
                         />
-                    </div>
-                    <div className={styles.effectSlot}>
-                        {effectText && (
-                            <span
-                                key={effectText}
-                                className={styles.effect}
-                                data-my-turn={isMyTurn}
-                            >
-                                {effectText}
-                            </span>
-                        )}
                     </div>
                 </div>
             </div>
