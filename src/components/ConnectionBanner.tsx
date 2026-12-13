@@ -4,7 +4,7 @@ import styles from './ConnectionBanner.module.css';
 type BannerStatus = Exclude<ConnectionStatus, 'replaced'>;
 
 const MESSAGES: Record<BannerStatus, string> = {
-    connecting: 'connecting to server...',
+    connecting: 'connecting...',
     reconnecting: 'reconnecting...',
     connected: 'connected!',
 };
@@ -16,7 +16,10 @@ export function ConnectionBanner({ status }: { status: BannerStatus }) {
     return (
         <div role="status" className={styles.notification} data-connected={isConnected}>
             {!isConnected && <span className={styles.spinner} aria-hidden="true" />}
-            {MESSAGES[status]}
+            <span key={status} className={styles.text}>
+                {MESSAGES[status]}
+                {status === 'connecting' && <span className={styles.hint}>(~30s)</span>}
+            </span>
         </div>
     );
 }
