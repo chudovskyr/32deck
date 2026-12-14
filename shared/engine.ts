@@ -111,7 +111,7 @@ export function getRoundView(state: RoundState, playerId: string): RoundView {
         myId: playerId,
         myHand: hands[playerId],
         drawPileLength: drawPile.length,
-        playPileTop: playPile.slice(-3),
+        playPileTop: playPile.slice(-5),
         currentSuit,
         currentPlayerId: playersOrder[currentPlayerIndex],
         pending,
