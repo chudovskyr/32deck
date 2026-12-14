@@ -105,7 +105,7 @@
     gap: 0.2em;
     padding: 0.2em 0;
     background-color: var(--color-bg); /* hides the line behind it */
-    font-size: var(--text-2xs);
+    font-size: max(var(--text-2xs), calc(var(--card-width) * 0.07));
     font-weight: var(--weight-bold);
     line-height: 1;
 }

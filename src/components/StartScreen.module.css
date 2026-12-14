@@ -39,12 +39,6 @@
     flex: none;
 }
 
-.error {
-    color: var(--color-danger);
-    font-size: var(--text-sm);
-    text-align: center;
-}
-
 .screen {
     min-height: 100dvh;
     display: grid;
@@ -64,9 +58,37 @@
         scale var(--duration-fast);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .card {
+        animation:
+            float 3s ease-in-out infinite alternate,
+            sway 5s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes float {
+    from {
+        translate: 0 0;
+    }
+    to {
+        translate: 0 -0.6rem;
+    }
+}
+
+@keyframes sway {
+    from {
+        rotate: -3deg;
+    }
+    to {
+        rotate: 1.5deg;
+    }
+}
+
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .card:hover {
-        transform: perspective(60rem) rotateY(-10deg) rotateX(4deg) scale(1.03);
+        transform: perspective(60rem) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.03);
+        transition-duration: 90ms, var(--duration-fast);
+        animation-play-state: paused;
     }
 }
 
@@ -74,40 +96,37 @@
     scale: 0.96;
 }
 
-.panel {
-    width: 22.5rem;
+@media (prefers-reduced-motion: no-preference) {
+    .card > * {
+        animation: deal var(--duration-play) var(--ease-spring);
+    }
+}
+
+@keyframes deal {
+    from {
+        opacity: 0;
+        transform: rotateY(90deg);
+    }
+}
+
+.content {
+    width: var(--menu-column-width);
     max-width: 100%;
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-2);
 }
 
-.logo {
-    font-size: var(--text-xl);
-    font-weight: var(--weight-bold);
-    text-align: center;
-    letter-spacing: -0.09em;
-}
-
-.island {
+.islands {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    border: var(--border-width) solid var(--color-line);
-    border-radius: var(--radius-md);
+    gap: var(--menu-gap);
 }
 
-.heading {
-    color: var(--color-fg);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
-}
-
-/* phones: the card on top and smaller, the form under it */
 @media (max-width: 40rem) {
     .screen {
         grid-template-columns: 1fr;
+        justify-items: center;
     }
 
     .card {

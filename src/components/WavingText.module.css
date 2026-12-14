@@ -1,0 +1,23 @@
+.letter {
+    display: inline-block;
+    white-space: pre;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .letter {
+        animation: wave 1.2s ease-in-out;
+    }
+
+    .letter[data-loop='true'] {
+        animation-iteration-count: infinite;
+    }
+}
+
+@keyframes wave {
+    15% {
+        translate: 0 -0.2em;
+    }
+    30% {
+        translate: 0;
+    }
+}

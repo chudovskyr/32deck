@@ -1,10 +1,14 @@
+import { useState } from 'react';
 import { RANKS, type Rank } from '../../shared/deck';
-import { MAX_DRAW_COUNT, MAX_STARTING_CARDS, RULES_PRESETS, type Rules } from '../../shared/rules';
+import {
+    isSameRules,
+    MAX_DRAW_COUNT,
+    MAX_STARTING_CARDS,
+    RULES_PRESETS,
+    type Rules,
+} from '../../shared/rules';
+import { useTemporaryHighlight } from '../hooks/useTemporaryHighlight';
 import styles from './RulesForm.module.css';
-
-function isSameRules(a: Rules, b: Rules): boolean {
-    return JSON.stringify(a) === JSON.stringify(b);
-}
 
 function getPresetName(rules: Rules): string {
     for (const [name, preset] of Object.entries(RULES_PRESETS)) {
@@ -42,11 +46,20 @@ function RuleSelect({
     disabled,
     onChange,
 }: RuleSelectProps) {
+    const [prevValue, setPrevValue] = useState(value);
+    const [highlightId, showHighlight] = useTemporaryHighlight(1000);
+
+    if (value !== prevValue) {
+        setPrevValue(value);
+        showHighlight();
+    }
+
     return (
         <label className={styles.rule}>
             {label}
             <select
                 className={styles.select}
+                data-changed={highlightId !== null}
                 value={value}
                 disabled={disabled}
                 onChange={(e) => onChange(e.target.value)}
@@ -78,6 +91,7 @@ export function RulesForm({ rules, disabled, onChange }: Props) {
                 disabled={disabled}
                 onChange={(name) => onChange(RULES_PRESETS[name])}
             />
+            <hr className={styles.divider} />
             <RuleSelect
                 label="starting cards"
                 value={rules.startingCards}

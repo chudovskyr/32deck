@@ -5,13 +5,23 @@ import styles from './ButtonBar.module.css';
 
 type Props = {
     selection: CardSelection;
+    isMyTurn: boolean;
     onSkip?: () => void;
     onNextRound?: () => void;
     onPlayAgain?: () => void;
     isPending: boolean;
 };
 
-export function ButtonBar({ selection, onNextRound, onPlayAgain, onSkip, isPending }: Props) {
+export function ButtonBar({
+    selection,
+    isMyTurn,
+    onNextRound,
+    onPlayAgain,
+    onSkip,
+    isPending,
+}: Props) {
+    const hasCardsSelected = selection.selectedCardsIds.length > 0;
+
     return (
         <div className={styles.buttonBar}>
             {onNextRound && (
@@ -29,22 +39,22 @@ export function ButtonBar({ selection, onNextRound, onPlayAgain, onSkip, isPendi
                     skip
                 </Button>
             )}
-            {selection.showPlayButton && (
-                <Button
-                    onClick={selection.handlePlayButtonClick}
-                    className={styles.button}
-                    disabled={selection.isPickingSuit || isPending}
-                >
-                    {selection.needsSuit ? 'pick suit' : 'play cards'}
-                </Button>
-            )}
-            {selection.isPickingSuit && (
-                <SuitPicker
-                    onPick={selection.pickSuit}
-                    onCancel={selection.clearSelection}
-                    disabled={isPending}
-                />
-            )}
+            {isMyTurn &&
+                (selection.needsSuit ? (
+                    <SuitPicker
+                        onPick={selection.pickSuit}
+                        onCancel={selection.clearSelection}
+                        disabled={isPending}
+                    />
+                ) : (
+                    <Button
+                        onClick={selection.playSelected}
+                        className={styles.button}
+                        disabled={!hasCardsSelected || isPending}
+                    >
+                        play cards
+                    </Button>
+                ))}
         </div>
     );
 }

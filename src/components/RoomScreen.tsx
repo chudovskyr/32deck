@@ -1,11 +1,14 @@
-import { useEffect, useOptimistic, useState, useTransition } from 'react';
+import { useOptimistic, useState, useTransition } from 'react';
 import { MAX_PLAYERS, MIN_PLAYERS } from '../../shared/game';
 import type { Result } from '../../shared/result';
-import type { Rules } from '../../shared/rules';
+import { isSameRules, type Rules } from '../../shared/rules';
 import type { RoomView } from '../../shared/socketEvents';
+import { useTemporaryHighlight } from '../hooks/useTemporaryHighlight';
 import { Button } from './Button';
+import { Island } from './Island';
 import { MenuScreenLayout } from './MenuScreenLayout';
 import { RulesForm } from './RulesForm';
+import { Tag } from './Tag';
 import styles from './RoomScreen.module.css';
 import { toast } from 'sonner';
 
@@ -29,38 +32,38 @@ export function RoomScreen({
     isLeaving = false,
 }: Props) {
     const { roomCode, myId, ownerId, rules, players } = room;
-    const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
-    const [isCopied, setIsCopied] = useState(false);
     const [optimisticRules, setOptimisticRules] = useOptimistic(rules);
-
-    useEffect(() => {
-        if (!isCopied) {
-            return;
-        }
-        const timeoutId = setTimeout(() => setIsCopied(false), 2000);
-        return () => clearTimeout(timeoutId);
-    }, [isCopied]);
+    const [prevRules, setPrevRules] = useState(rules);
+    const [rulesHighlightId, showRulesHighlight] = useTemporaryHighlight(2000);
+    const [copiedHighlightId, showCopiedHighlight] = useTemporaryHighlight(2000);
 
     const isOwner = myId === ownerId;
+
+    if (!isSameRules(rules, prevRules)) {
+        setPrevRules(rules);
+        if (myId === ownerId) {
+            showRulesHighlight();
+        }
+    }
+
     const ownerName = players.find(({ id }) => id === ownerId)?.name;
 
     async function handleCopy() {
         try {
             const inviteLink = `${location.origin}${location.pathname}?room=${roomCode}`;
             await navigator.clipboard.writeText(inviteLink);
-            setIsCopied(true);
+            showCopiedHighlight();
         } catch {
             toast.error("couldn't copy the link");
         }
     }
 
     function runAction(action: () => Promise<Result>) {
-        setError(null);
         startTransition(async () => {
             const result = await action();
             if (!result.ok) {
-                setError(result.error);
+                toast.error(result.error);
             }
         });
     }
@@ -80,73 +83,100 @@ export function RoomScreen({
                 </Button>
             }
         >
-            <section className={styles.island}>
-                <h2 className={styles.heading}>room code</h2>
-                <div className={styles.codeRow}>
-                    <strong className={styles.code}>{roomCode}</strong>
-                    <Button onClick={handleCopy}>
-                        {isCopied ? 'copied!' : 'copy invite link'}
-                    </Button>
+            <div className={styles.columns}>
+                <div className={styles.column}>
+                    <Island
+                        heading={
+                            <>
+                                room code
+                                {copiedHighlightId !== null && (
+                                    <Tag key={copiedHighlightId} variant="temporary">
+                                        copied!
+                                    </Tag>
+                                )}
+                            </>
+                        }
+                    >
+                        <div className={styles.codeRow}>
+                            <strong className={styles.code}>{roomCode}</strong>
+                            <Button onClick={handleCopy}>copy invite link</Button>
+                        </div>
+                    </Island>
+
+                    <Island
+                        heading={
+                            <>
+                                rules
+                                {rulesHighlightId !== null && (
+                                    <Tag key={rulesHighlightId} variant="temporary">
+                                        set!
+                                    </Tag>
+                                )}
+                            </>
+                        }
+                    >
+                        <RulesForm
+                            rules={optimisticRules}
+                            disabled={!isOwner}
+                            onChange={handleChange}
+                        />
+                    </Island>
                 </div>
-            </section>
 
-            <section className={styles.island}>
-                <h2 className={styles.heading}>rules</h2>
-                <RulesForm rules={optimisticRules} disabled={!isOwner} onChange={handleChange} />
-            </section>
+                <div className={styles.column}>
+                    <Island heading="players">
+                        <ul className={styles.players}>
+                            {players.map(({ id, name, isBot }) => (
+                                <li key={id} className={styles.player}>
+                                    <span>{name}</span>
+                                    {id === myId && <Tag variant="me">me</Tag>}
+                                    {id === ownerId && <Tag>owner</Tag>}
+                                    {isBot && <Tag variant="bot">bot</Tag>}
+                                    {isOwner && isBot && (
+                                        <Button
+                                            variant="danger"
+                                            className={styles.removeBot}
+                                            onClick={() => runAction(() => onRemoveBot(id))}
+                                            disabled={isPending}
+                                            aria-label={`remove ${name}`}
+                                        >
+                                            remove
+                                        </Button>
+                                    )}
+                                </li>
+                            ))}
+                            {/* empty seats to keep the table height */}
+                            {Array.from({ length: MAX_PLAYERS - players.length }, (_, i) => (
+                                <li key={`empty-${i}`} className={styles.player} aria-hidden />
+                            ))}
+                        </ul>
+                        {isOwner && (
+                            <Button
+                                onClick={() => runAction(onAddBot)}
+                                disabled={isPending || players.length >= MAX_PLAYERS}
+                            >
+                                add bot
+                            </Button>
+                        )}
+                    </Island>
 
-            <section className={styles.island}>
-                <h2 className={styles.heading}>players</h2>
-                <ul>
-                    {players.map(({ id, name, isBot }) => (
-                        <li key={id} className={styles.player}>
-                            {name}
-                            {isBot && <span className={styles.pill}>bot</span>}
-                            {id === ownerId && <span className={styles.pill}>owner</span>}
-                            {id === myId && (
-                                <span className={styles.pill} data-variant="me">
-                                    me
-                                </span>
-                            )}
-                            {isOwner && isBot && (
-                                <Button
-                                    variant="danger"
-                                    className={styles.removeBot}
-                                    onClick={() => runAction(() => onRemoveBot(id))}
-                                    disabled={isPending}
-                                    aria-label={`remove ${name}`}
-                                >
-                                    remove
-                                </Button>
-                            )}
-                        </li>
-                    ))}
-                </ul>
-
-                {isOwner ? (
-                    <>
+                    {isOwner ? (
                         <Button
-                            onClick={() => runAction(onAddBot)}
-                            disabled={isPending || players.length >= MAX_PLAYERS}
-                        >
-                            add bot
-                        </Button>
-                        <Button
+                            className={styles.startButton}
                             onClick={() => runAction(onStartGame)}
                             disabled={isPending || players.length < MIN_PLAYERS}
                         >
                             start game
                         </Button>
-                    </>
-                ) : (
-                    <p className={styles.waiting}>waiting for {ownerName} to start the game</p>
-                )}
-                {error !== null && (
-                    <p role="alert" className={styles.error}>
-                        {error}
-                    </p>
-                )}
-            </section>
+                    ) : (
+                        <Island>
+                            <p className={styles.waiting}>
+                                waiting for {ownerName} to start the game
+                            </p>
+                        </Island>
+                    )}
+                </div>
+            </div>
         </MenuScreenLayout>
     );
 }

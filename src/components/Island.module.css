@@ -1,0 +1,30 @@
+.island {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-md);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .island {
+        animation: drop var(--duration-pop) var(--ease-spring);
+    }
+}
+
+@keyframes drop {
+    from {
+        opacity: 0;
+        translate: 0 calc(-1 * var(--space-4));
+    }
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+}

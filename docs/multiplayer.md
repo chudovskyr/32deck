@@ -73,7 +73,7 @@ Your **seat** (your place in a room) belongs to a secret token in `localStorage`
 - Only the owner changes them, and only in the lobby (`setRules`). Every change sends the whole rules object.
 - Zod checks the limits (1–6 starting cards, 1–30 cards to draw) and that the draw, skip and suit changer cards are all different.
 - Presets (Slovak, Czech) are just filled-in rules. The client shows "custom" when the values match no preset.
-- `startGame` copies the rules into the game. Every player's view includes them, so the hints ("play 7 or draw 3 cards") follow the rules.
+- `startGame` copies the rules into the game. Every player's view includes them, so the client knows which card asks for a suit.
 
 ## Hosting
 

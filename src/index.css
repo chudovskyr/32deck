@@ -3,6 +3,7 @@
     --color-bg: #1d2333;
     --color-muted: color-mix(in srgb, var(--color-fg) 65%, var(--color-bg));
     --color-line: color-mix(in srgb, var(--color-fg) 40%, transparent); /* thin lines on cards */
+    --color-bg-dark: color-mix(in srgb, var(--color-bg) 80%, black); /* tables in islands */
     --color-accent: #ffa64d;
     --color-info: #8fd5ff;
     --color-danger: #d4584a;
@@ -28,6 +29,8 @@
     --text-md: 1rem;
     --text-lg: 1.5rem;
     --text-xl: 2.5rem;
+    --text-2xl: 3.5rem;
+    --weight-medium: 500;
     --weight-semibold: 600;
     --weight-bold: 700;
 
@@ -38,6 +41,10 @@
     /* controls: buttons, inputs, the effect slot */
     --control-height: 2rem;
     --border-width: 1.5px;
+    --border-width-thin: 1px; /* small tags and buttons */
+
+    --menu-column-width: 22.5rem;
+    --menu-gap: var(--space-6); /* between islands */
 
     /* cards */
     --card-width: clamp(64px, 14dvh, 150px);
@@ -104,6 +111,13 @@ textarea,
 select {
     font: inherit;
     color: inherit;
+}
+
+button {
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
 }
 
 p,

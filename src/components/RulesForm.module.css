@@ -1,7 +1,17 @@
 .rules {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-dark);
+}
+
+.divider {
+    border: none;
+    border-top: var(--border-width) solid var(--color-line);
+    width: 95%;
+    margin-inline: auto;
 }
 
 .rule {
@@ -17,7 +27,8 @@
     padding: 0 var(--space-2);
     border: var(--border-width) solid var(--color-muted);
     border-radius: var(--radius-md);
-    background-color: var(--color-bg);
+    background-color: transparent;
+    cursor: pointer;
 }
 
 .select:focus-visible {
@@ -25,8 +36,29 @@
     border-color: var(--color-fg);
 }
 
+@media (hover: hover) {
+    .select:hover:not(:disabled) {
+        border-color: var(--color-fg);
+        box-shadow: 0 0 0 0.5px var(--color-fg);
+    }
+}
+
 .select:disabled {
     opacity: 1;
     border-color: transparent;
     color: var(--color-muted);
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .select[data-changed='true'] {
+        animation: changed calc(3 * var(--duration-pop)) ease-out;
+    }
+}
+
+@keyframes changed {
+    from {
+        border-color: var(--color-info);
+        scale: 1.05;
+    }
 }

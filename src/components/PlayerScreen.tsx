@@ -2,12 +2,14 @@ import type { CSSProperties } from 'react';
 import { type Move, type PlayerView } from '../../shared/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { DrawPile } from './DrawPile';
+import { EffectBadge } from './EffectBadge';
 import { Hand } from './Hand';
 import { Opponent } from './Opponent';
 import { useCardSelection } from '../hooks/useCardSelection';
 import { PlayPile } from './PlayPile';
 import { Button } from './Button';
 import { ButtonBar } from './ButtonBar';
+import { WavingText } from './WavingText';
 import styles from './PlayerScreen.module.css';
 
 type Phase = 'playing' | 'roundOver' | 'gameOver';
@@ -26,26 +28,6 @@ const SEAT_ANGLES: Record<number, number[]> = {
     4: [180, 240, 300, 360],
 };
 
-function getPendingHint({ rules, pending, canDraw, canSkip }: PlayerView): string | null {
-    if (pending?.type === 'skips' && canSkip) {
-        return `play ${rules.skipRank} or skip`;
-    }
-    if (pending?.type === 'draws' && canDraw) {
-        return `play ${rules.drawRank} or draw ${pending.count} cards`;
-    }
-    return null;
-}
-
-function getEffectText({ pending, playPileTop, currentSuit }: PlayerView): string | null {
-    if (pending) {
-        return `${pending.type} +${pending.count}`;
-    }
-    if (playPileTop.at(-1)?.suit !== currentSuit) {
-        return `suit: ${currentSuit}`;
-    }
-    return null;
-}
-
 // negative delay = the animation starts as if it ran for elapsedMs already
 function getFillStyle({ endsInMs, totalMs }: TurnTimer): CSSProperties {
     const elapsedMs = totalMs - endsInMs;
@@ -55,22 +37,21 @@ function getFillStyle({ endsInMs, totalMs }: TurnTimer): CSSProperties {
 type ActionTextProps = { playerView: PlayerView; turnTimer: TurnTimer | null };
 
 function ActionText({ playerView, turnTimer }: ActionTextProps) {
-    const { loser, currentPlayerId, myId, roundNumber } = playerView;
+    const { loser, currentPlayerId, myId } = playerView;
 
     if (loser) {
         return (
-            <p key="loser" className={styles.actionText}>
-                <span className={styles.actionName}>{loser.id === myId ? 'You' : loser.name}</span>
-                {loser.isGameLoser ? ' lost the game' : ` lost round ${roundNumber}`}
+            <p key="loser" className={styles.actionText} data-loser>
+                <span className={styles.actionName}>{loser.id === myId ? 'you' : loser.name}</span>
+                {` lost the ${loser.isGameLoser ? 'game' : 'round'}`}
             </p>
         );
     }
 
     if (currentPlayerId === myId) {
-        const hint = getPendingHint(playerView);
         return (
             <p key="turn" className={styles.actionText} data-my-turn>
-                {hint ? `your turn, ${hint}` : 'your turn'}
+                <WavingText text="your turn" />
                 {turnTimer && (
                     <span
                         key={turnTimer.endsInMs}
@@ -125,19 +106,19 @@ export function PlayerScreen({
     } = playerView;
 
     const phase = getPhase(playerView);
+    const isMyTurn = phase === 'playing' && currentPlayerId === myId;
 
     const selection = useCardSelection({
         hand: myHand,
         playableCardIds,
         suitChangerRank: rules.suitChangerRank,
+        isMyTurn,
         onPlay: (playedCardIds, suit) => {
             onMove({ playerId: myId, type: 'play', playedCardIds, chosenSuit: suit });
         },
     });
 
-    const isMyTurn = phase === 'playing' && currentPlayerId === myId;
-    const effectText = getEffectText(playerView);
-    const canDrawNow = canDraw && !selection.isPickingSuit && !isPending;
+    const canDrawNow = canDraw && !isPending;
 
     function drawCard() {
         selection.clearSelection();
@@ -188,23 +169,15 @@ export function PlayerScreen({
 
                 <div className={styles.playArea}>
                     <div className={styles.piles}>
-                        <PlayPile cards={playPileTop} />
+                        <PlayPile
+                            cards={playPileTop}
+                            badge={<EffectBadge playerView={playerView} />}
+                        />
                         <DrawPile
                             count={drawPileLength}
                             label={canDrawNow ? 'draw' : undefined}
                             onClick={canDrawNow ? drawCard : undefined}
                         />
-                    </div>
-                    <div className={styles.effectSlot}>
-                        {effectText && (
-                            <span
-                                key={effectText}
-                                className={styles.effect}
-                                data-my-turn={isMyTurn}
-                            >
-                                {effectText}
-                            </span>
-                        )}
                     </div>
                 </div>
             </div>
@@ -213,6 +186,7 @@ export function PlayerScreen({
                 <ActionText playerView={playerView} turnTimer={turnTimer} />
                 <ButtonBar
                     selection={selection}
+                    isMyTurn={isMyTurn}
                     isPending={isPending}
                     onSkip={canSkip ? skipTurn : undefined}
                     onNextRound={phase === 'roundOver' ? onNextRound : undefined}

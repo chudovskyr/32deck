@@ -11,6 +11,14 @@
     grid-area: 1 / 1;
 }
 
+.count {
+    grid-area: 2 / 1;
+    padding-top: var(--space-1);
+    color: var(--color-muted);
+    font-size: var(--text-md);
+    text-align: center;
+}
+
 .cardBelow {
     --card-border-color: var(--color-muted);
 }
@@ -21,15 +29,9 @@
     justify-content: center;
     width: var(--card-width);
     aspect-ratio: var(--card-ratio);
-    padding: 0;
     border: var(--card-border-width) dotted var(--color-muted);
     border-radius: var(--card-radius);
-    background: none;
     transition: border-color var(--duration-base);
-}
-
-button.emptySlot {
-    cursor: pointer;
 }
 
 @media (hover: hover) {
@@ -76,7 +78,7 @@ button.emptySlot {
     }
 
     .movedCard[data-animation='reshuffle'] {
-        animation: reshuffle var(--reshuffle-duration) ease-out backwards;
+        animation: reshuffle var(--reshuffle-duration) var(--ease-spring) backwards;
         animation-delay: calc(var(--arrival-order) * 40ms);
     }
 }

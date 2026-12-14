@@ -1,7 +1,19 @@
 .name {
     position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     width: fit-content;
     margin-inline: auto;
+    margin-bottom: var(--space-1);
+}
+
+.name .tag {
+    padding: var(--space-1) var(--space-2);
+    border-width: 2px;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
 }
 
 .turn {
@@ -34,18 +46,9 @@
     }
 }
 
-.letter {
-    display: inline-block;
-    white-space: pre; /* keeps the space letter from shrinking to nothing */
-}
-
 @media (prefers-reduced-motion: no-preference) {
     .turn {
         animation: pop-in var(--duration-pop) var(--ease-spring);
-    }
-
-    .letter {
-        animation: wave 1.2s ease-in-out infinite;
     }
 }
 
@@ -53,15 +56,6 @@
     from {
         scale: 0.4;
         opacity: 0;
-    }
-}
-
-@keyframes wave {
-    15% {
-        translate: 0 -0.2em;
-    }
-    30% {
-        translate: 0;
     }
 }
 
@@ -78,6 +72,10 @@
     --normal-step: calc(var(--card-width) * (1 - var(--opponent-overlap)));
     --squeezed-step: calc((100% - var(--card-width)) / max(var(--card-count) - 1, 1));
     --step: min(var(--normal-step), var(--squeezed-step));
+}
+
+.cards:empty {
+    display: none;
 }
 
 .cardSlot {
@@ -114,5 +112,6 @@
 }
 
 .count {
+    color: var(--color-muted);
     text-align: center;
 }
