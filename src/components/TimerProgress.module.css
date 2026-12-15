@@ -1,0 +1,9 @@
+.progress {
+    animation: grow linear forwards;
+}
+
+@keyframes grow {
+    from {
+        translate: -100%;
+    }
+}

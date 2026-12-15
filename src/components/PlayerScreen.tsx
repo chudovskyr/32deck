@@ -9,6 +9,7 @@ import { useCardSelection } from '../hooks/useCardSelection';
 import { PlayPile } from './PlayPile';
 import { Button } from './Button';
 import { ButtonBar } from './ButtonBar';
+import { TimerProgress } from './TimerProgress';
 import { WavingText } from './WavingText';
 import styles from './PlayerScreen.module.css';
 
@@ -28,12 +29,6 @@ const SEAT_ANGLES: Record<number, number[]> = {
     4: [180, 240, 300, 360],
 };
 
-// negative delay = the animation starts as if it ran for elapsedMs already
-function getFillStyle({ endsInMs, totalMs }: TurnTimer): CSSProperties {
-    const elapsedMs = totalMs - endsInMs;
-    return { animationDuration: `${totalMs}ms`, animationDelay: `${-elapsedMs}ms` };
-}
-
 type ActionTextProps = { playerView: PlayerView; turnTimer: TurnTimer | null };
 
 function ActionText({ playerView, turnTimer }: ActionTextProps) {
@@ -52,13 +47,7 @@ function ActionText({ playerView, turnTimer }: ActionTextProps) {
         return (
             <p key="turn" className={styles.actionText} data-my-turn>
                 <WavingText text="your turn" />
-                {turnTimer && (
-                    <span
-                        key={turnTimer.endsInMs}
-                        className={styles.fill}
-                        style={getFillStyle(turnTimer)}
-                    />
-                )}
+                {turnTimer && <TimerProgress turnTimer={turnTimer} className={styles.timer} />}
             </p>
         );
     }
