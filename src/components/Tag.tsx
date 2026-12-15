@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import styles from './Tag.module.css';
 
 type Props = {
-    variant?: 'me' | 'bot' | 'offline' | 'temporary';
+    variant?: 'me' | 'bot' | 'offline' | 'temporary' | 'turn';
     className?: string;
     children: ReactNode;
 };

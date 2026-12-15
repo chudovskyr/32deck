@@ -13,7 +13,8 @@
     background-color: var(--color-info);
 }
 
-.tag[data-variant='temporary'] {
+.tag[data-variant='temporary'],
+.tag[data-variant='turn'] {
     border-color: var(--color-info);
     background-color: transparent;
     color: var(--color-info);
@@ -32,6 +33,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .tag[data-variant='temporary'],
+    .tag[data-variant='turn'],
     .tag[data-variant='offline'] {
         animation: pop-in var(--duration-pop) var(--ease-spring);
     }
