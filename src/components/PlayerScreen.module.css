@@ -102,6 +102,16 @@
         --control-height: 1.75rem; /* smaller leave button */
     }
 
+    .leave {
+        position: relative;
+    }
+
+    .leave::after {
+        content: '';
+        position: absolute;
+        inset: -0.5rem; /* 28 px button, 44 px tap area */
+    }
+
     .table {
         flex-direction: column;
         gap: var(--space-6);

@@ -127,7 +127,12 @@ export function PlayerScreen({
                     <span>round {roundNumber}</span>
                 </p>
                 {onLeave && (
-                    <Button variant="danger" onClick={onLeave} disabled={isPending}>
+                    <Button
+                        variant="danger"
+                        className={styles.leave}
+                        onClick={onLeave}
+                        disabled={isPending}
+                    >
                         leave
                     </Button>
                 )}
