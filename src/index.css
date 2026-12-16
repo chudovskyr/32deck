@@ -42,6 +42,7 @@
     --control-height: 2rem;
     --border-width: 1.5px;
     --border-width-thin: 1px; /* small tags and buttons */
+    --large-tag-height: 1.625rem;
 
     --menu-column-width: 22.5rem;
     --menu-gap: var(--space-6); /* between islands */

@@ -31,6 +31,16 @@
     color: var(--color-danger);
 }
 
+.tag[data-size='large'] {
+    display: inline-flex;
+    align-items: center;
+    height: var(--large-tag-height);
+    padding-inline: var(--space-2);
+    border-width: 2px;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .tag[data-variant='temporary'],
     .tag[data-variant='turn'],

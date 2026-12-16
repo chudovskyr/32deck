@@ -156,18 +156,13 @@ export function PlayerScreen({
                     ))}
                 </ul>
 
-                <div className={styles.playArea}>
-                    <div className={styles.piles}>
-                        <PlayPile
-                            cards={playPileTop}
-                            badge={<EffectBadge playerView={playerView} />}
-                        />
-                        <DrawPile
-                            count={drawPileLength}
-                            label={canDrawNow ? 'draw' : undefined}
-                            onClick={canDrawNow ? drawCard : undefined}
-                        />
-                    </div>
+                <div className={styles.piles}>
+                    <PlayPile cards={playPileTop} badge={<EffectBadge playerView={playerView} />} />
+                    <DrawPile
+                        count={drawPileLength}
+                        label={canDrawNow ? 'draw' : undefined}
+                        onClick={canDrawNow ? drawCard : undefined}
+                    />
                 </div>
             </div>
 
