@@ -77,7 +77,7 @@
 
 /* desktop: opponents around table, piles in the middle */
 /* same breakpoints as Opponent.module.css */
-@media (width > 60rem) and (height > 47rem) {
+@media (width > 59rem) and (height > 46rem) {
     .table {
         position: relative;
         margin: var(--space-20) var(--space-16) var(--space-6);
@@ -97,7 +97,7 @@
 }
 
 /* phones: opponents in one row above */
-@media (width <= 60rem) or (height <= 47rem) {
+@media (width <= 59rem) or (height <= 46rem) {
     .header {
         --control-height: 1.75rem; /* smaller leave button */
     }
@@ -106,6 +106,7 @@
         flex-direction: column;
         gap: var(--space-6);
         margin: var(--space-6) var(--space-4) var(--space-2);
+        padding-bottom: var(--space-8);
     }
 
     .seats {
@@ -118,8 +119,7 @@
 
     .piles {
         --card-width: clamp(64px, 16dvh, 150px);
-        margin-top: auto;
-        margin-bottom: var(--space-8);
+        margin-block: auto; /* in the middle of the space below the opponents */
     }
 }
 
