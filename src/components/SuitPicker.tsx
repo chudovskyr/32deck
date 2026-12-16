@@ -15,11 +15,12 @@ export function SuitPicker({ onPick, onCancel, disabled }: Props) {
                     style={{ '--suit-color': `var(--color-${suit})` } as CSSProperties}
                     onClick={() => onPick(suit)}
                     disabled={disabled}
+                    aria-label={`pick ${suit}`}
                 >
                     <svg viewBox="0 0 100 100" className={styles.icon} aria-hidden="true">
                         <use href={`#${suit}`} />
                     </svg>
-                    pick {suit}
+                    <span className={styles.label}>pick {suit}</span>
                 </Button>
             ))}
             <Button

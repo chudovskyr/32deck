@@ -15,6 +15,21 @@
     overflow: visible;
 }
 
+/* same breakpoint as PlayerScreen.module.css */
+@media (width <= 59rem) or (height <= 46rem) {
+    .suit {
+        padding-inline: var(--space-3);
+    }
+
+    .label {
+        display: none;
+    }
+
+    .icon {
+        width: 1.5rem;
+    }
+}
+
 @media (hover: hover) {
     .suit:hover:not(:disabled) {
         background-color: var(--suit-color);
