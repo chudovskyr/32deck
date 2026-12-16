@@ -67,7 +67,8 @@
 }
 
 /* desktop: name and tags on one line, the fan below */
-@media (width > 40rem) {
+/* same breakpoints as PlayerScreen.module.css */
+@media (width > 59rem) and (height > 46rem) {
     .header {
         position: relative; /* the badge hangs off its right edge */
         display: flex;
@@ -96,7 +97,7 @@
 }
 
 /* phones: name, fan with a count pill, tags, all stacked in a narrow column */
-@media (width <= 40rem) {
+@media (width <= 59rem) or (height <= 46rem) {
     .opponent {
         display: grid;
         grid-template-areas: 'name' 'cards' 'tags';

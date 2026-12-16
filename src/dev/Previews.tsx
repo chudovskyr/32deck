@@ -261,8 +261,8 @@ const STATES: Record<string, ReactNode> = {
         ),
         opponents: [
             { id: 'a', name: 'Very Long Player Name', cardCount: 5 },
-            { id: 'b', name: 'Player B', cardCount: 1 },
             { id: 'c', name: 'Another Very Long Name', cardCount: 9 },
+            { id: 'b', name: 'Player B', cardCount: 1 },
             { id: 'd', name: 'Player D', cardCount: 3 },
         ],
         currentPlayerId: 'c',
@@ -295,6 +295,19 @@ const STATES: Record<string, ReactNode> = {
         drawPileLength: 0,
         playPileTop: makeCards(TOP_CARD_ID),
         canSkip: true,
+    }),
+
+    // 3 players, the left seat holds 29 cards, the right one and I hold 1 each
+    'left-full-hand': game({
+        ...NOTHING_TO_PLAY,
+        myHand: makeCards(LAST_CARD_ID),
+        opponents: [
+            { id: 'a', name: 'Player A', cardCount: 29 },
+            { id: 'b', name: 'Player B', cardCount: 1 },
+        ],
+        drawPileLength: 0,
+        playPileTop: makeCards(TOP_CARD_ID),
+        currentPlayerId: 'a',
     }),
 
     // the opponent holds 30 cards, I can only skip

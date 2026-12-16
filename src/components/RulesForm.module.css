@@ -7,6 +7,13 @@
     background-color: var(--color-bg-dark);
 }
 
+/* phones, same breakpoint as StartScreen.module.css */
+@media (width <= 50rem) {
+    .rules {
+        gap: var(--space-2);
+    }
+}
+
 .divider {
     border: none;
     border-top: var(--border-width) solid var(--color-line);

@@ -75,7 +75,8 @@
 }
 
 /* desktop: opponents around table, piles in the middle */
-@media (width > 40rem) {
+/* same breakpoints as Opponent.module.css */
+@media (width > 60rem) and (height > 47rem) {
     .table {
         position: relative;
         margin: var(--space-20) var(--space-16) var(--space-6);
@@ -95,7 +96,7 @@
 }
 
 /* phones: opponents in one row above */
-@media (width <= 40rem) {
+@media (width <= 60rem) or (height <= 47rem) {
     .header {
         --control-height: 1.75rem; /* smaller leave button */
     }
