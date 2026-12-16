@@ -1,5 +1,6 @@
 .screen {
     height: 100dvh;
+    min-height: 41rem;
     overflow: clip; /* if animations stick out */
     display: grid;
     grid-template-rows:
