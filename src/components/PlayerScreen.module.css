@@ -116,8 +116,8 @@
 
     .piles {
         --card-width: clamp(64px, 16dvh, 150px);
-        margin-top: auto; /* piles low, closer to the hand */
-        margin-bottom: var(--space-4);
+        margin-top: auto;
+        margin-bottom: var(--space-8);
     }
 }
 

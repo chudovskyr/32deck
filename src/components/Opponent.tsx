@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import type { PlayerView } from '../../shared/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { Card } from './Card';
+import { CardCount } from './CardCount';
 import { Tag } from './Tag';
 import { TimerProgress } from './TimerProgress';
 import { WavingText } from './WavingText';
@@ -67,14 +68,11 @@ export function Opponent({ opponent, isOnTurn, isOffline, isBot, turnTimer }: Pr
                         }
                     >
                         <Card />
-                        {i === cardCount - 1 && <span className={styles.number}>{cardCount}</span>}
+                        {i === cardCount - 1 && <CardCount count={cardCount} />}
                     </span>
                 ))}
             </div>
-            <p className={styles.count}>
-                {cardCount === 0 && 'no cards'}
-                {cardCount > 5 && `(${cardCount} cards)`}
-            </p>
+            {cardCount === 0 && <p className={styles.count}>no cards</p>}
         </div>
     );
 }
