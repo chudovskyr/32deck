@@ -14,13 +14,29 @@
 
 /* each card is placed by its index, so when one is added or removed the others slide */
 .cardSlot {
-    --middle-card-index: calc((var(--card-count) - 1) / 2);
-    --steps-from-middle: calc(var(--card-index) - var(--middle-card-index));
+    --hand-width: calc(var(--card-width) + (var(--card-count) - 1) * var(--step));
+    --hand-start: calc((100% - var(--hand-width)) / 2); /* centred */
 
     position: absolute;
     top: var(--hand-lift-room);
-    translate: -50% 0;
-    left: calc(50% + var(--steps-from-middle) * var(--step));
+    left: calc(var(--hand-start) + var(--card-index) * var(--step));
+}
+
+/* phones: a big hand scrolls sideways instead of squeezing,
+   same breakpoint as PlayerScreen.module.css */
+@media (width <= 59rem) or (height <= 46rem) {
+    .hand {
+        --min-mobile-step: calc(var(--card-width) * 0.4); /* 40% of each card stays visible */
+        --step: max(var(--min-mobile-step), min(var(--normal-step), var(--squeezed-step)));
+
+        overflow: auto hidden;
+        scrollbar-width: none;
+    }
+
+    /* centred, or from the left edge if the hand is too wide */
+    .cardSlot {
+        --hand-start: max((100% - var(--hand-width)) / 2, var(--space-2));
+    }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -33,7 +49,7 @@
 
 @keyframes slide-in {
     from {
-        translate: -50% -50%;
+        translate: 0 -50%;
         opacity: 0;
         transform: rotateY(90deg);
     }
