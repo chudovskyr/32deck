@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { type Move, type PlayerView } from '../../shared/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { DrawPile } from './DrawPile';
@@ -96,6 +96,11 @@ export function PlayerScreen({
 
     const phase = getPhase(playerView);
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;
+
+    // for phones if the room screen was scrolled down
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
 
     const selection = useCardSelection({
         hand: myHand,

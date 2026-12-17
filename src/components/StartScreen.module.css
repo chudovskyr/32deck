@@ -1,5 +1,6 @@
 .input {
     min-height: var(--control-height);
+    font-size: var(--text-md); /* under 16 px iPhones zoom in on focus */
     padding: 0 var(--space-3);
     border: var(--border-width) solid var(--color-muted);
     border-radius: var(--radius-md);
