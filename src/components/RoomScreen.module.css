@@ -28,9 +28,16 @@
     }
 }
 
-@media (max-width: 50rem) {
+/* phones: one column, tighter, same breakpoint as StartScreen.module.css */
+@media (width <= 50rem) {
     .columns {
+        --menu-gap: var(--space-3);
         grid-template-columns: min(100%, var(--menu-column-width));
+        width: min(100vw - 2 * var(--space-4), var(--menu-column-width));
+    }
+
+    .player {
+        min-height: 2rem;
     }
 }
 

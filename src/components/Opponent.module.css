@@ -1,62 +1,14 @@
-.name {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    width: fit-content;
-    margin-inline: auto;
-    margin-bottom: var(--space-1);
-}
-
-.name .tag {
-    padding: var(--space-1) var(--space-2);
-    border-width: 2px;
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
-    line-height: 1;
-}
-
 .turn {
-    position: absolute;
-    top: 50%;
-    left: calc(100% + var(--space-2));
-    translate: 0 -50%;
-    padding: var(--space-1) var(--space-2);
-    border: 2px solid var(--color-info);
-    border-radius: var(--radius-sm);
-    color: var(--color-info);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
-    line-height: 1;
+    position: relative; /* holds the timer */
     white-space: nowrap;
-    overflow: hidden; /* keeps the fill inside the badge */
+    overflow: hidden; /* keeps the timer inside the badge */
 }
 
-.fill {
+.timer {
     position: absolute;
     inset: 0;
     z-index: -1; /* behind the letters */
     background-color: color-mix(in srgb, var(--color-info) 30%, transparent);
-    animation: fill linear forwards;
-}
-
-@keyframes fill {
-    from {
-        translate: -100%;
-    }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .turn {
-        animation: pop-in var(--duration-pop) var(--ease-spring);
-    }
-}
-
-@keyframes pop-in {
-    from {
-        scale: 0.4;
-        opacity: 0;
-    }
 }
 
 .cards {
@@ -64,9 +16,7 @@
     --card-border-width: 1px;
     --card-radius: var(--opponent-card-radius);
     position: relative;
-    width: calc(var(--card-width) * 4);
     height: calc(var(--card-width) / (var(--card-ratio)));
-    margin-inline: auto;
 
     /* same as in Hand.module.css */
     --normal-step: calc(var(--card-width) * (1 - var(--opponent-overlap)));
@@ -114,4 +64,82 @@
 .count {
     color: var(--color-muted);
     text-align: center;
+}
+
+/* desktop: name and tags on one line, the fan below */
+/* same breakpoints as PlayerScreen.module.css */
+@media (width > 59rem) and (height > 46rem) {
+    .header {
+        position: relative; /* the badge hangs off its right edge */
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        width: fit-content;
+        margin-inline: auto;
+        margin-bottom: var(--space-1);
+    }
+
+    .tags {
+        display: contents; /* the tags sit in the header row */
+    }
+
+    .turn {
+        position: absolute;
+        top: 50%;
+        left: calc(100% + var(--space-2));
+        translate: 0 -50%;
+    }
+
+    .cards {
+        width: calc(var(--card-width) * 4);
+        margin-inline: auto;
+    }
+}
+
+/* phones: name, fan with a count pill, tags, all stacked in a narrow column */
+@media (width <= 59rem) or (height <= 46rem) {
+    .opponent {
+        display: grid;
+        grid-template-areas: 'name' 'cards' 'tags';
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        row-gap: var(--space-2);
+    }
+
+    .header {
+        display: contents;
+    }
+
+    .name {
+        grid-area: name;
+        max-width: 100%;
+        font-size: var(--text-sm);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .cards {
+        --card-width: clamp(1.5rem, 5vw, 3rem);
+        --opponent-overlap: 0.75;
+        --card-count-font-size: var(--text-xs);
+        grid-area: cards;
+        width: 100%;
+    }
+
+    .count {
+        grid-area: cards;
+        font-size: var(--text-sm);
+    }
+
+    /* room for 2 tags, so "on turn" never moves anything */
+    .tags {
+        grid-area: tags;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-1);
+        min-height: calc(2 * var(--large-tag-height) + var(--space-1));
+        margin-top: var(--space-1);
+    }
 }

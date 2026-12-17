@@ -2,7 +2,9 @@ import { useState, type CSSProperties } from 'react';
 import type { PlayerView } from '../../shared/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { Card } from './Card';
+import { CardCount } from './CardCount';
 import { Tag } from './Tag';
+import { TimerProgress } from './TimerProgress';
 import { WavingText } from './WavingText';
 import styles from './Opponent.module.css';
 
@@ -13,12 +15,6 @@ type Props = {
     isBot: boolean;
     turnTimer: TurnTimer | null;
 };
-
-// negative delay = the animation starts as if it ran for elapsedMs already
-function getFillStyle({ endsInMs, totalMs }: TurnTimer): CSSProperties {
-    const elapsedMs = totalMs - endsInMs;
-    return { animationDuration: `${totalMs}ms`, animationDelay: `${-elapsedMs}ms` };
-}
 
 export function Opponent({ opponent, isOnTurn, isOffline, isBot, turnTimer }: Props) {
     const { name, cardCount } = opponent;
@@ -31,33 +27,30 @@ export function Opponent({ opponent, isOnTurn, isOffline, isBot, turnTimer }: Pr
     }
 
     return (
-        <>
-            <h3 className={styles.name}>
-                {name}
-                {isOffline && (
-                    <Tag variant="offline" className={styles.tag}>
-                        offline
-                    </Tag>
-                )}
-                {isBot && (
-                    <Tag variant="bot" className={styles.tag}>
-                        bot
-                    </Tag>
-                )}
-                {isOnTurn && (
-                    <span className={styles.turn}>
-                        {turnTimer && (
-                            // a new key on every update restarts the fill in sync with the server
-                            <span
-                                key={turnTimer.endsInMs}
-                                className={styles.fill}
-                                style={getFillStyle(turnTimer)}
-                            />
-                        )}
-                        <WavingText text="on turn" loop />
-                    </span>
-                )}
-            </h3>
+        <div className={styles.opponent}>
+            <div className={styles.header}>
+                <h3 className={styles.name}>{name}</h3>
+                <div className={styles.tags}>
+                    {isOffline && (
+                        <Tag variant="offline" size="large">
+                            offline
+                        </Tag>
+                    )}
+                    {isBot && (
+                        <Tag variant="bot" size="large">
+                            bot
+                        </Tag>
+                    )}
+                    {isOnTurn && (
+                        <Tag variant="turn" size="large" className={styles.turn}>
+                            {turnTimer && (
+                                <TimerProgress turnTimer={turnTimer} className={styles.timer} />
+                            )}
+                            <WavingText text="on turn" loop />
+                        </Tag>
+                    )}
+                </div>
+            </div>
             <div
                 className={styles.cards}
                 data-on-turn={isOnTurn}
@@ -75,13 +68,11 @@ export function Opponent({ opponent, isOnTurn, isOffline, isBot, turnTimer }: Pr
                         }
                     >
                         <Card />
+                        {i === cardCount - 1 && <CardCount count={cardCount} />}
                     </span>
                 ))}
             </div>
-            <p className={styles.count}>
-                {cardCount === 0 && 'no cards left'}
-                {cardCount > 5 && `(${cardCount} cards)`}
-            </p>
-        </>
+            {cardCount === 0 && <p className={styles.count}>no cards</p>}
+        </div>
     );
 }

@@ -1,5 +1,5 @@
 .screen {
-    min-height: 100dvh;
+    min-height: 100svh;
     display: grid;
     grid-template-rows: auto 1fr;
 }
@@ -16,4 +16,11 @@
     place-self: center;
     max-width: 100%;
     padding: var(--space-4);
+}
+
+/* phones, same breakpoint as StartScreen.module.css */
+@media (width <= 50rem) {
+    .content {
+        padding-bottom: var(--space-16);
+    }
 }

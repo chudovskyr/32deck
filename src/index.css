@@ -1,4 +1,5 @@
 :root {
+    color-scheme: dark;
     --color-fg: #c9cdd8;
     --color-bg: #1d2333;
     --color-muted: color-mix(in srgb, var(--color-fg) 65%, var(--color-bg));
@@ -42,12 +43,13 @@
     --control-height: 2rem;
     --border-width: 1.5px;
     --border-width-thin: 1px; /* small tags and buttons */
+    --large-tag-height: 1.625rem;
 
     --menu-column-width: 22.5rem;
     --menu-gap: var(--space-6); /* between islands */
 
     /* cards */
-    --card-width: clamp(64px, 14dvh, 150px);
+    --card-width: clamp(64px, 14svh, 150px);
     --card-ratio: 5 / 7;
     --card-radius: 0.75rem;
     --card-border-width: 3px;
@@ -89,6 +91,11 @@ ul {
     html {
         interpolate-size: allow-keywords;
     }
+}
+
+html {
+    touch-action: manipulation; /* no double-tap zoom */
+    overscroll-behavior: none; /* no pull-to-refresh in the middle of a game */
 }
 
 body {
@@ -153,7 +160,7 @@ body {
 }
 
 /* grain over the whole page: an SVG noise filter as a small repeating image, fixed layer, ignores clicks */
-body::after {
+/* body::after {
     content: '';
     position: fixed;
     inset: 0;
@@ -162,4 +169,4 @@ body::after {
     opacity: 1;
     mix-blend-mode: soft-light;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+} */

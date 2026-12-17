@@ -101,6 +101,9 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
                             aria-label="your name"
                             value={name}
                             maxLength={MAX_NAME_LENGTH}
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            spellCheck={false}
                             onChange={(e) => setName(e.target.value)}
                         />
                     </Island>
@@ -113,6 +116,9 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
                                     className={styles.input}
                                     value={roomCode}
                                     maxLength={ROOM_CODE_LENGTH}
+                                    autoCapitalize="off"
+                                    autoCorrect="off"
+                                    spellCheck={false}
                                     onChange={(e) => setRoomCode(e.target.value)}
                                 />
                             </label>

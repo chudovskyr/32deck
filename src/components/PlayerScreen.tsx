@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { type Move, type PlayerView } from '../../shared/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { DrawPile } from './DrawPile';
@@ -9,6 +9,7 @@ import { useCardSelection } from '../hooks/useCardSelection';
 import { PlayPile } from './PlayPile';
 import { Button } from './Button';
 import { ButtonBar } from './ButtonBar';
+import { TimerProgress } from './TimerProgress';
 import { WavingText } from './WavingText';
 import styles from './PlayerScreen.module.css';
 
@@ -28,12 +29,6 @@ const SEAT_ANGLES: Record<number, number[]> = {
     4: [180, 240, 300, 360],
 };
 
-// negative delay = the animation starts as if it ran for elapsedMs already
-function getFillStyle({ endsInMs, totalMs }: TurnTimer): CSSProperties {
-    const elapsedMs = totalMs - endsInMs;
-    return { animationDuration: `${totalMs}ms`, animationDelay: `${-elapsedMs}ms` };
-}
-
 type ActionTextProps = { playerView: PlayerView; turnTimer: TurnTimer | null };
 
 function ActionText({ playerView, turnTimer }: ActionTextProps) {
@@ -52,13 +47,7 @@ function ActionText({ playerView, turnTimer }: ActionTextProps) {
         return (
             <p key="turn" className={styles.actionText} data-my-turn>
                 <WavingText text="your turn" />
-                {turnTimer && (
-                    <span
-                        key={turnTimer.endsInMs}
-                        className={styles.fill}
-                        style={getFillStyle(turnTimer)}
-                    />
-                )}
+                {turnTimer && <TimerProgress turnTimer={turnTimer} className={styles.timer} />}
             </p>
         );
     }
@@ -108,6 +97,11 @@ export function PlayerScreen({
     const phase = getPhase(playerView);
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;
 
+    // for phones if the room screen was scrolled down
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
+
     const selection = useCardSelection({
         hand: myHand,
         playableCardIds,
@@ -138,7 +132,12 @@ export function PlayerScreen({
                     <span>round {roundNumber}</span>
                 </p>
                 {onLeave && (
-                    <Button variant="danger" onClick={onLeave} disabled={isPending}>
+                    <Button
+                        variant="danger"
+                        className={styles.leave}
+                        onClick={onLeave}
+                        disabled={isPending}
+                    >
                         leave
                     </Button>
                 )}
@@ -167,18 +166,13 @@ export function PlayerScreen({
                     ))}
                 </ul>
 
-                <div className={styles.playArea}>
-                    <div className={styles.piles}>
-                        <PlayPile
-                            cards={playPileTop}
-                            badge={<EffectBadge playerView={playerView} />}
-                        />
-                        <DrawPile
-                            count={drawPileLength}
-                            label={canDrawNow ? 'draw' : undefined}
-                            onClick={canDrawNow ? drawCard : undefined}
-                        />
-                    </div>
+                <div className={styles.piles}>
+                    <PlayPile cards={playPileTop} badge={<EffectBadge playerView={playerView} />} />
+                    <DrawPile
+                        count={drawPileLength}
+                        label={canDrawNow ? 'draw' : undefined}
+                        onClick={canDrawNow ? drawCard : undefined}
+                    />
                 </div>
             </div>
 

@@ -8,7 +8,7 @@ type Effect = { text: string; suit?: Suit };
 function getEffect({ pending, playPileTop, currentSuit }: PlayerView): Effect | null {
     if (pending) {
         const text =
-            pending.type === 'draws' ? `+${pending.count} draws` : `skip ×${pending.count}`;
+            pending.type === 'draws' ? `+${pending.count} draws` : `skip x${pending.count}`;
         return { text };
     }
     if (playPileTop.at(-1)?.suit !== currentSuit) {

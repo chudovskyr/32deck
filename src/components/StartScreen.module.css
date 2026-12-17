@@ -1,5 +1,6 @@
 .input {
     min-height: var(--control-height);
+    font-size: var(--text-md); /* under 16 px iPhones zoom in on focus */
     padding: 0 var(--space-3);
     border: var(--border-width) solid var(--color-muted);
     border-radius: var(--radius-md);
@@ -9,6 +10,13 @@
 .input:focus-visible {
     outline: none;
     border-color: var(--color-fg);
+}
+
+@media (hover: hover) {
+    .input:hover {
+        border-color: var(--color-fg);
+        box-shadow: 0 0 0 0.5px var(--color-fg);
+    }
 }
 
 .field {
@@ -40,7 +48,7 @@
 }
 
 .screen {
-    min-height: 100dvh;
+    min-height: 100svh;
     display: grid;
     grid-template-columns: auto auto;
     justify-content: center;
@@ -123,13 +131,26 @@
     gap: var(--menu-gap);
 }
 
-@media (max-width: 40rem) {
+@media (width <= 50rem) {
     .screen {
         grid-template-columns: 1fr;
         justify-items: center;
+        align-content: center;
+        padding-inline: var(--space-4);
     }
 
     .card {
         --card-width: 7rem;
+        order: 1;
+    }
+
+    .content {
+        --logo-size: var(--text-xl);
+        --menu-gap: var(--space-3);
+        width: min(100vw - 2 * var(--space-4), var(--menu-column-width));
+    }
+
+    .or {
+        line-height: 1;
     }
 }

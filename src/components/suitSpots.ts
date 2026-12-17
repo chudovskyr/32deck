@@ -34,7 +34,7 @@ const FACE_CARD_SUITS = {
 };
 
 // aces: the left corner suit, the right one is its mirror
-const ACE_SUIT = { x: 21, y: 35, size: 30, tilt: -35 };
+const ACE_SUIT = { x: 24, y: 35, size: 30, tilt: -35 };
 
 // number cards: the y of each suit in an outer column and in the middle one,
 const COLUMNS = {

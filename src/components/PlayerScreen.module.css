@@ -1,9 +1,10 @@
 .screen {
-    height: 100dvh;
+    height: 100svh;
+    min-height: 41rem;
     overflow: clip; /* if animations stick out */
     display: grid;
     grid-template-rows:
-        calc(var(--control-height) + 2 * var(--space-2)) /* header (button plus padding) */
+        auto /* header (sizes itself) */
         1fr /* table */
         7rem /* results, buttons, turn text */
         auto /* hand (sizes itself) */;
@@ -30,7 +31,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
     gap: var(--space-4);
 }
 
@@ -53,43 +53,18 @@
     font-weight: var(--weight-semibold);
 }
 
-.fill {
+.timer {
     position: absolute;
     inset: auto 0 0;
     height: 3px;
     background-color: var(--color-info);
-    animation: fill linear forwards;
-}
-
-@keyframes fill {
-    from {
-        translate: -100%;
-    }
 }
 
 .table {
-    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 0;
-    margin: var(--space-20) var(--space-16) var(--space-6);
-    border: var(--border-width) solid color-mix(in srgb, var(--color-fg) 25%, transparent);
-    border-radius: var(--radius-pill);
-}
-
-.seats {
-    display: contents;
-}
-
-.seat {
-    position: absolute;
-    left: calc(50% + cos(var(--seat-angle)) * 50%);
-    top: calc(50% + sin(var(--seat-angle)) * 55%);
-    /* horizontally the seat hangs inwards so it never leaves the table:
-       left side (cos = -1) → 0%, top (cos = 0) → -50%, right side (cos = 1) → -100% */
-    translate: calc(-50% - cos(var(--seat-angle)) * 50%) -50%;
-    width: max-content;
 }
 
 .piles {
@@ -100,11 +75,62 @@
     gap: var(--pile-gap);
 }
 
-.playArea {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-2);
+/* desktop: opponents around table, piles in the middle */
+/* same breakpoints as Opponent.module.css */
+@media (width > 59rem) and (height > 46rem) {
+    .table {
+        position: relative;
+        margin: var(--space-20) var(--space-16) var(--space-6);
+        border: var(--border-width) solid color-mix(in srgb, var(--color-fg) 25%, transparent);
+        border-radius: var(--radius-pill);
+    }
+
+    .seat {
+        position: absolute;
+        left: calc(50% + cos(var(--seat-angle)) * 50%);
+        top: calc(50% + sin(var(--seat-angle)) * 55%);
+        /* horizontally the seat hangs inwards so it never leaves the table:
+           left side (cos = -1) → 0%, top (cos = 0) → -50%, right side (cos = 1) → -100% */
+        translate: calc(-50% - cos(var(--seat-angle)) * 50%) -50%;
+        width: max-content;
+    }
+}
+
+/* phones: opponents in one row above */
+@media (width <= 59rem) or (height <= 46rem) {
+    .header {
+        --control-height: 1.75rem; /* smaller leave button */
+    }
+
+    .leave {
+        position: relative;
+    }
+
+    .leave::after {
+        content: '';
+        position: absolute;
+        inset: -0.5rem; /* 28 px button, 44 px tap area */
+    }
+
+    .table {
+        flex-direction: column;
+        gap: var(--space-6);
+        margin: var(--space-6) var(--space-4) var(--space-2);
+        padding-bottom: var(--space-8);
+    }
+
+    .seats {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr); /* one equal column per opponent */
+        gap: var(--space-2);
+        width: 100%;
+    }
+
+    .piles {
+        --card-width: clamp(64px, 16svh, 150px);
+        margin-block: auto; /* in the middle of the space below the opponents */
+    }
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { Card } from './Card';
+import { CardCount } from './CardCount';
 import { InteractiveCard } from './InteractiveCard';
 import styles from './DrawPile.module.css';
 
@@ -55,7 +56,7 @@ export function DrawPile({ count, label, onClick }: Props) {
                     </span>
                 ))}
             </div>
-            <p className={styles.count}>{`(${count})`}</p>
+            {count > 0 && <CardCount count={count} />}
         </div>
     );
 }
