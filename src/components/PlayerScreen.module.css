@@ -1,5 +1,5 @@
 .screen {
-    height: 100dvh;
+    height: 100svh;
     min-height: 41rem;
     overflow: clip; /* if animations stick out */
     display: grid;
@@ -128,7 +128,7 @@
     }
 
     .piles {
-        --card-width: clamp(64px, 16dvh, 150px);
+        --card-width: clamp(64px, 16svh, 150px);
         margin-block: auto; /* in the middle of the space below the opponents */
     }
 }

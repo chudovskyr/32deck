@@ -140,5 +140,6 @@
         align-items: center;
         gap: var(--space-1);
         min-height: calc(2 * var(--large-tag-height) + var(--space-1));
+        margin-top: var(--space-1);
     }
 }
