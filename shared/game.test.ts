@@ -48,6 +48,7 @@ function makeGame(rules: Rules = SLOVAK_RULES): GameState {
         playPile: [card('hearts-9')],
         currentSuit: 'hearts',
         pending: null,
+        winnerIds: [],
         loserId: null,
     };
     return {
