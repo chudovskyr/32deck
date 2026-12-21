@@ -88,6 +88,7 @@ export function PlayerScreen({
         playPileTop,
         drawPileLength,
         currentPlayerId,
+        winnerIds,
         playableCardIds,
         canDraw,
         canSkip,
@@ -160,6 +161,7 @@ export function PlayerScreen({
                                 isOnTurn={phase === 'playing' && opp.id === currentPlayerId}
                                 isOffline={offlinePlayerIds.includes(opp.id)}
                                 isBot={botIds.includes(opp.id)}
+                                place={winnerIds.indexOf(opp.id) + 1 || null}
                                 turnTimer={turnTimer}
                             />
                         </li>

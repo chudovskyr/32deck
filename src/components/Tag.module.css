@@ -31,6 +31,12 @@
     color: var(--color-danger);
 }
 
+.tag[data-variant='winner'] {
+    border-color: var(--color-winner);
+    background-color: transparent;
+    color: var(--color-winner);
+}
+
 .tag[data-size='large'] {
     display: inline-flex;
     align-items: center;
@@ -44,7 +50,8 @@
 @media (prefers-reduced-motion: no-preference) {
     .tag[data-variant='temporary'],
     .tag[data-variant='turn'],
-    .tag[data-variant='offline'] {
+    .tag[data-variant='offline'],
+    .tag[data-variant='winner'] {
         animation: pop-in var(--duration-pop) var(--ease-spring);
     }
 }
