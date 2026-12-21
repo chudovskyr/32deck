@@ -38,8 +38,18 @@ export function Opponent({ opponent, isOnTurn, isOffline, isBot, place, turnTime
                         </Tag>
                     )}
                     {place && (
-                        <Tag variant="winner" size="large">
-                            ♛ #{place}
+                        <Tag variant="winner" size="large" className={styles.winner}>
+                            <svg
+                                viewBox="0 0 150 80"
+                                className={`${styles.laurel} ${styles.flipped}`}
+                                aria-hidden="true"
+                            >
+                                <use href="#laurel" />
+                            </svg>
+                            {place}
+                            <svg viewBox="0 0 150 80" className={styles.laurel} aria-hidden="true">
+                                <use href="#laurel" />
+                            </svg>
                         </Tag>
                     )}
                     {isOffline && (

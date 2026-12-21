@@ -11,6 +11,27 @@
     background-color: color-mix(in srgb, var(--color-info) 30%, transparent);
 }
 
+.winner {
+    gap: var(--space-1);
+    white-space: nowrap;
+}
+
+.laurel {
+    height: 0.7em;
+    aspect-ratio: 150 / 80;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+    scale: 1 1;
+}
+
+.flipped {
+    scale: -1 1;
+}
+
 .cards {
     --card-width: var(--opponent-card-width);
     --card-border-width: 1px;
