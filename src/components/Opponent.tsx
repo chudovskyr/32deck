@@ -6,6 +6,7 @@ import { CardCount } from './CardCount';
 import { Tag } from './Tag';
 import { TimerProgress } from './TimerProgress';
 import { WavingText } from './WavingText';
+import { WinnerTag } from './WinnerTag';
 import styles from './Opponent.module.css';
 
 type Props = {
@@ -37,21 +38,7 @@ export function Opponent({ opponent, isOnTurn, isOffline, isBot, place, turnTime
                             bot
                         </Tag>
                     )}
-                    {place && (
-                        <Tag variant="winner" size="large" className={styles.winner}>
-                            <svg
-                                viewBox="0 0 150 80"
-                                className={`${styles.laurel} ${styles.flipped}`}
-                                aria-hidden="true"
-                            >
-                                <use href="#laurel" />
-                            </svg>
-                            {place}
-                            <svg viewBox="0 0 150 80" className={styles.laurel} aria-hidden="true">
-                                <use href="#laurel" />
-                            </svg>
-                        </Tag>
-                    )}
+                    {place && <WinnerTag place={place} />}
                     {isOffline && (
                         <Tag variant="offline" size="large">
                             offline

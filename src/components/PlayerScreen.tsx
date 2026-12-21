@@ -10,6 +10,7 @@ import { PlayPile } from './PlayPile';
 import { Button } from './Button';
 import { ButtonBar } from './ButtonBar';
 import { TimerProgress } from './TimerProgress';
+import { WinnerTag } from './WinnerTag';
 import { WavingText } from './WavingText';
 import styles from './PlayerScreen.module.css';
 
@@ -96,6 +97,8 @@ export function PlayerScreen({
     } = playerView;
 
     const phase = getPhase(playerView);
+    const getPlace = (playerId: string) => winnerIds.indexOf(playerId) + 1 || null;
+    const myPlace = getPlace(myId);
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;
 
     // for phones if the room screen was scrolled down
@@ -161,7 +164,7 @@ export function PlayerScreen({
                                 isOnTurn={phase === 'playing' && opp.id === currentPlayerId}
                                 isOffline={offlinePlayerIds.includes(opp.id)}
                                 isBot={botIds.includes(opp.id)}
-                                place={winnerIds.indexOf(opp.id) + 1 || null}
+                                place={getPlace(opp.id)}
                                 turnTimer={turnTimer}
                             />
                         </li>
@@ -179,6 +182,7 @@ export function PlayerScreen({
             </div>
 
             <div className={styles.actionArea}>
+                {myPlace && <WinnerTag place={myPlace} />}
                 <ActionText playerView={playerView} turnTimer={turnTimer} />
                 <ButtonBar
                     selection={selection}
