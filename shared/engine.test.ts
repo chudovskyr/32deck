@@ -32,6 +32,7 @@ function makeRound(overrides: Partial<RoundState> = {}): RoundState {
         playPile: [card('hearts-9')],
         currentSuit: 'hearts',
         pending: null,
+        winnerIds: [],
         loserId: null,
         ...overrides,
     };
@@ -913,6 +914,43 @@ describe('applyMove', () => {
                 currentPlayerIndex: 2,
             }),
         );
+    });
+
+    test('playing the last card appends the player to winnerIds', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('hearts-8')],
+                b: [],
+                c: [card('acorns-8')],
+            },
+            winnerIds: ['b'],
+        });
+
+        const result = applyMove(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardIds: ['hearts-8'],
+        });
+
+        expect(result).toMatchObject(okRound({ winnerIds: ['b', 'a'] }));
+    });
+
+    test('playing a card with cards left does not change winnerIds', () => {
+        const round = makeRound({
+            hands: {
+                a: [card('hearts-8'), card('hearts-10')],
+                b: [card('bells-8')],
+                c: [card('acorns-8')],
+            },
+        });
+
+        const result = applyMove(round, {
+            playerId: 'a',
+            type: 'play',
+            playedCardIds: ['hearts-8'],
+        });
+
+        expect(result).toMatchObject(okRound({ winnerIds: [] }));
     });
 
     test('turn wraps around from the last player to the first', () => {

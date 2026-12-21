@@ -6,6 +6,7 @@ import { CardCount } from './CardCount';
 import { Tag } from './Tag';
 import { TimerProgress } from './TimerProgress';
 import { WavingText } from './WavingText';
+import { WinnerTag } from './WinnerTag';
 import styles from './Opponent.module.css';
 
 type Props = {
@@ -13,10 +14,11 @@ type Props = {
     isOnTurn: boolean;
     isOffline: boolean;
     isBot: boolean;
+    place: number | null;
     turnTimer: TurnTimer | null;
 };
 
-export function Opponent({ opponent, isOnTurn, isOffline, isBot, turnTimer }: Props) {
+export function Opponent({ opponent, isOnTurn, isOffline, isBot, place, turnTimer }: Props) {
     const { name, cardCount } = opponent;
 
     const [prevCount, setPrevCount] = useState(cardCount);
@@ -31,14 +33,15 @@ export function Opponent({ opponent, isOnTurn, isOffline, isBot, turnTimer }: Pr
             <div className={styles.header}>
                 <h3 className={styles.name}>{name}</h3>
                 <div className={styles.tags}>
-                    {isOffline && (
-                        <Tag variant="offline" size="large">
-                            offline
-                        </Tag>
-                    )}
                     {isBot && (
                         <Tag variant="bot" size="large">
                             bot
+                        </Tag>
+                    )}
+                    {place && <WinnerTag place={place} />}
+                    {isOffline && (
+                        <Tag variant="offline" size="large">
+                            offline
                         </Tag>
                     )}
                     {isOnTurn && (

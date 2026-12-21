@@ -16,6 +16,7 @@ export interface RoundState {
     currentSuit: Suit;
 
     pending: Pending | null;
+    winnerIds: string[]; // players with no cards left, in the order they got rid of them
     loserId: string | null; // set when the round ends
 }
 
@@ -28,6 +29,7 @@ export interface RoundView {
     playPileTop: Card[]; // last few played cards, top card last
     currentSuit: Suit;
     currentPlayerId: string;
+    winnerIds: string[];
 
     pending: Pending | null;
     playableCardIds: string[]; // cards from my hand that can go on the table now, empty if not my turn
@@ -83,6 +85,7 @@ export function createRound(
 
         // the starting card's effect applies to the first player
         pending: getPendingAfterPlay({ playedCards: [topCard], pendingBefore: null, rules }),
+        winnerIds: [],
         loserId: null,
     };
 }
@@ -103,6 +106,7 @@ export function getRoundView(state: RoundState, playerId: string): RoundView {
         currentPlayerIndex,
         playersOrder,
         pending,
+        winnerIds,
     } = state;
     const isMyTurn = !state.loserId && playersOrder[currentPlayerIndex] === playerId;
 
@@ -114,6 +118,7 @@ export function getRoundView(state: RoundState, playerId: string): RoundView {
         playPileTop: playPile.slice(-5),
         currentSuit,
         currentPlayerId: playersOrder[currentPlayerIndex],
+        winnerIds,
         pending,
         playableCardIds: isMyTurn
             ? hands[playerId].filter((card) => isPlayable(card, state)).map((card) => card.id)
@@ -359,7 +364,8 @@ function applyPlay(state: RoundState, move: Extract<Move, { type: 'play' }>): Ro
     const { rules, currentPlayerIndex, hands, playersOrder, playPile, pending } = state;
     const { playedCardIds } = move;
 
-    const hand = hands[playersOrder[currentPlayerIndex]];
+    const playerId = playersOrder[currentPlayerIndex];
+    const hand = hands[playerId];
 
     const playedCards: Card[] = [];
     for (const cardId of playedCardIds) {
@@ -379,6 +385,7 @@ function applyPlay(state: RoundState, move: Extract<Move, { type: 'play' }>): Ro
         currentSuit: move.chosenSuit ?? topCard.suit,
         pending: getPendingAfterPlay({ playedCards, pendingBefore: pending, rules }),
         currentPlayerIndex: getNextPlayerIndex(state),
+        winnerIds: hand.length === 0 ? [...state.winnerIds, playerId] : state.winnerIds,
     };
 }
 

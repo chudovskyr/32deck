@@ -35,6 +35,7 @@ function makePlayerView(overrides: Partial<PlayerView> = {}): PlayerView {
         playPileTop: makeCards('leaves-10', 'leaves-9', 'hearts-9'),
         currentSuit: 'hearts',
         currentPlayerId: 'me',
+        winnerIds: [],
         pending: null,
         playableCardIds: ['hearts-king', 'acorns-ober', 'bells-9', 'acorns-9'],
         canDraw: true,
@@ -229,6 +230,7 @@ const STATES: Record<string, ReactNode> = {
             { id: 'a', name: 'Player A', cardCount: 0 },
             { id: 'b', name: 'Player B', cardCount: 2 },
         ],
+        winnerIds: ['me', 'a'],
         loser: { id: 'b', name: 'Player B', isGameLoser: false },
     }),
 
@@ -239,6 +241,7 @@ const STATES: Record<string, ReactNode> = {
             { id: 'a', name: 'Player A', cardCount: 0 },
             { id: 'b', name: 'Player B', cardCount: 0 },
         ],
+        winnerIds: ['b', 'a'],
         loser: { id: 'me', name: 'My Name', isGameLoser: true },
     }),
 
