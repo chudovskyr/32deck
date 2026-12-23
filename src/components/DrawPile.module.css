@@ -44,19 +44,24 @@
 }
 
 /* animated copies of the top card, the real deck has its own hover and shake */
-.movedCards {
+.fakeCards {
     position: absolute;
     inset: 0;
     pointer-events: none;
 }
 
 /* same dimming as a disabled InteractiveCard */
-.movedCards[data-dimmed='true'] {
-    filter: brightness(0.7) saturate(0.7);
+.fakeCard[data-dimmed='true']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--card-radius);
+    background-color: black;
+    opacity: 0.3;
 }
 
 /* only visible while animating */
-.movedCard {
+.fakeCard {
     position: absolute;
     top: 0;
     left: 0;
@@ -64,14 +69,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .movedCard[data-animation='draw'] {
+    .fakeCard[data-animation='draw'] {
         animation: lift var(--lift-duration) ease-out backwards;
-        animation-delay: calc(var(--arrival-order) * 120ms);
+        animation-delay: calc(var(--animation-order) * 120ms);
     }
 
-    .movedCard[data-animation='reshuffle'] {
+    .fakeCard[data-animation='reshuffle'] {
         animation: reshuffle var(--reshuffle-duration) var(--ease-spring) backwards;
-        animation-delay: calc(var(--arrival-order) * 40ms);
+        animation-delay: calc(var(--animation-order) * 40ms);
     }
 }
 
