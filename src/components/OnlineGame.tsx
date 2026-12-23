@@ -2,6 +2,7 @@ import { useTransition } from 'react';
 import { toast } from 'sonner';
 import type { Move } from '../../shared/game';
 import { useOnlineGame } from '../hooks/useOnlineGame';
+import { Background } from './Background';
 import { Button } from './Button';
 import { ConnectionBanner } from './ConnectionBanner';
 import { Island } from './Island';
@@ -125,6 +126,7 @@ export function OnlineGame() {
 
     return (
         <>
+            <Background paused={game !== null} />
             <ConnectionBanner status={status} />
             {getScreen()}
         </>

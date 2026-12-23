@@ -2,6 +2,7 @@
     color-scheme: dark;
     --color-fg: #c9cdd8;
     --color-bg: #1d2333;
+    --color-bg-secondary: #22293b;
     --color-muted: color-mix(in srgb, var(--color-fg) 65%, var(--color-bg));
     --color-line: color-mix(in srgb, var(--color-fg) 40%, transparent); /* thin lines on cards */
     --color-bg-dark: color-mix(in srgb, var(--color-bg) 80%, black); /* tables in islands */
@@ -11,8 +12,8 @@
     --color-winner: #e5c567;
     --color-hearts: #b0493e;
     --color-leaves: #6aa84f;
-    --color-bells: #e18331;
-    --color-acorns: #b3958e;
+    --color-bells: #d4c02a;
+    --color-acorns: #a587c2;
 
     /* (--space-4 = 1rem = 16px) */
     --space-1: 0.25rem; /* 4 */
@@ -42,7 +43,7 @@
 
     /* controls: buttons, inputs, the effect slot */
     --control-height: 2rem;
-    --border-width: 1.5px;
+    --border-width: 2px;
     --border-width-thin: 1px; /* small tags and buttons */
     --large-tag-height: 1.625rem;
 
