@@ -128,7 +128,8 @@
     transition: opacity var(--duration-base);
 }
 
-@media (hover: hover) {
+/* desktop layout only */
+@media (hover: hover) and (width > 59rem) and (height > 46rem) {
     .card:hover .name {
         opacity: 1;
     }
