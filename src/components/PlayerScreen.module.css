@@ -28,7 +28,7 @@
 }
 
 .actionArea {
-    z-index: 1; /* overflows into the empty hand */
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
