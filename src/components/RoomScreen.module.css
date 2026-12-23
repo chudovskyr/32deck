@@ -92,6 +92,7 @@
     min-height: 0;
     margin-left: auto;
     padding: 0.1rem var(--space-2);
-    border-width: var(--border-width-thin);
+    border-width: 1.5px;
+    border-radius: var(--radius-sm);
     font-size: var(--text-xs);
 }
