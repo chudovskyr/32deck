@@ -17,7 +17,16 @@
 
 .interactiveCard[aria-disabled='true'] {
     cursor: default;
-    filter: brightness(0.7) saturate(0.7);
+}
+
+.interactiveCard[aria-disabled='true']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: var(--card-radius);
+    background-color: black;
+    opacity: 0.3;
 }
 
 .interactiveCard:not([aria-disabled='true']) {
