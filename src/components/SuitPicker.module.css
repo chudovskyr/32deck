@@ -33,6 +33,7 @@
 @media (hover: hover) {
     .suit:hover:not(:disabled) {
         background-color: var(--suit-color);
+        border-color: var(--suit-color);
     }
 
     .suit:hover:not(:disabled) .icon {
