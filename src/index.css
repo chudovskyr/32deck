@@ -2,6 +2,7 @@
     color-scheme: dark;
     --color-fg: #c9cdd8;
     --color-bg: #1d2333;
+    --color-bg-secondary: #22293b;
     --color-muted: color-mix(in srgb, var(--color-fg) 65%, var(--color-bg));
     --color-line: color-mix(in srgb, var(--color-fg) 40%, transparent); /* thin lines on cards */
     --color-bg-dark: color-mix(in srgb, var(--color-bg) 80%, black); /* tables in islands */
