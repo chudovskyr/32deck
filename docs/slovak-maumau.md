@@ -33,4 +33,4 @@
 
 - Round ends when only one player has cards left → that player lost the round.
 - Loser starts the next round with 1 card fewer (catch-up advantage) and plays first.
-- A player who would start with 0 cards loses the game. There's no winner, only one loser.
+- A player who would start with 0 cards loses the game.
