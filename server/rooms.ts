@@ -50,7 +50,7 @@ export interface Seat {
     player: Player;
 }
 
-const OFFLINE_TIMEOUT_MS = 60 * 1000;
+const OFFLINE_TIMEOUT_MS = 90 * 1000;
 const TURN_TIMEOUT_MS = 25 * 1000;
 const OFFLINE_TURN_TIMEOUT_MS = 6 * 1000;
 const BOT_MOVE_DELAY_MS = 2 * 1000;
