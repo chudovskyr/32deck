@@ -194,7 +194,7 @@ export function PlayerScreen({
                 />
             </div>
 
-            <Hand cards={myHand} selection={selection} />
+            <Hand key={roundNumber} cards={myHand} selection={selection} />
         </section>
     );
 }
