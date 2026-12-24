@@ -25,15 +25,15 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .pileCard {
-        --delay: calc(40ms + var(--arrival-order) * 160ms);
+        --delay: calc(var(--arrival-order) * 160ms);
 
         animation: land var(--duration-play) var(--ease-spring) backwards;
         animation-delay: var(--delay);
     }
 
     .pileCard::after {
-        animation: ring 450ms ease-out forwards;
-        animation-delay: calc(var(--delay) + var(--duration-play) * 0.7);
+        animation: ring 350ms ease-out forwards;
+        animation-delay: calc(var(--delay) + var(--duration-play) * 0.4);
     }
 }
 
@@ -47,7 +47,7 @@
 
 @keyframes ring {
     from {
-        opacity: 0.9;
+        opacity: 1;
     }
     to {
         opacity: 0;
