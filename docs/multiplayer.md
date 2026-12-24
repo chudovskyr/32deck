@@ -44,7 +44,7 @@ All typed in `shared/socketEvents.ts`.
 
 Your **seat** (your place in a room) belongs to a secret token in `localStorage`, not to the connection. After a refresh or a lost signal, the browser reconnects with the same token and gets its seat back.
 
-- **During a game:** 60 s to come back, then you're removed.
+- **During a game:** 90 s to come back, then you're removed.
 - **In the lobby:** disconnecting removes you right away.
 - **Two tabs:** the newest tab takes the seat.
 
