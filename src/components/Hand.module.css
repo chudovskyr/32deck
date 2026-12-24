@@ -50,7 +50,7 @@
         translate: 0 -50%;
         opacity: 0;
         scale: 0.6;
-        transform: rotateY(90deg) perspective(400);
+        transform: perspective(400px) rotateY(90deg);
     }
 }
 
