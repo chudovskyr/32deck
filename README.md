@@ -72,4 +72,3 @@ Server logs: `info` by default, `LOG_LEVEL=debug` adds every socket event. `dev:
 ## Limitations
 
 - rooms live in memory on one server instance, a restart clears them
-- laggy in Safari, best played in Chrome or Firefox

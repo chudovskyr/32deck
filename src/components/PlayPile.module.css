@@ -32,14 +32,14 @@
     }
 
     .pileCard::after {
-        animation: ring 450ms ease-out forwards;
-        animation-delay: calc(var(--delay) + var(--duration-play) * 0.7);
+        animation: ring 350ms ease-out forwards;
+        animation-delay: calc(var(--delay) + var(--duration-play) * 0.4);
     }
 }
 
 @keyframes land {
     from {
-        scale: 1.3;
+        scale: 1.4;
         opacity: 0;
         transform: rotateY(90deg);
     }
@@ -47,7 +47,7 @@
 
 @keyframes ring {
     from {
-        opacity: 0.9;
+        opacity: 1;
     }
     to {
         opacity: 0;

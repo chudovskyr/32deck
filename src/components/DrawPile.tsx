@@ -4,6 +4,38 @@ import { CardCount } from './CardCount';
 import { InteractiveCard } from './InteractiveCard';
 import styles from './DrawPile.module.css';
 
+type FakeCardsProps = {
+    countChange: number; // negative = cards drawn, positive = cards reshuffled from the play pile
+    isDimmed: boolean;
+};
+
+// only for animations, the real pile is just two cards max
+function FakeCards({ countChange, isDimmed }: FakeCardsProps) {
+    const isDraw = countChange < 0;
+    const cardCount = Math.abs(countChange);
+
+    return (
+        <div className={styles.fakeCards} aria-hidden="true">
+            {Array.from({ length: cardCount }, (_, i) => {
+                // the last card lies on top, so it's drawn first
+                const order = isDraw ? cardCount - 1 - i : i;
+
+                return (
+                    <span
+                        key={i}
+                        className={styles.fakeCard}
+                        data-animation={isDraw ? 'draw' : 'reshuffle'}
+                        data-dimmed={isDimmed}
+                        style={{ '--animation-order': order } as CSSProperties}
+                    >
+                        <Card />
+                    </span>
+                );
+            })}
+        </div>
+    );
+}
+
 type Props = {
     count: number;
     label?: string;
@@ -12,14 +44,11 @@ type Props = {
 
 export function DrawPile({ count, label, onClick }: Props) {
     const [prevCount, setPrevCount] = useState(count);
-    const [change, setChange] = useState(0);
+    const [countChange, setCountChange] = useState(0);
     if (count !== prevCount) {
         setPrevCount(count);
-        setChange(count - prevCount);
+        setCountChange(count - prevCount);
     }
-
-    const animation = change < 0 ? 'draw' : 'reshuffle';
-    const movedCardCount = Math.abs(change);
 
     return (
         <div className={styles.drawPile}>
@@ -37,25 +66,8 @@ export function DrawPile({ count, label, onClick }: Props) {
             ) : (
                 <div className={styles.emptySlot} />
             )}
-            {/* for animations */}
-            <div className={styles.movedCards} data-dimmed={!onClick} aria-hidden="true">
-                {Array.from({ length: movedCardCount }, (_, i) => (
-                    // the key changes with the count, so every change plays the animation again
-                    <span
-                        key={`${count}-${i}`}
-                        className={styles.movedCard}
-                        data-animation={animation}
-                        style={
-                            {
-                                '--arrival-order':
-                                    animation === 'draw' ? movedCardCount - 1 - i : i,
-                            } as CSSProperties
-                        }
-                    >
-                        <Card />
-                    </span>
-                ))}
-            </div>
+            {/* fake cards for animations only, a new key on every change to play the animation again */}
+            <FakeCards key={count} countChange={countChange} isDimmed={!onClick} />
             {count > 0 && <CardCount count={count} />}
         </div>
     );
