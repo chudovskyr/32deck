@@ -132,6 +132,10 @@
         --card-width: clamp(64px, 16svh, 150px);
         margin-block: auto; /* in the middle of the space below the opponents */
     }
+
+    .actionArea {
+        padding-top: var(--space-4);
+    }
 }
 
 @media (prefers-reduced-motion: no-preference) {
