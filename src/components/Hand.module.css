@@ -43,7 +43,7 @@
     .cardSlot {
         transition: left var(--duration-move) var(--ease-spring);
         animation: slide-in var(--duration-draw) var(--ease-spring) backwards;
-        animation-delay: calc(var(--arrival-order) * 80ms);
+        animation-delay: calc(40ms + var(--arrival-order) * 80ms);
     }
 }
 

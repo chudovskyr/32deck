@@ -67,7 +67,7 @@
     --duration-base: 120ms; /* hover, colour changes */
     --duration-slow: 250ms; /* shake */
     --duration-move: 200ms; /* cards sliding aside */
-    --duration-draw: 130ms; /* a drawn card arriving in a hand */
+    --duration-draw: 180ms; /* a drawn card arriving in a hand */
     --duration-play: 250ms; /* a card landing on the pile */
     --duration-pop: 300ms; /* a badge or text popping in */
 
