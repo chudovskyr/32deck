@@ -37,6 +37,8 @@ const clientOrigin = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(port, {
     cors: { origin: clientOrigin },
     maxHttpBufferSize: 10_000,
+    pingInterval: 8_000,
+    pingTimeout: 10_000,
 });
 
 // called after every change
