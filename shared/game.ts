@@ -33,9 +33,12 @@ export interface GameState {
     loser: Loser | null; // kept in case the loser leaves
 }
 
+export type Phase = 'playing' | 'roundOver' | 'gameOver';
+
 export interface PlayerView extends RoundView {
     myName: string;
     opponents: { id: string; name: string; cardCount: number }[];
+    phase: Phase;
     loser: Loser | null;
     roundNumber: number;
 }
@@ -188,6 +191,17 @@ export function removePlayer(game: GameState, playerId: string): GameState {
     return { ...game, players, round, loser: game.loser ?? findLoser(game.players, round) };
 }
 
+export function getPhase({ loser }: GameState): Phase {
+    if (!loser) {
+        return 'playing';
+    }
+    return loser.isGameLoser ? 'gameOver' : 'roundOver';
+}
+
+export function getCurrentPlayerId({ round }: GameState): string {
+    return round.playersOrder[round.currentPlayerIndex];
+}
+
 export function getPlayerView(game: GameState, playerId: string): PlayerView {
     const { players, round, roundNumber } = game;
 
@@ -204,6 +218,7 @@ export function getPlayerView(game: GameState, playerId: string): PlayerView {
         ...getRoundView(round, playerId),
         myName: players[myIndex].name,
         opponents,
+        phase: getPhase(game),
         loser: game.loser,
         roundNumber,
     };

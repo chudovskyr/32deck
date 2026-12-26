@@ -1,5 +1,5 @@
 import { useEffect, type CSSProperties } from 'react';
-import { type Move, type PlayerView } from '../../shared/game';
+import type { Move, PlayerView } from '../../shared/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { DrawPile } from './DrawPile';
 import { EffectBadge } from './EffectBadge';
@@ -13,15 +13,6 @@ import { TimerProgress } from './TimerProgress';
 import { WinnerTag } from './WinnerTag';
 import { WavingText } from './WavingText';
 import styles from './PlayerScreen.module.css';
-
-type Phase = 'playing' | 'roundOver' | 'gameOver';
-
-function getPhase({ loser }: PlayerView): Phase {
-    if (!loser) {
-        return 'playing';
-    }
-    return loser.isGameLoser ? 'gameOver' : 'roundOver';
-}
 
 const SEAT_ANGLES: Record<number, number[]> = {
     1: [270],
@@ -93,10 +84,10 @@ export function PlayerScreen({
         playableCardIds,
         canDraw,
         canSkip,
+        phase,
         roundNumber,
     } = playerView;
 
-    const phase = getPhase(playerView);
     const getPlace = (playerId: string) => winnerIds.indexOf(playerId) + 1 || null;
     const myPlace = getPlace(myId);
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;

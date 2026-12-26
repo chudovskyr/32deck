@@ -5,6 +5,8 @@ import {
     applyBotMove,
     applyTimeoutMove,
     createGame,
+    getCurrentPlayerId,
+    getPhase,
     getPlayerView,
     makeMove,
     removePlayer,
@@ -112,6 +114,31 @@ describe('createGame', () => {
     });
 });
 
+describe('getPhase', () => {
+    test('is playing until someone loses the round', () => {
+        expect(getPhase(makeGame())).toBe('playing');
+    });
+
+    test('is roundOver when the loser can still play the next round', () => {
+        expect(getPhase(endRoundWithLoserC(makeGame()))).toBe('roundOver');
+    });
+
+    test('is gameOver when the loser has no cards left to start with', () => {
+        expect(getPhase(makeGameOver())).toBe('gameOver');
+    });
+});
+
+describe('getCurrentPlayerId', () => {
+    test('moves to the next player with cards after a move', () => {
+        const game = makeGame();
+        const result = makeMove(game, { playerId: 'a', type: 'draw' });
+        assert(result.ok);
+
+        expect(getCurrentPlayerId(game)).toBe('a');
+        expect(getCurrentPlayerId(result.game)).toBe('c');
+    });
+});
+
 describe('getPlayerView', () => {
     test('lists opponents in seat order, starting after me', () => {
         const view = getPlayerView(makeGame(), 'b');
@@ -121,6 +148,11 @@ describe('getPlayerView', () => {
             { id: 'c', name: 'C', cardCount: 2 },
             { id: 'a', name: 'A', cardCount: 1 },
         ]);
+    });
+
+    test('includes the phase', () => {
+        expect(getPlayerView(makeGame(), 'a').phase).toBe('playing');
+        expect(getPlayerView(makeGameOver(), 'a').phase).toBe('gameOver');
     });
 
     test('shows the loser even after they left', () => {

@@ -3,6 +3,8 @@ import {
     applyBotMove,
     applyTimeoutMove,
     createGame,
+    getCurrentPlayerId,
+    getPhase,
     getPlayerView,
     makeMove,
     MAX_PLAYERS,
@@ -109,7 +111,7 @@ export function removeSeat({ room, player }: Seat) {
     }
     if (room.game) {
         room.game = removePlayer(room.game, player.id);
-        if (room.game.players.length < MIN_PLAYERS) {
+        if (room.players.length < MIN_PLAYERS) {
             endGame(room);
         }
     }
@@ -268,7 +270,7 @@ export function returnToRoom({ room }: Seat): Result {
     if (!room.game) {
         return { ok: false, error: 'Game not started' };
     }
-    if (!room.game.loser?.isGameLoser) {
+    if (getPhase(room.game) !== 'gameOver') {
         return { ok: false, error: 'Game is not over' };
     }
     endGame(room);
@@ -348,7 +350,7 @@ function clearRemoveTimer(player: Player) {
 // call after every change, starts a new timer when the turn changes
 export function syncTurnTimer(room: Room, onTimeout: () => void) {
     const { game } = room;
-    if (!game || game.loser) {
+    if (!game || getPhase(game) !== 'playing') {
         clearTurnTimer(room);
         return;
     }
@@ -362,9 +364,7 @@ export function syncTurnTimer(room: Room, onTimeout: () => void) {
 }
 
 function startTurnTimer(room: Room, game: GameState, onTimeout: () => void) {
-    const { playersOrder, currentPlayerIndex } = game.round;
-
-    const currentPlayerId = playersOrder[currentPlayerIndex];
+    const currentPlayerId = getCurrentPlayerId(game);
     const currentPlayer = room.players.find(({ id }) => id === currentPlayerId);
     if (!currentPlayer) {
         throw new Error(`Player ${currentPlayerId} is not in the room`);

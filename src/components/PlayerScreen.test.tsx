@@ -23,6 +23,7 @@ const playerView: PlayerView = {
     playableCardIds: ['acorns-ober'],
     canDraw: true,
     canSkip: false,
+    phase: 'playing',
     loser: null,
     roundNumber: 1,
 };
