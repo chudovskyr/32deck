@@ -67,3 +67,53 @@ test("can't play unplayable card", async () => {
 
     expect(onMove).not.toHaveBeenCalled();
 });
+
+test('plays two cards at once in order', async () => {
+    const user = userEvent.setup();
+    const onMove = vi.fn();
+    render(
+        <PlayerScreen
+            playerView={{
+                ...playerView,
+                myHand: [
+                    { id: 'bells-9', suit: 'bells', rank: '9' },
+                    { id: 'acorns-9', suit: 'acorns', rank: '9' },
+                ],
+                playableCardIds: ['bells-9', 'acorns-9'],
+            }}
+            onMove={onMove}
+            onNextRound={vi.fn()}
+            onPlayAgain={vi.fn()}
+        />,
+    );
+
+    await user.click(screen.getByRole('button', { name: '9 of acorns' }));
+    await user.click(screen.getByRole('button', { name: '9 of bells' }));
+    await user.click(screen.getByRole('button', { name: 'play cards' }));
+
+    expect(onMove).toHaveBeenCalledWith({
+        chosenSuit: undefined,
+        playedCardIds: ['acorns-9', 'bells-9'],
+        playerId: 'me',
+        type: 'play',
+    });
+});
+
+test("shows no buttons on someone else's turn", () => {
+    render(
+        <PlayerScreen
+            playerView={{
+                ...playerView,
+                currentPlayerId: 'a',
+                playableCardIds: [],
+                canDraw: false,
+            }}
+            onMove={vi.fn()}
+            onNextRound={vi.fn()}
+            onPlayAgain={vi.fn()}
+        />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'play cards' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'draw' })).not.toBeInTheDocument();
+});
