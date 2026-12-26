@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { socket } from '../socket';
 import type { JoinRoomPayload, OnlineState } from '../../shared/socketEvents';
-import type { Move } from '../../shared/game';
+import type { Move } from '../../shared/games/mauMau/game';
 import type { Result } from '../../shared/result';
-import type { Rules } from '../../shared/rules';
+import type { Rules } from '../../shared/games/mauMau/rules';
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'replaced';
 

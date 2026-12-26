@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
-import type { PlayerView } from '../../shared/game';
-import { SLOVAK_RULES } from '../../shared/rules';
+import type { PlayerView } from '../../shared/games/mauMau/game';
+import { SLOVAK_RULES } from '../../shared/games/mauMau/rules';
 import { PlayerScreen } from './PlayerScreen';
 
 const playerView: PlayerView = {

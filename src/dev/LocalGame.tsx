@@ -6,7 +6,7 @@ import {
     startNextRound,
     type GameState,
     type Move,
-} from '../../shared/game';
+} from '../../shared/games/mauMau/game';
 import { PlayerScreen } from '../components/PlayerScreen';
 
 const PLAYERS = [

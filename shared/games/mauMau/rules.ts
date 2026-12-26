@@ -1,4 +1,4 @@
-import type { Rank } from './deck.ts';
+import type { Rank } from '../../deck.ts';
 
 export interface Rules {
     startingCards: number;

@@ -13,9 +13,9 @@ import {
     startNextRound,
     type GameState,
     type Move,
-} from '../shared/game.ts';
+} from '../shared/games/mauMau/game.ts';
 import type { Result } from '../shared/result.ts';
-import { SLOVAK_RULES, type Rules } from '../shared/rules.ts';
+import { SLOVAK_RULES, type Rules } from '../shared/games/mauMau/rules.ts';
 import { ROOM_CODE_LENGTH } from '../shared/constants.ts';
 import type { OnlineState } from '../shared/socketEvents.ts';
 import { logger } from './logger.ts';

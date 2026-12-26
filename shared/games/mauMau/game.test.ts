@@ -1,5 +1,5 @@
 import { assert, describe, expect, test } from 'vitest';
-import type { Card, Rank, Suit } from './deck.ts';
+import type { Card, Rank, Suit } from '../../deck.ts';
 import type { RoundState } from './engine.ts';
 import {
     applyBotMove,

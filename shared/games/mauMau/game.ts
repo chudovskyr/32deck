@@ -1,4 +1,4 @@
-import { SUITS, type Card } from './deck.ts';
+import { SUITS, type Card } from '../../deck.ts';
 import {
     applyMove,
     createRound,
@@ -8,7 +8,7 @@ import {
     type RoundState,
     type RoundView,
 } from './engine.ts';
-import type { Result } from './result.ts';
+import type { Result } from '../../result.ts';
 import { SLOVAK_RULES, type Rules } from './rules.ts';
 
 export { type Move, type Pending } from './engine.ts';

@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import type { PlayerView } from '../../shared/game';
+import type { PlayerView } from '../../shared/games/mauMau/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { Card } from './Card';
 import { CardCount } from './CardCount';

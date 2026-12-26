@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { createDeck, SUITS, type Card, type Rank, type Suit } from '../../shared/deck';
-import type { PlayerView } from '../../shared/game';
+import type { PlayerView } from '../../shared/games/mauMau/game';
 import type { Result } from '../../shared/result';
-import { SLOVAK_RULES } from '../../shared/rules';
+import { SLOVAK_RULES } from '../../shared/games/mauMau/rules';
 import type { RoomView, TurnTimer } from '../../shared/socketEvents';
 import { Card as CardView } from '../components/Card';
 import { PlayerScreen } from '../components/PlayerScreen';

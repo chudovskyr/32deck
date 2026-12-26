@@ -6,7 +6,7 @@ import {
     MAX_STARTING_CARDS,
     RULES_PRESETS,
     type Rules,
-} from '../../shared/rules';
+} from '../../shared/games/mauMau/rules';
 import { useTemporaryHighlight } from '../hooks/useTemporaryHighlight';
 import styles from './RulesForm.module.css';
 

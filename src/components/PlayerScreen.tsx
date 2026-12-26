@@ -1,5 +1,5 @@
 import { useEffect, type CSSProperties } from 'react';
-import type { Move, PlayerView } from '../../shared/game';
+import type { Move, PlayerView } from '../../shared/games/mauMau/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { DrawPile } from './DrawPile';
 import { EffectBadge } from './EffectBadge';

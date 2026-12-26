@@ -1,6 +1,6 @@
 import { useTransition } from 'react';
 import { toast } from 'sonner';
-import type { Move } from '../../shared/game';
+import type { Move } from '../../shared/games/mauMau/game';
 import { useOnlineGame } from '../hooks/useOnlineGame';
 import { Background } from './Background';
 import { Button } from './Button';

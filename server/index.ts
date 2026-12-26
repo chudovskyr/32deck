@@ -22,14 +22,8 @@ import {
     type Room,
     type Seat,
 } from './rooms.ts';
-import {
-    createRoomSchema,
-    joinRoomSchema,
-    moveSchema,
-    removeBotSchema,
-    setRulesSchema,
-    tokenSchema,
-} from './schemas.ts';
+import { moveSchema, setRulesSchema } from './mauMauSchemas.ts';
+import { createRoomSchema, joinRoomSchema, removeBotSchema, tokenSchema } from './schemas.ts';
 import { logger } from './logger.ts';
 
 const port = Number(process.env.PORT ?? 3001);

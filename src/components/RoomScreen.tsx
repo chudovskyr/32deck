@@ -1,7 +1,7 @@
 import { useOptimistic, useState, useTransition } from 'react';
-import { MAX_PLAYERS, MIN_PLAYERS } from '../../shared/game';
+import { MAX_PLAYERS, MIN_PLAYERS } from '../../shared/games/mauMau/game';
 import type { Result } from '../../shared/result';
-import { isSameRules, type Rules } from '../../shared/rules';
+import { isSameRules, type Rules } from '../../shared/games/mauMau/rules';
 import type { RoomView } from '../../shared/socketEvents';
 import { useTemporaryHighlight } from '../hooks/useTemporaryHighlight';
 import { Button } from './Button';

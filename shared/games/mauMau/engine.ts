@@ -1,5 +1,5 @@
-import { createDeck, shuffleCards, type Card, type Suit } from './deck.ts';
-import type { Result } from './result.ts';
+import { createDeck, shuffleCards, type Card, type Suit } from '../../deck.ts';
+import type { Result } from '../../result.ts';
 import type { Rules } from './rules.ts';
 
 // count is always >= 1

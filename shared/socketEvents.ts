@@ -1,7 +1,7 @@
-import type { Move } from './engine.ts';
-import type { PlayerView } from './game.ts';
+import type { Move } from './games/mauMau/engine.ts';
+import type { PlayerView } from './games/mauMau/game.ts';
 import type { Result } from './result.ts';
-import type { Rules } from './rules.ts';
+import type { Rules } from './games/mauMau/rules.ts';
 
 export interface RoomView {
     roomCode: string;
