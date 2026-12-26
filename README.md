@@ -23,7 +23,7 @@ Full rules: [Slovak Mau-Mau](docs/slovak-maumau.md).
 
 - rooms with invite links
 - server-authoritative: players only receive their own hand
-- reconnect after closing the browser or losing the connection (60-second grace period)
+- reconnect after closing the browser or losing the connection (90-second grace period)
 - one seat per browser: opening the game in another tab moves your seat there
 - turn timer: the server plays for slow or offline players
 - bots: fill empty seats with bots that play on the server
@@ -37,7 +37,7 @@ Full rules: [Slovak Mau-Mau](docs/slovak-maumau.md).
 | Client  | React 19, TypeScript, Vite, CSS Modules              |
 | Server  | Node 24, Socket.IO, Zod, pino                        |
 | Shared  | Pure TypeScript game engine used by both sides       |
-| Tests   | Vitest                                               |
+| Tests   | Vitest, React Testing Library                        |
 | CI      | GitHub Actions: format, lint, typecheck, build, test |
 | Hosting | Cloudflare (client), Render (server)                 |
 
@@ -51,7 +51,7 @@ src/      React client
 
 - **the server holds the only real game state**: it validates every move and sends each player a filtered view: their own hand, opponents' card counts, the draw pile size
 - **players are identified by a token** stored in the browser, not by the socket id, so a reconnect restores the seat
-- **pure engine**: `shared/` is plain functions on plain data, the rules are covered by 90+ unit tests that run without a server or a browser
+- **pure engine**: `shared/` is plain functions on plain data, the rules are covered by 120+ unit tests that run without a server or a browser
 - **thin socket layer on the client**: the `useOnlineGame` hook owns the socket, components only get state and callbacks
 - **structured logs**: every log line carries its socket id, so you can follow one player's session
 
