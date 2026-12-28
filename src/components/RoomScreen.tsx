@@ -43,6 +43,7 @@ export function RoomScreen({
     const [copiedHighlightId, showCopiedHighlight] = useTemporaryHighlight(2000);
 
     const isOwner = myId === ownerId;
+    const isGameChanging = optimisticGameType !== gameType;
 
     if (!isSameRules(rules, prevRules)) {
         setPrevRules(rules);
@@ -92,7 +93,7 @@ export function RoomScreen({
                 return (
                     <RulesForm
                         rules={optimisticRules}
-                        disabled={!isOwner}
+                        disabled={!isOwner || isGameChanging}
                         onChange={handleRulesChange}
                     />
                 );
@@ -136,7 +137,7 @@ export function RoomScreen({
                         >
                             {Object.entries(GAMES).map(([type, { name }]) => (
                                 <option key={type} value={type}>
-                                    {name}
+                                    {`${name} (${minPlayers}-${maxPlayers} players)`}
                                 </option>
                             ))}
                         </Select>
