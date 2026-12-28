@@ -26,6 +26,7 @@ test('the owner can start the game', async () => {
             onStartGame={onStartGame}
             onAddBot={vi.fn()}
             onRemoveBot={vi.fn()}
+            onSetGameType={vi.fn()}
             onSetRules={vi.fn()}
             onLeave={vi.fn()}
         />,
@@ -43,6 +44,7 @@ test("the owner can't start the game alone", () => {
             onStartGame={vi.fn()}
             onAddBot={vi.fn()}
             onRemoveBot={vi.fn()}
+            onSetGameType={vi.fn()}
             onSetRules={vi.fn()}
             onLeave={vi.fn()}
         />,
@@ -58,6 +60,7 @@ test('a guest waits for the owner', () => {
             onStartGame={vi.fn()}
             onAddBot={vi.fn()}
             onRemoveBot={vi.fn()}
+            onSetGameType={vi.fn()}
             onSetRules={vi.fn()}
             onLeave={vi.fn()}
         />,
@@ -65,4 +68,5 @@ test('a guest waits for the owner', () => {
 
     expect(screen.getByText('waiting for Player A to start the game')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'start game' })).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'game' })).toBeDisabled();
 });

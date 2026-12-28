@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { socket } from '../socket';
 import type { JoinRoomPayload, OnlineState } from '../../shared/socketEvents';
-import type { Move } from '../../shared/games/mauMau/game';
+import type { GameMove, GameRules, GameType } from '../../shared/games/games';
 import type { Result } from '../../shared/result';
-import type { Rules } from '../../shared/games/mauMau/rules';
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'replaced';
 
@@ -62,7 +61,7 @@ export function useOnlineGame() {
         return timeoutEmit((s) => s.emitWithAck('startGame'));
     }
 
-    function makeMove(move: Move) {
+    function makeMove(move: GameMove) {
         return timeoutEmit((s) => s.emitWithAck('move', move));
     }
 
@@ -86,7 +85,11 @@ export function useOnlineGame() {
         return timeoutEmit((s) => s.emitWithAck('removeBot', { botId }));
     }
 
-    function setRules(rules: Rules) {
+    function setGameType(gameType: GameType) {
+        return timeoutEmit((s) => s.emitWithAck('setGameType', { gameType }));
+    }
+
+    function setRules(rules: GameRules) {
         return timeoutEmit((s) => s.emitWithAck('setRules', { rules }));
     }
 
@@ -104,6 +107,7 @@ export function useOnlineGame() {
         leaveRoom,
         addBot,
         removeBot,
+        setGameType,
         setRules,
     };
 }
