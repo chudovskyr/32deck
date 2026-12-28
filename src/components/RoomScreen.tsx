@@ -1,13 +1,13 @@
 import { useOptimistic, useState, useTransition } from 'react';
-import { MAX_PLAYERS, MIN_PLAYERS } from '../../shared/games/mauMau/game';
+import { GAMES, isSameRules, type GameRules, type GameType } from '../../shared/games/games';
 import type { Result } from '../../shared/result';
-import { isSameRules, type Rules } from '../../shared/games/mauMau/rules';
 import type { RoomView } from '../../shared/socketEvents';
 import { useTemporaryHighlight } from '../hooks/useTemporaryHighlight';
 import { Button } from './Button';
 import { Island } from './Island';
 import { MenuScreenLayout } from './MenuScreenLayout';
 import { RulesForm } from './RulesForm';
+import { Select } from './Select';
 import { Tag } from './Tag';
 import styles from './RoomScreen.module.css';
 import { toast } from 'sonner';
@@ -17,7 +17,8 @@ type Props = {
     onStartGame: () => Promise<Result>;
     onAddBot: () => Promise<Result>;
     onRemoveBot: (botId: string) => Promise<Result>;
-    onSetRules: (rules: Rules) => Promise<Result>;
+    onSetGameType: (gameType: GameType) => Promise<Result>;
+    onSetRules: (rules: GameRules) => Promise<Result>;
     onLeave: () => void;
     isLeaving?: boolean;
 };
@@ -27,12 +28,15 @@ export function RoomScreen({
     onStartGame,
     onAddBot,
     onRemoveBot,
+    onSetGameType,
     onSetRules,
     onLeave,
     isLeaving = false,
 }: Props) {
-    const { roomCode, myId, ownerId, rules, players } = room;
+    const { roomCode, myId, ownerId, gameType, rules, players } = room;
+    const { minPlayers, maxPlayers } = GAMES[gameType];
     const [isPending, startTransition] = useTransition();
+    const [optimisticGameType, setOptimisticGameType] = useOptimistic(gameType);
     const [optimisticRules, setOptimisticRules] = useOptimistic(rules);
     const [prevRules, setPrevRules] = useState(rules);
     const [rulesHighlightId, showRulesHighlight] = useTemporaryHighlight(2000);
@@ -68,11 +72,31 @@ export function RoomScreen({
         });
     }
 
-    function handleChange(newRules: Rules) {
+    function handleGameChange(newGameType: GameType) {
+        runAction(() => {
+            setOptimisticGameType(newGameType);
+            return onSetGameType(newGameType);
+        });
+    }
+
+    function handleRulesChange(newRules: GameRules) {
         runAction(() => {
             setOptimisticRules(newRules);
             return onSetRules(newRules);
         });
+    }
+
+    function getRulesForm() {
+        switch (gameType) {
+            case 'mauMau':
+                return (
+                    <RulesForm
+                        rules={optimisticRules}
+                        disabled={!isOwner}
+                        onChange={handleRulesChange}
+                    />
+                );
+        }
     }
 
     return (
@@ -103,6 +127,21 @@ export function RoomScreen({
                         </div>
                     </Island>
 
+                    <Island heading="game">
+                        <Select
+                            aria-label="game"
+                            value={optimisticGameType}
+                            disabled={!isOwner}
+                            onChange={(e) => handleGameChange(e.target.value as GameType)}
+                        >
+                            {Object.entries(GAMES).map(([type, { name }]) => (
+                                <option key={type} value={type}>
+                                    {name}
+                                </option>
+                            ))}
+                        </Select>
+                    </Island>
+
                     <Island
                         heading={
                             <>
@@ -115,11 +154,7 @@ export function RoomScreen({
                             </>
                         }
                     >
-                        <RulesForm
-                            rules={optimisticRules}
-                            disabled={!isOwner}
-                            onChange={handleChange}
-                        />
+                        {getRulesForm()}
                     </Island>
                 </div>
 
@@ -146,14 +181,14 @@ export function RoomScreen({
                                 </li>
                             ))}
                             {/* empty seats to keep the table height */}
-                            {Array.from({ length: MAX_PLAYERS - players.length }, (_, i) => (
+                            {Array.from({ length: maxPlayers - players.length }, (_, i) => (
                                 <li key={`empty-${i}`} className={styles.player} aria-hidden />
                             ))}
                         </ul>
                         {isOwner && (
                             <Button
                                 onClick={() => runAction(onAddBot)}
-                                disabled={isPending || players.length >= MAX_PLAYERS}
+                                disabled={isPending || players.length >= maxPlayers}
                             >
                                 add bot
                             </Button>
@@ -164,7 +199,7 @@ export function RoomScreen({
                         <Button
                             className={styles.startButton}
                             onClick={() => runAction(onStartGame)}
-                            disabled={isPending || players.length < MIN_PLAYERS}
+                            disabled={isPending || players.length < minPlayers}
                         >
                             start game
                         </Button>
