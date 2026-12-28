@@ -1,11 +1,10 @@
 import { z } from 'zod';
 import { RANKS, SUITS } from '../shared/deck.ts';
 import type { Move } from '../shared/games/mauMau/engine.ts';
-import { MAX_DRAW_COUNT, MAX_STARTING_CARDS } from '../shared/games/mauMau/rules.ts';
-import type { SetRulesPayload } from '../shared/socketEvents.ts';
+import { MAX_DRAW_COUNT, MAX_STARTING_CARDS, type Rules } from '../shared/games/mauMau/rules.ts';
 import { playerIdSchema } from './schemas.ts';
 
-export const setRulesSchema = z.toZod<SetRulesPayload>()(
+export const setRulesSchema = z.toZod<{ rules: Rules }>()(
     z.object({
         rules: z
             .object({

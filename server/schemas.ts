@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import { MAX_NAME_LENGTH, ROOM_CODE_LENGTH } from '../shared/constants.ts';
+import { GAMES, type GameType } from '../shared/games/games.ts';
 import type {
     CreateRoomPayload,
     JoinRoomPayload,
     RemoveBotPayload,
+    SetGameTypePayload,
 } from '../shared/socketEvents.ts';
 
 export const tokenSchema = z.uuid();
@@ -24,3 +26,7 @@ export const joinRoomSchema = z.toZod<JoinRoomPayload>()(
 );
 
 export const removeBotSchema = z.toZod<RemoveBotPayload>()(z.object({ botId: playerIdSchema }));
+
+export const setGameTypeSchema = z.toZod<SetGameTypePayload>()(
+    z.object({ gameType: z.enum(Object.keys(GAMES) as GameType[]) }),
+);

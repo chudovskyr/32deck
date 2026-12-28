@@ -70,10 +70,11 @@ const noop = () => {};
 const showError = () => toast.error('some error message');
 
 function room(overrides: Partial<RoomView> = {}) {
-    const roomView = {
+    const roomView: RoomView = {
         roomCode: ROOM_CODE,
         myId: 'me',
         ownerId: 'me',
+        gameType: 'mauMau',
         rules: SLOVAK_RULES,
         players: [ME],
         ...overrides,

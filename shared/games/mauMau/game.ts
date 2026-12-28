@@ -9,6 +9,7 @@ import {
     type RoundView,
 } from './engine.ts';
 import type { Result } from '../../result.ts';
+import type { GameDefinition, Phase } from '../gameDefinition.ts';
 import { SLOVAK_RULES, type Rules } from './rules.ts';
 
 export { type Move, type Pending } from './engine.ts';
@@ -32,8 +33,6 @@ export interface GameState {
     roundNumber: number;
     loser: Loser | null; // kept in case the loser leaves
 }
-
-export type Phase = 'playing' | 'roundOver' | 'gameOver';
 
 export interface PlayerView extends RoundView {
     myName: string;
@@ -253,3 +252,19 @@ export function startNextRound(game: GameState): Result<{ game: GameState }> {
         },
     };
 }
+
+export const mauMau: GameDefinition<GameState, Move, PlayerView, Rules> = {
+    name: 'mau mau',
+    minPlayers: MIN_PLAYERS,
+    maxPlayers: MAX_PLAYERS,
+    defaultRules: SLOVAK_RULES,
+    createGame,
+    startNextRound,
+    removePlayer,
+    makeMove,
+    applyBotMove,
+    applyTimeoutMove,
+    getPhase,
+    getCurrentPlayerId,
+    getPlayerView,
+};

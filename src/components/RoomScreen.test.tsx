@@ -12,6 +12,7 @@ const room: RoomView = {
     roomCode: 'ABC123',
     myId: 'me',
     ownerId: 'me',
+    gameType: 'mauMau',
     rules: SLOVAK_RULES,
     players: [me, otherPlayer],
 };

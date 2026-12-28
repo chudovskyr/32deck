@@ -15,6 +15,7 @@ import {
     removeSeat,
     rejoinSeat,
     returnToRoom,
+    setGameType,
     setOffline,
     setRules,
     startGame,
@@ -22,8 +23,14 @@ import {
     type Room,
     type Seat,
 } from './rooms.ts';
-import { moveSchema, setRulesSchema } from './mauMauSchemas.ts';
-import { createRoomSchema, joinRoomSchema, removeBotSchema, tokenSchema } from './schemas.ts';
+import { GAME_SCHEMAS } from './gameSchemas.ts';
+import {
+    createRoomSchema,
+    joinRoomSchema,
+    removeBotSchema,
+    setGameTypeSchema,
+    tokenSchema,
+} from './schemas.ts';
 import { logger } from './logger.ts';
 
 const port = Number(process.env.PORT ?? 3001);
@@ -176,6 +183,7 @@ io.on('connection', (socket) => {
 
     socket.on('move', (payload, ack) =>
         handleSeatAction(ack, (seat) => {
+            const { moveSchema } = GAME_SCHEMAS[seat.room.gameType];
             const parsed = moveSchema.safeParse(payload);
             if (!parsed.success) {
                 return { ok: false, error: 'Invalid move' };
@@ -206,7 +214,7 @@ io.on('connection', (socket) => {
                 return;
             }
 
-            if (seat.room.game) {
+            if (seat.room.gameState) {
                 setOffline(seat, () => emitState(seat.room));
             } else {
                 removeSeat(seat);
@@ -229,8 +237,19 @@ io.on('connection', (socket) => {
         }),
     );
 
+    socket.on('setGameType', (payload, ack) =>
+        handleSeatAction(ack, (seat) => {
+            const parsed = setGameTypeSchema.safeParse(payload);
+            if (!parsed.success) {
+                return { ok: false, error: 'Invalid game' };
+            }
+            return setGameType(seat, parsed.data.gameType);
+        }),
+    );
+
     socket.on('setRules', (payload, ack) =>
         handleSeatAction(ack, (seat) => {
+            const { setRulesSchema } = GAME_SCHEMAS[seat.room.gameType];
             const parsed = setRulesSchema.safeParse(payload);
             if (!parsed.success) {
                 return { ok: false, error: 'Invalid rules' };

@@ -1,13 +1,12 @@
-import type { Move } from './games/mauMau/engine.ts';
-import type { PlayerView } from './games/mauMau/game.ts';
+import type { GameMove, GameRules, GameType, GameView } from './games/games.ts';
 import type { Result } from './result.ts';
-import type { Rules } from './games/mauMau/rules.ts';
 
 export interface RoomView {
     roomCode: string;
     myId: string;
     ownerId: string;
-    rules: Rules;
+    gameType: GameType;
+    rules: GameRules;
     players: {
         id: string;
         name: string;
@@ -23,7 +22,7 @@ export interface TurnTimer {
 
 export interface OnlineState {
     room: RoomView;
-    game: PlayerView | null;
+    game: GameView | null;
     turnTimer: TurnTimer | null;
 }
 
@@ -41,7 +40,11 @@ export interface RemoveBotPayload {
 }
 
 export interface SetRulesPayload {
-    rules: Rules;
+    rules: GameRules;
+}
+
+export interface SetGameTypePayload {
+    gameType: GameType;
 }
 
 // Socket.IO acknowledgement
@@ -62,11 +65,13 @@ export interface ClientToServerEvents {
 
     startNextRound: (ack: Acknowledgement) => void;
 
-    move: (move: Move, ack: Acknowledgement) => void;
+    move: (move: GameMove, ack: Acknowledgement) => void;
 
     addBot: (ack: Acknowledgement) => void;
 
     removeBot: (payload: RemoveBotPayload, ack: Acknowledgement) => void;
+
+    setGameType: (payload: SetGameTypePayload, ack: Acknowledgement) => void;
 
     setRules: (payload: SetRulesPayload, ack: Acknowledgement) => void;
 }
