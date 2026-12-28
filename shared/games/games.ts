@@ -17,3 +17,7 @@ export const GAMES: Record<
     GameDefinition<GameState, GameMove, GameView, GameRules>
 > = games;
 export const DEFAULT_GAME_TYPE: GameType = 'mauMau';
+
+export function isSameRules(a: GameRules, b: GameRules): boolean {
+    return JSON.stringify(a) === JSON.stringify(b);
+}

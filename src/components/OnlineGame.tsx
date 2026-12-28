@@ -1,13 +1,13 @@
 import { useTransition } from 'react';
 import { toast } from 'sonner';
-import type { Move } from '../../shared/games/mauMau/game';
+import type { GameMove } from '../../shared/games/games';
 import { useOnlineGame } from '../hooks/useOnlineGame';
 import { Background } from './Background';
 import { Button } from './Button';
 import { ConnectionBanner } from './ConnectionBanner';
 import { Island } from './Island';
 import { MenuScreenLayout } from './MenuScreenLayout';
-import { PlayerScreen } from './PlayerScreen';
+import { MauMauScreen } from './MauMauScreen';
 import { RoomScreen } from './RoomScreen';
 import { StartScreen } from './StartScreen';
 
@@ -28,10 +28,11 @@ export function OnlineGame() {
         leaveRoom,
         addBot,
         removeBot,
+        setGameType,
         setRules,
     } = useOnlineGame();
 
-    function handleMove(move: Move) {
+    function handleMove(move: GameMove) {
         startTransition(async () => {
             const result = await makeMove(move);
             if (!result.ok) {
@@ -85,6 +86,7 @@ export function OnlineGame() {
                     onStartGame={startGame}
                     onAddBot={addBot}
                     onRemoveBot={removeBot}
+                    onSetGameType={setGameType}
                     onSetRules={setRules}
                     onLeave={handleLeave}
                     isLeaving={isPending}
@@ -97,20 +99,23 @@ export function OnlineGame() {
             .map((player) => player.id);
         const botIds = room.players.filter((player) => player.isBot).map((player) => player.id);
 
-        return (
-            <PlayerScreen
-                playerView={game}
-                roomCode={room.roomCode}
-                offlinePlayerIds={offlinePlayerIds}
-                botIds={botIds}
-                turnTimer={turnTimer}
-                isPending={isPending}
-                onMove={handleMove}
-                onNextRound={handleNextRound}
-                onPlayAgain={handlePlayAgain}
-                onLeave={handleLeave}
-            />
-        );
+        switch (room.gameType) {
+            case 'mauMau':
+                return (
+                    <MauMauScreen
+                        playerView={game}
+                        roomCode={room.roomCode}
+                        offlinePlayerIds={offlinePlayerIds}
+                        botIds={botIds}
+                        turnTimer={turnTimer}
+                        isPending={isPending}
+                        onMove={handleMove}
+                        onNextRound={handleNextRound}
+                        onPlayAgain={handlePlayAgain}
+                        onLeave={handleLeave}
+                    />
+                );
+        }
     }
 
     if (status === 'replaced') {

@@ -5,7 +5,7 @@ import type { Result } from '../../shared/result';
 import { SLOVAK_RULES } from '../../shared/games/mauMau/rules';
 import type { RoomView, TurnTimer } from '../../shared/socketEvents';
 import { Card as CardView } from '../components/Card';
-import { PlayerScreen } from '../components/PlayerScreen';
+import { MauMauScreen } from '../components/MauMauScreen';
 import { RoomScreen } from '../components/RoomScreen';
 import { StartScreen } from '../components/StartScreen';
 import { toast } from 'sonner';
@@ -85,6 +85,7 @@ function room(overrides: Partial<RoomView> = {}) {
             onStartGame={ok}
             onAddBot={ok}
             onRemoveBot={ok}
+            onSetGameType={ok}
             onSetRules={ok}
             onLeave={noop}
         />
@@ -104,7 +105,7 @@ function game({
     ...overrides
 }: GameOptions = {}) {
     return (
-        <PlayerScreen
+        <MauMauScreen
             playerView={makePlayerView(overrides)}
             roomCode={ROOM_CODE}
             offlinePlayerIds={offlinePlayerIds}

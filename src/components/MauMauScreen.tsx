@@ -12,7 +12,7 @@ import { ButtonBar } from './ButtonBar';
 import { TimerProgress } from './TimerProgress';
 import { WinnerTag } from './WinnerTag';
 import { WavingText } from './WavingText';
-import styles from './PlayerScreen.module.css';
+import styles from './MauMauScreen.module.css';
 
 const SEAT_ANGLES: Record<number, number[]> = {
     1: [270],
@@ -60,7 +60,7 @@ type Props = {
     onLeave?: () => void;
 };
 
-export function PlayerScreen({
+export function MauMauScreen({
     playerView,
     roomCode,
     offlinePlayerIds = [],
