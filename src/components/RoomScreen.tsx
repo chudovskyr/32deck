@@ -128,6 +128,7 @@ export function RoomScreen({
                     </Island>
 
                     <Island
+                        key={gameType}
                         heading={
                             <>
                                 rules
