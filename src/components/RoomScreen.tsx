@@ -57,7 +57,7 @@ export function RoomScreen({
 
     if (!isSameRules(rules, prevRules)) {
         setPrevRules(rules);
-        if (myId === ownerId) {
+        if (isOwner) {
             showRulesHighlight();
         }
     }
@@ -140,11 +140,13 @@ export function RoomScreen({
                             disabled={!isOwner}
                             onChange={(e) => handleGameChange(e.target.value as GameType)}
                         >
-                            {Object.entries(GAMES).map(([type, { name }]) => (
-                                <option key={type} value={type}>
-                                    {`${name} (${minPlayers}-${maxPlayers} players)`}
-                                </option>
-                            ))}
+                            {Object.entries(GAMES).map(
+                                ([gameType, { name, minPlayers, maxPlayers }]) => (
+                                    <option key={gameType} value={gameType}>
+                                        {`${name} (${minPlayers}-${maxPlayers} players)`}
+                                    </option>
+                                ),
+                            )}
                         </Select>
                     </Island>
 
@@ -180,9 +182,7 @@ export function RoomScreen({
                     >
                         <div className={styles.codeRow}>
                             <strong className={styles.code}>{roomCode}</strong>
-                            <Button className={styles.copyButton} onClick={handleCopy}>
-                                copy invite link
-                            </Button>
+                            <Button onClick={handleCopy}>copy invite link</Button>
                         </div>
                     </Island>
 
@@ -215,7 +215,7 @@ export function RoomScreen({
                         {isOwner && (
                             <Button
                                 onClick={() => runAction(onAddBot)}
-                                disabled={isPending || players.length >= maxPlayers}
+                                disabled={players.length >= maxPlayers}
                             >
                                 add bot
                             </Button>
