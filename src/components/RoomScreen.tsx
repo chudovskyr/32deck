@@ -97,6 +97,8 @@ export function RoomScreen({
                         onChange={handleRulesChange}
                     />
                 );
+            default:
+                return <p className={styles.message}>no rules to change</p>;
         }
     }
 
@@ -208,7 +210,7 @@ export function RoomScreen({
                         </Button>
                     ) : (
                         <Island>
-                            <p className={styles.waiting}>
+                            <p className={styles.message}>
                                 waiting for {ownerName} to start the game
                             </p>
                         </Island>
