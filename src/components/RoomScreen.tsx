@@ -38,12 +38,22 @@ export function RoomScreen({
     const [isPending, startTransition] = useTransition();
     const [optimisticGameType, setOptimisticGameType] = useOptimistic(gameType);
     const [optimisticRules, setOptimisticRules] = useOptimistic(rules);
+    const [prevGameType, setPrevGameType] = useState(gameType);
     const [prevRules, setPrevRules] = useState(rules);
+
+    const [gameHighlightId, showGameHighlight] = useTemporaryHighlight(2000);
     const [rulesHighlightId, showRulesHighlight] = useTemporaryHighlight(2000);
     const [copiedHighlightId, showCopiedHighlight] = useTemporaryHighlight(2000);
 
     const isOwner = myId === ownerId;
     const isGameChanging = optimisticGameType !== gameType;
+
+    if (gameType !== prevGameType) {
+        setPrevGameType(gameType);
+        if (isOwner) {
+            showGameHighlight();
+        }
+    }
 
     if (!isSameRules(rules, prevRules)) {
         setPrevRules(rules);
@@ -112,7 +122,18 @@ export function RoomScreen({
         >
             <div className={styles.columns}>
                 <div className={styles.column}>
-                    <Island heading="game">
+                    <Island
+                        heading={
+                            <>
+                                game
+                                {gameHighlightId !== null && (
+                                    <Tag key={gameHighlightId} variant="temporary">
+                                        set!
+                                    </Tag>
+                                )}
+                            </>
+                        }
+                    >
                         <Select
                             aria-label="game"
                             value={optimisticGameType}
