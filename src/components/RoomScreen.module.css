@@ -32,8 +32,17 @@
 @media (width <= 50rem) {
     .columns {
         --menu-gap: var(--space-3);
-        grid-template-columns: min(100%, var(--menu-column-width));
+        grid-template-columns: 100%;
         width: min(100vw - 2 * var(--space-4), var(--menu-column-width));
+    }
+
+    /* ignore the columns, so the room code can go first */
+    .column {
+        display: contents;
+    }
+
+    .column > :has(.code) {
+        order: -1;
     }
 
     .player {

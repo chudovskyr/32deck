@@ -110,24 +110,6 @@ export function RoomScreen({
         >
             <div className={styles.columns}>
                 <div className={styles.column}>
-                    <Island
-                        heading={
-                            <>
-                                room code
-                                {copiedHighlightId !== null && (
-                                    <Tag key={copiedHighlightId} variant="temporary">
-                                        copied!
-                                    </Tag>
-                                )}
-                            </>
-                        }
-                    >
-                        <div className={styles.codeRow}>
-                            <strong className={styles.code}>{roomCode}</strong>
-                            <Button onClick={handleCopy}>copy invite link</Button>
-                        </div>
-                    </Island>
-
                     <Island heading="game">
                         <Select
                             aria-label="game"
@@ -160,6 +142,26 @@ export function RoomScreen({
                 </div>
 
                 <div className={styles.column}>
+                    <Island
+                        heading={
+                            <>
+                                room code
+                                {copiedHighlightId !== null && (
+                                    <Tag key={copiedHighlightId} variant="temporary">
+                                        copied!
+                                    </Tag>
+                                )}
+                            </>
+                        }
+                    >
+                        <div className={styles.codeRow}>
+                            <strong className={styles.code}>{roomCode}</strong>
+                            <Button className={styles.copyButton} onClick={handleCopy}>
+                                copy invite link
+                            </Button>
+                        </div>
+                    </Island>
+
                     <Island heading="players">
                         <ul className={styles.players}>
                             {players.map(({ id, name, isBot }) => (
