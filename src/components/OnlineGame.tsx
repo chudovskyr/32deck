@@ -1,4 +1,4 @@
-import { useTransition } from 'react';
+import { useTransition, type ReactElement } from 'react';
 import { toast } from 'sonner';
 import type { GameMove } from '../../shared/games/games';
 import { useOnlineGame } from '../hooks/useOnlineGame';
@@ -75,7 +75,7 @@ export function OnlineGame() {
         });
     }
 
-    function getScreen() {
+    function getScreen(): ReactElement {
         if (!room) {
             return <StartScreen onCreateRoom={createRoom} onJoinRoom={joinRoom} />;
         }
