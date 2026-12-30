@@ -56,6 +56,19 @@
     justify-content: space-between;
 }
 
+.game select {
+    field-sizing: content;
+    border-color: var(--color-line);
+    background-color: var(--color-bg-dark);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+}
+
+.game select:disabled {
+    appearance: none;
+    color: var(--color-fg);
+}
+
 .code {
     font-size: var(--text-lg);
     letter-spacing: 0.1em;

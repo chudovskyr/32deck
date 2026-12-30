@@ -134,20 +134,22 @@ export function RoomScreen({
                             </>
                         }
                     >
-                        <Select
-                            aria-label="game"
-                            value={optimisticGameType}
-                            disabled={!isOwner}
-                            onChange={(e) => handleGameChange(e.target.value as GameType)}
-                        >
-                            {Object.entries(GAMES).map(
-                                ([gameType, { name, minPlayers, maxPlayers }]) => (
-                                    <option key={gameType} value={gameType}>
-                                        {`${name} (${minPlayers}-${maxPlayers} players)`}
-                                    </option>
-                                ),
-                            )}
-                        </Select>
+                        <div className={styles.game}>
+                            <Select
+                                aria-label="game"
+                                value={optimisticGameType}
+                                disabled={!isOwner}
+                                onChange={(e) => handleGameChange(e.target.value as GameType)}
+                            >
+                                {Object.entries(GAMES).map(
+                                    ([gameType, { name, minPlayers, maxPlayers }]) => (
+                                        <option key={gameType} value={gameType}>
+                                            {`${name} (${minPlayers}-${maxPlayers} players)`}
+                                        </option>
+                                    ),
+                                )}
+                            </Select>
+                        </div>
                     </Island>
 
                     <Island
