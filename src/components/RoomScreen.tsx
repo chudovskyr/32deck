@@ -150,6 +150,14 @@ export function RoomScreen({
                                 )}
                             </Select>
                         </div>
+                        <a
+                            className={styles.addGame}
+                            href="https://github.com/chudovskyr/32deck#adding-a-game"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            add your own game
+                        </a>
                     </Island>
 
                     <Island
