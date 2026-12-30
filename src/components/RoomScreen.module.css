@@ -57,7 +57,7 @@
 }
 
 .game select {
-    field-sizing: content;
+    width: 100%;
     min-height: 2.25rem;
     padding-left: var(--space-3);
     border-color: var(--color-line);
