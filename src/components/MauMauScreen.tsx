@@ -3,6 +3,7 @@ import type { Move, PlayerView } from '../../shared/games/mauMau/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { DrawPile } from './DrawPile';
 import { EffectBadge } from './EffectBadge';
+import { GitHubLink } from './GitHubLink';
 import { Hand } from './Hand';
 import { Opponent } from './Opponent';
 import { useCardSelection } from '../hooks/useCardSelection';
@@ -126,16 +127,19 @@ export function MauMauScreen({
                     {roomCode && <span>room #{roomCode}</span>}
                     <span>round {roundNumber}</span>
                 </p>
-                {onLeave && (
-                    <Button
-                        variant="danger"
-                        className={styles.leave}
-                        onClick={onLeave}
-                        disabled={isPending}
-                    >
-                        leave
-                    </Button>
-                )}
+                <div className={styles.actions}>
+                    <GitHubLink />
+                    {onLeave && (
+                        <Button
+                            variant="danger"
+                            className={styles.leave}
+                            onClick={onLeave}
+                            disabled={isPending}
+                        >
+                            leave
+                        </Button>
+                    )}
+                </div>
             </header>
 
             <div className={styles.table}>

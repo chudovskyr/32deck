@@ -43,6 +43,7 @@
 
     /* controls: buttons, inputs, the effect slot */
     --control-height: 2rem;
+    --header-height: 3rem;
     --border-width: 2px;
     --border-width-thin: 1px; /* small tags and buttons */
     --large-tag-height: 1.625rem;
