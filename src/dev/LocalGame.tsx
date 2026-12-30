@@ -6,8 +6,8 @@ import {
     startNextRound,
     type GameState,
     type Move,
-} from '../../shared/game';
-import { PlayerScreen } from '../components/PlayerScreen';
+} from '../../shared/games/mauMau/game';
+import { MauMauScreen } from '../components/MauMauScreen';
 
 const PLAYERS = [
     { id: 'a', name: 'A' },
@@ -48,7 +48,7 @@ export default function LocalGame() {
     }
 
     return PLAYERS.map(({ id }) => (
-        <PlayerScreen
+        <MauMauScreen
             key={id}
             playerView={getPlayerView(gameState, id)}
             onMove={handleMove}

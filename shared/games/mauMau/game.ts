@@ -1,4 +1,4 @@
-import { SUITS, type Card } from './deck.ts';
+import { SUITS, type Card } from '../../deck.ts';
 import {
     applyMove,
     createRound,
@@ -8,7 +8,8 @@ import {
     type RoundState,
     type RoundView,
 } from './engine.ts';
-import type { Result } from './result.ts';
+import type { Result } from '../../result.ts';
+import type { GameDefinition, Phase } from '../gameDefinition.ts';
 import { SLOVAK_RULES, type Rules } from './rules.ts';
 
 export { type Move, type Pending } from './engine.ts';
@@ -36,6 +37,7 @@ export interface GameState {
 export interface PlayerView extends RoundView {
     myName: string;
     opponents: { id: string; name: string; cardCount: number }[];
+    phase: Phase;
     loser: Loser | null;
     roundNumber: number;
 }
@@ -188,6 +190,17 @@ export function removePlayer(game: GameState, playerId: string): GameState {
     return { ...game, players, round, loser: game.loser ?? findLoser(game.players, round) };
 }
 
+export function getPhase({ loser }: GameState): Phase {
+    if (!loser) {
+        return 'playing';
+    }
+    return loser.isGameLoser ? 'gameOver' : 'roundOver';
+}
+
+export function getCurrentPlayerId({ round }: GameState): string {
+    return round.playersOrder[round.currentPlayerIndex];
+}
+
 export function getPlayerView(game: GameState, playerId: string): PlayerView {
     const { players, round, roundNumber } = game;
 
@@ -204,6 +217,7 @@ export function getPlayerView(game: GameState, playerId: string): PlayerView {
         ...getRoundView(round, playerId),
         myName: players[myIndex].name,
         opponents,
+        phase: getPhase(game),
         loser: game.loser,
         roundNumber,
     };
@@ -238,3 +252,19 @@ export function startNextRound(game: GameState): Result<{ game: GameState }> {
         },
     };
 }
+
+export const mauMau: GameDefinition<GameState, Move, PlayerView, Rules> = {
+    name: 'mau mau',
+    minPlayers: MIN_PLAYERS,
+    maxPlayers: MAX_PLAYERS,
+    defaultRules: SLOVAK_RULES,
+    createGame,
+    startNextRound,
+    removePlayer,
+    makeMove,
+    applyBotMove,
+    applyTimeoutMove,
+    getPhase,
+    getCurrentPlayerId,
+    getPlayerView,
+};

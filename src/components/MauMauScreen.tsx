@@ -1,8 +1,9 @@
 import { useEffect, type CSSProperties } from 'react';
-import { type Move, type PlayerView } from '../../shared/game';
+import type { Move, PlayerView } from '../../shared/games/mauMau/game';
 import type { TurnTimer } from '../../shared/socketEvents';
 import { DrawPile } from './DrawPile';
 import { EffectBadge } from './EffectBadge';
+import { GitHubLink } from './GitHubLink';
 import { Hand } from './Hand';
 import { Opponent } from './Opponent';
 import { useCardSelection } from '../hooks/useCardSelection';
@@ -12,16 +13,7 @@ import { ButtonBar } from './ButtonBar';
 import { TimerProgress } from './TimerProgress';
 import { WinnerTag } from './WinnerTag';
 import { WavingText } from './WavingText';
-import styles from './PlayerScreen.module.css';
-
-type Phase = 'playing' | 'roundOver' | 'gameOver';
-
-function getPhase({ loser }: PlayerView): Phase {
-    if (!loser) {
-        return 'playing';
-    }
-    return loser.isGameLoser ? 'gameOver' : 'roundOver';
-}
+import styles from './MauMauScreen.module.css';
 
 const SEAT_ANGLES: Record<number, number[]> = {
     1: [270],
@@ -69,7 +61,7 @@ type Props = {
     onLeave?: () => void;
 };
 
-export function PlayerScreen({
+export function MauMauScreen({
     playerView,
     roomCode,
     offlinePlayerIds = [],
@@ -93,10 +85,10 @@ export function PlayerScreen({
         playableCardIds,
         canDraw,
         canSkip,
+        phase,
         roundNumber,
     } = playerView;
 
-    const phase = getPhase(playerView);
     const getPlace = (playerId: string) => winnerIds.indexOf(playerId) + 1 || null;
     const myPlace = getPlace(myId);
     const isMyTurn = phase === 'playing' && currentPlayerId === myId;
@@ -135,16 +127,19 @@ export function PlayerScreen({
                     {roomCode && <span>room #{roomCode}</span>}
                     <span>round {roundNumber}</span>
                 </p>
-                {onLeave && (
-                    <Button
-                        variant="danger"
-                        className={styles.leave}
-                        onClick={onLeave}
-                        disabled={isPending}
-                    >
-                        leave
-                    </Button>
-                )}
+                <div className={styles.actions}>
+                    <GitHubLink />
+                    {onLeave && (
+                        <Button
+                            variant="danger"
+                            className={styles.leave}
+                            onClick={onLeave}
+                            disabled={isPending}
+                        >
+                            leave
+                        </Button>
+                    )}
+                </div>
             </header>
 
             <div className={styles.table}>

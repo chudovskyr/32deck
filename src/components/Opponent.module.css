@@ -67,7 +67,7 @@
 }
 
 /* desktop: name and tags on one line, the fan below */
-/* same breakpoints as PlayerScreen.module.css */
+/* same breakpoints as MauMauScreen.module.css */
 @media (width > 59rem) and (height > 46rem) {
     .header {
         position: relative; /* the badge hangs off its right edge */

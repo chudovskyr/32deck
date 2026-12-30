@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { createDeck, SUITS, type Card, type Rank, type Suit } from '../../shared/deck';
-import type { PlayerView } from '../../shared/game';
+import type { PlayerView } from '../../shared/games/mauMau/game';
 import type { Result } from '../../shared/result';
-import { SLOVAK_RULES } from '../../shared/rules';
+import { SLOVAK_RULES } from '../../shared/games/mauMau/rules';
 import type { RoomView, TurnTimer } from '../../shared/socketEvents';
 import { Card as CardView } from '../components/Card';
-import { PlayerScreen } from '../components/PlayerScreen';
+import { MauMauScreen } from '../components/MauMauScreen';
 import { RoomScreen } from '../components/RoomScreen';
 import { StartScreen } from '../components/StartScreen';
 import { toast } from 'sonner';
@@ -40,6 +40,7 @@ function makePlayerView(overrides: Partial<PlayerView> = {}): PlayerView {
         playableCardIds: ['hearts-king', 'acorns-ober', 'bells-9', 'acorns-9'],
         canDraw: true,
         canSkip: false,
+        phase: 'playing',
         loser: null,
         roundNumber: 1,
         ...overrides,
@@ -69,10 +70,11 @@ const noop = () => {};
 const showError = () => toast.error('some error message');
 
 function room(overrides: Partial<RoomView> = {}) {
-    const roomView = {
+    const roomView: RoomView = {
         roomCode: ROOM_CODE,
         myId: 'me',
         ownerId: 'me',
+        gameType: 'mauMau',
         rules: SLOVAK_RULES,
         players: [ME],
         ...overrides,
@@ -83,6 +85,7 @@ function room(overrides: Partial<RoomView> = {}) {
             onStartGame={ok}
             onAddBot={ok}
             onRemoveBot={ok}
+            onSetGameType={ok}
             onSetRules={ok}
             onLeave={noop}
         />
@@ -102,7 +105,7 @@ function game({
     ...overrides
 }: GameOptions = {}) {
     return (
-        <PlayerScreen
+        <MauMauScreen
             playerView={makePlayerView(overrides)}
             roomCode={ROOM_CODE}
             offlinePlayerIds={offlinePlayerIds}
@@ -231,6 +234,7 @@ const STATES: Record<string, ReactNode> = {
             { id: 'b', name: 'Player B', cardCount: 2 },
         ],
         winnerIds: ['me', 'a'],
+        phase: 'roundOver',
         loser: { id: 'b', name: 'Player B', isGameLoser: false },
     }),
 
@@ -242,6 +246,7 @@ const STATES: Record<string, ReactNode> = {
             { id: 'b', name: 'Player B', cardCount: 0 },
         ],
         winnerIds: ['b', 'a'],
+        phase: 'gameOver',
         loser: { id: 'me', name: 'My Name', isGameLoser: true },
     }),
 

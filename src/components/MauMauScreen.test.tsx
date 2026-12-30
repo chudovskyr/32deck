@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
-import type { PlayerView } from '../../shared/game';
-import { SLOVAK_RULES } from '../../shared/rules';
-import { PlayerScreen } from './PlayerScreen';
+import type { PlayerView } from '../../shared/games/mauMau/game';
+import { SLOVAK_RULES } from '../../shared/games/mauMau/rules';
+import { MauMauScreen } from './MauMauScreen';
 
 const playerView: PlayerView = {
     rules: SLOVAK_RULES,
@@ -23,6 +23,7 @@ const playerView: PlayerView = {
     playableCardIds: ['acorns-ober'],
     canDraw: true,
     canSkip: false,
+    phase: 'playing',
     loser: null,
     roundNumber: 1,
 };
@@ -31,7 +32,7 @@ test('playing an ober asks for a suit', async () => {
     const user = userEvent.setup();
     const onMove = vi.fn();
     render(
-        <PlayerScreen
+        <MauMauScreen
             playerView={playerView}
             onMove={onMove}
             onNextRound={vi.fn()}
@@ -54,7 +55,7 @@ test("can't play unplayable card", async () => {
     const user = userEvent.setup();
     const onMove = vi.fn();
     render(
-        <PlayerScreen
+        <MauMauScreen
             playerView={playerView}
             onMove={onMove}
             onNextRound={vi.fn()}
@@ -72,7 +73,7 @@ test('plays two cards at once in order', async () => {
     const user = userEvent.setup();
     const onMove = vi.fn();
     render(
-        <PlayerScreen
+        <MauMauScreen
             playerView={{
                 ...playerView,
                 myHand: [
@@ -101,7 +102,7 @@ test('plays two cards at once in order', async () => {
 
 test("shows no buttons on someone else's turn", () => {
     render(
-        <PlayerScreen
+        <MauMauScreen
             playerView={{
                 ...playerView,
                 currentPlayerId: 'a',

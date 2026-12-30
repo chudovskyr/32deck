@@ -1,19 +1,13 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import {
-    applyBotMove,
-    applyTimeoutMove,
-    createGame,
-    getPlayerView,
-    makeMove,
-    MAX_PLAYERS,
-    MIN_PLAYERS,
-    removePlayer,
-    startNextRound,
+    DEFAULT_GAME_TYPE,
+    GAMES,
+    type GameMove,
+    type GameRules,
     type GameState,
-    type Move,
-} from '../shared/game.ts';
+    type GameType,
+} from '../shared/games.ts';
 import type { Result } from '../shared/result.ts';
-import { SLOVAK_RULES, type Rules } from '../shared/rules.ts';
 import { ROOM_CODE_LENGTH } from '../shared/constants.ts';
 import type { OnlineState } from '../shared/socketEvents.ts';
 import { logger } from './logger.ts';
@@ -35,11 +29,12 @@ export interface Room {
     code: string;
     ownerId: string;
     players: Player[];
-    rules: Rules;
-    game: GameState | null;
+    gameType: GameType;
+    rules: GameRules;
+    gameState: GameState | null;
     turnTimer: {
         timeout: NodeJS.Timeout;
-        game: GameState; // game the timer was started for
+        gameState: GameState; // game the timer was started for to know if the turn has changed
         endsAt: number;
         totalMs: number;
     } | null;
@@ -54,6 +49,10 @@ const OFFLINE_TIMEOUT_MS = 90 * 1000;
 const TURN_TIMEOUT_MS = 25 * 1000;
 const OFFLINE_TURN_TIMEOUT_MS = 6 * 1000;
 const BOT_MOVE_DELAY_MS = 2 * 1000;
+
+function gameOf(room: Room) {
+    return GAMES[room.gameType];
+}
 
 const rooms = new Map<string, Room>();
 const roomCodeByToken = new Map<string, string>();
@@ -98,7 +97,7 @@ export function removeSeat({ room, player }: Seat) {
     const humans = room.players.filter((p) => !p.isBot);
     if (humans.length === 0) {
         // no game, so the next emitState stops the turn timer
-        room.game = null;
+        room.gameState = null;
         room.players.forEach(({ token }) => roomCodeByToken.delete(token));
         rooms.delete(room.code);
         serverLog.info({ roomCode: room.code }, 'room deleted');
@@ -107,16 +106,16 @@ export function removeSeat({ room, player }: Seat) {
     if (room.ownerId === player.id) {
         room.ownerId = humans[0].id;
     }
-    if (room.game) {
-        room.game = removePlayer(room.game, player.id);
-        if (room.game.players.length < MIN_PLAYERS) {
+    if (room.gameState) {
+        room.gameState = gameOf(room).removePlayer(room.gameState, player.id);
+        if (room.players.length < gameOf(room).minPlayers) {
             endGame(room);
         }
     }
 }
 
 function endGame(room: Room) {
-    room.game = null;
+    room.gameState = null;
     room.players
         .filter((player) => player.socketId === null && !player.isBot)
         .forEach((player) => removeSeat({ room, player }));
@@ -141,8 +140,9 @@ export function createRoom(owner: NewPlayer): Result<{ seat: Seat }> {
         code: createRoomCode(),
         ownerId: '',
         players: [],
-        rules: SLOVAK_RULES,
-        game: null,
+        gameType: DEFAULT_GAME_TYPE,
+        rules: GAMES[DEFAULT_GAME_TYPE].defaultRules,
+        gameState: null,
         turnTimer: null,
     };
     rooms.set(room.code, room);
@@ -160,10 +160,10 @@ export function joinRoom(roomCode: string, newPlayer: NewPlayer): Result<{ seat:
     if (!room) {
         return { ok: false, error: 'Room not found' };
     }
-    if (room.game) {
+    if (room.gameState) {
         return { ok: false, error: 'Game already started' };
     }
-    if (room.players.length >= MAX_PLAYERS) {
+    if (room.players.length >= gameOf(room).maxPlayers) {
         return { ok: false, error: 'Room is full' };
     }
 
@@ -174,10 +174,10 @@ export function addBot({ room, player }: Seat): Result {
     if (player.id !== room.ownerId) {
         return { ok: false, error: 'Only the owner can add bots' };
     }
-    if (room.game) {
+    if (room.gameState) {
         return { ok: false, error: 'Game already started' };
     }
-    if (room.players.length >= MAX_PLAYERS) {
+    if (room.players.length >= gameOf(room).maxPlayers) {
         return { ok: false, error: 'Room is full' };
     }
 
@@ -200,7 +200,7 @@ export function removeBot({ room, player }: Seat, botId: string): Result {
     if (player.id !== room.ownerId) {
         return { ok: false, error: 'Only the owner can remove bots' };
     }
-    if (room.game) {
+    if (room.gameState) {
         return { ok: false, error: 'Game already started' };
     }
 
@@ -212,15 +212,31 @@ export function removeBot({ room, player }: Seat, botId: string): Result {
     return { ok: true };
 }
 
-export function setRules({ room, player }: Seat, rules: Rules): Result {
+export function setRules({ room, player }: Seat, rules: GameRules): Result {
     if (player.id !== room.ownerId) {
         return { ok: false, error: 'Only the owner can change the rules' };
     }
-    if (room.game) {
+    if (room.gameState) {
         return { ok: false, error: 'Game already started' };
     }
 
     room.rules = rules;
+    return { ok: true };
+}
+
+export function setGameType({ room, player }: Seat, gameType: GameType): Result {
+    if (player.id !== room.ownerId) {
+        return { ok: false, error: 'Only the owner can change the game' };
+    }
+    if (room.gameState) {
+        return { ok: false, error: 'Game already started' };
+    }
+    if (room.players.length > GAMES[gameType].maxPlayers) {
+        return { ok: false, error: 'Too many players for this game' };
+    }
+
+    room.gameType = gameType;
+    room.rules = GAMES[gameType].defaultRules;
     return { ok: true };
 }
 
@@ -230,6 +246,7 @@ export function getOnlineState(room: Room, player: Player): OnlineState {
             roomCode: room.code,
             ownerId: room.ownerId,
             myId: player.id,
+            gameType: room.gameType,
             rules: room.rules,
             players: room.players.map(({ id, name, socketId, isBot }) => ({
                 id,
@@ -238,7 +255,7 @@ export function getOnlineState(room: Room, player: Player): OnlineState {
                 isBot,
             })),
         },
-        game: room.game ? getPlayerView(room.game, player.id) : null,
+        game: room.gameState ? gameOf(room).getPlayerView(room.gameState, player.id) : null,
         turnTimer: room.turnTimer
             ? { endsInMs: room.turnTimer.endsAt - Date.now(), totalMs: room.turnTimer.totalMs }
             : null,
@@ -249,58 +266,58 @@ export function startGame({ room, player }: Seat): Result {
     if (player.id !== room.ownerId) {
         return { ok: false, error: 'Only the owner can start the game' };
     }
-    if (room.game) {
+    if (room.gameState) {
         return { ok: false, error: 'Game already started' };
     }
 
-    const result = createGame(
+    const result = gameOf(room).createGame(
         room.players.map(({ id, name }) => ({ id, name })),
         room.rules,
     );
     if (!result.ok) {
         return result;
     }
-    room.game = result.game;
+    room.gameState = result.game;
     return { ok: true };
 }
 
 export function returnToRoom({ room }: Seat): Result {
-    if (!room.game) {
+    if (!room.gameState) {
         return { ok: false, error: 'Game not started' };
     }
-    if (!room.game.loser?.isGameLoser) {
+    if (gameOf(room).getPhase(room.gameState) !== 'gameOver') {
         return { ok: false, error: 'Game is not over' };
     }
     endGame(room);
     return { ok: true };
 }
 
-export function playMove({ room, player }: Seat, move: Move): Result {
-    if (!room.game) {
+export function playMove({ room, player }: Seat, move: GameMove): Result {
+    if (!room.gameState) {
         return { ok: false, error: 'Game not started' };
     }
     if (move.playerId !== player.id) {
         return { ok: false, error: 'You can only move for yourself' };
     }
 
-    const result = makeMove(room.game, move);
+    const result = gameOf(room).makeMove(room.gameState, move);
     if (!result.ok) {
         return result;
     }
-    room.game = result.game;
+    room.gameState = result.game;
     return { ok: true };
 }
 
 export function nextRound({ room }: Seat): Result {
-    if (!room.game) {
+    if (!room.gameState) {
         return { ok: false, error: 'Game not started' };
     }
 
-    const result = startNextRound(room.game);
+    const result = gameOf(room).startNextRound(room.gameState);
     if (!result.ok) {
         return result;
     }
-    room.game = result.game;
+    room.gameState = result.game;
     return { ok: true };
 }
 
@@ -347,24 +364,22 @@ function clearRemoveTimer(player: Player) {
 
 // call after every change, starts a new timer when the turn changes
 export function syncTurnTimer(room: Room, onTimeout: () => void) {
-    const { game } = room;
-    if (!game || game.loser) {
+    const { gameState } = room;
+    if (!gameState || gameOf(room).getPhase(gameState) !== 'playing') {
         clearTurnTimer(room);
         return;
     }
 
     // same game object = same turn, e.g. someone only went offline or reconnected
-    const isNewTurn = room.turnTimer?.game !== game;
+    const isNewTurn = room.turnTimer?.gameState !== gameState;
     if (isNewTurn) {
         clearTurnTimer(room);
-        startTurnTimer(room, game, onTimeout); // start timer for the new turn
+        startTurnTimer(room, gameState, onTimeout); // start timer for the new turn
     }
 }
 
-function startTurnTimer(room: Room, game: GameState, onTimeout: () => void) {
-    const { playersOrder, currentPlayerIndex } = game.round;
-
-    const currentPlayerId = playersOrder[currentPlayerIndex];
+function startTurnTimer(room: Room, gameState: GameState, onTimeout: () => void) {
+    const currentPlayerId = gameOf(room).getCurrentPlayerId(gameState);
     const currentPlayer = room.players.find(({ id }) => id === currentPlayerId);
     if (!currentPlayer) {
         throw new Error(`Player ${currentPlayerId} is not in the room`);
@@ -377,12 +392,12 @@ function startTurnTimer(room: Room, game: GameState, onTimeout: () => void) {
     const timeout = setTimeout(() => {
         try {
             const result = isBot
-                ? applyBotMove(game, currentPlayerId)
-                : applyTimeoutMove(game, currentPlayerId);
+                ? gameOf(room).applyBotMove(gameState, currentPlayerId)
+                : gameOf(room).applyTimeoutMove(gameState, currentPlayerId);
             if (!result.ok) {
                 throw new Error(result.error);
             }
-            room.game = result.game;
+            room.gameState = result.game;
             if (!isBot) {
                 serverLog.info(
                     { roomCode: room.code, playerId: currentPlayerId },
@@ -395,7 +410,7 @@ function startTurnTimer(room: Room, game: GameState, onTimeout: () => void) {
         }
     }, totalMs);
 
-    room.turnTimer = { timeout, game, endsAt: Date.now() + totalMs, totalMs };
+    room.turnTimer = { timeout, gameState, endsAt: Date.now() + totalMs, totalMs };
 }
 
 function clearTurnTimer(room: Room) {

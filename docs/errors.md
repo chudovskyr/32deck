@@ -27,7 +27,7 @@ It travels unchanged from the game engine through the server to the client.
 ## Server
 
 - Every request runs inside `handleSafely`. A throw becomes "Server error", so one bug never crashes the server or ends other games.
-- Incoming data is checked with Zod first (`server/schemas.ts`), so malformed data never reaches the game.
+- Incoming data is checked with Zod first (`server/schemas.ts`, `server/gameSchemas.ts`), so malformed data never reaches the game.
 - Every check runs before anything changes. A failure halfway leaves the room as it was.
 
 ## Client

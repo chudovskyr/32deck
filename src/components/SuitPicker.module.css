@@ -15,7 +15,7 @@
     overflow: visible;
 }
 
-/* same breakpoint as PlayerScreen.module.css */
+/* same breakpoint as MauMauScreen.module.css */
 @media (width <= 59rem) or (height <= 46rem) {
     .suit {
         padding-inline: var(--space-3);

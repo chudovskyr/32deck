@@ -21,7 +21,7 @@
 }
 
 /* phones: a big hand scrolls sideways instead of squeezing,
-   same breakpoint as PlayerScreen.module.css */
+   same breakpoint as MauMauScreen.module.css */
 @media (width <= 59rem) or (height <= 46rem) {
     .hand {
         --min-mobile-step: calc(var(--card-width) * 0.4); /* 40% of each card stays visible */

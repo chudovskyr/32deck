@@ -1,13 +1,13 @@
 import { useOptimistic, useState, useTransition } from 'react';
-import { MAX_PLAYERS, MIN_PLAYERS } from '../../shared/game';
+import { GAMES, isSameRules, type GameRules, type GameType } from '../../shared/games';
 import type { Result } from '../../shared/result';
-import { isSameRules, type Rules } from '../../shared/rules';
 import type { RoomView } from '../../shared/socketEvents';
 import { useTemporaryHighlight } from '../hooks/useTemporaryHighlight';
 import { Button } from './Button';
 import { Island } from './Island';
 import { MenuScreenLayout } from './MenuScreenLayout';
 import { RulesForm } from './RulesForm';
+import { Select } from './Select';
 import { Tag } from './Tag';
 import styles from './RoomScreen.module.css';
 import { toast } from 'sonner';
@@ -17,7 +17,8 @@ type Props = {
     onStartGame: () => Promise<Result>;
     onAddBot: () => Promise<Result>;
     onRemoveBot: (botId: string) => Promise<Result>;
-    onSetRules: (rules: Rules) => Promise<Result>;
+    onSetGameType: (gameType: GameType) => Promise<Result>;
+    onSetRules: (rules: GameRules) => Promise<Result>;
     onLeave: () => void;
     isLeaving?: boolean;
 };
@@ -27,22 +28,36 @@ export function RoomScreen({
     onStartGame,
     onAddBot,
     onRemoveBot,
+    onSetGameType,
     onSetRules,
     onLeave,
     isLeaving = false,
 }: Props) {
-    const { roomCode, myId, ownerId, rules, players } = room;
+    const { roomCode, myId, ownerId, gameType, rules, players } = room;
+    const { minPlayers, maxPlayers } = GAMES[gameType];
     const [isPending, startTransition] = useTransition();
+    const [optimisticGameType, setOptimisticGameType] = useOptimistic(gameType);
     const [optimisticRules, setOptimisticRules] = useOptimistic(rules);
+    const [prevGameType, setPrevGameType] = useState(gameType);
     const [prevRules, setPrevRules] = useState(rules);
+
+    const [gameHighlightId, showGameHighlight] = useTemporaryHighlight(2000);
     const [rulesHighlightId, showRulesHighlight] = useTemporaryHighlight(2000);
     const [copiedHighlightId, showCopiedHighlight] = useTemporaryHighlight(2000);
 
     const isOwner = myId === ownerId;
+    const isGameChanging = optimisticGameType !== gameType;
+
+    if (gameType !== prevGameType) {
+        setPrevGameType(gameType);
+        if (isOwner) {
+            showGameHighlight();
+        }
+    }
 
     if (!isSameRules(rules, prevRules)) {
         setPrevRules(rules);
-        if (myId === ownerId) {
+        if (isOwner) {
             showRulesHighlight();
         }
     }
@@ -68,11 +83,33 @@ export function RoomScreen({
         });
     }
 
-    function handleChange(newRules: Rules) {
+    function handleGameChange(newGameType: GameType) {
+        runAction(() => {
+            setOptimisticGameType(newGameType);
+            return onSetGameType(newGameType);
+        });
+    }
+
+    function handleRulesChange(newRules: GameRules) {
         runAction(() => {
             setOptimisticRules(newRules);
             return onSetRules(newRules);
         });
+    }
+
+    function getRulesForm() {
+        switch (gameType) {
+            case 'mauMau':
+                return (
+                    <RulesForm
+                        rules={optimisticRules}
+                        disabled={!isOwner || isGameChanging}
+                        onChange={handleRulesChange}
+                    />
+                );
+            default:
+                return <p className={styles.message}>no rules to change</p>;
+        }
     }
 
     return (
@@ -84,6 +121,62 @@ export function RoomScreen({
             }
         >
             <div className={styles.columns}>
+                <div className={styles.column}>
+                    <Island
+                        heading={
+                            <>
+                                game
+                                {gameHighlightId !== null && (
+                                    <Tag key={gameHighlightId} variant="temporary">
+                                        set!
+                                    </Tag>
+                                )}
+                            </>
+                        }
+                    >
+                        <div className={styles.game}>
+                            <Select
+                                aria-label="game"
+                                value={optimisticGameType}
+                                disabled={!isOwner}
+                                onChange={(e) => handleGameChange(e.target.value as GameType)}
+                            >
+                                {Object.entries(GAMES).map(
+                                    ([gameType, { name, minPlayers, maxPlayers }]) => (
+                                        <option key={gameType} value={gameType}>
+                                            {`${name} (${minPlayers}-${maxPlayers} players)`}
+                                        </option>
+                                    ),
+                                )}
+                            </Select>
+                        </div>
+                        <a
+                            className={styles.addGame}
+                            href="https://github.com/chudovskyr/32deck#adding-a-game"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            add your own game
+                        </a>
+                    </Island>
+
+                    <Island
+                        key={gameType}
+                        heading={
+                            <>
+                                rules
+                                {rulesHighlightId !== null && (
+                                    <Tag key={rulesHighlightId} variant="temporary">
+                                        set!
+                                    </Tag>
+                                )}
+                            </>
+                        }
+                    >
+                        {getRulesForm()}
+                    </Island>
+                </div>
+
                 <div className={styles.column}>
                     <Island
                         heading={
@@ -103,32 +196,11 @@ export function RoomScreen({
                         </div>
                     </Island>
 
-                    <Island
-                        heading={
-                            <>
-                                rules
-                                {rulesHighlightId !== null && (
-                                    <Tag key={rulesHighlightId} variant="temporary">
-                                        set!
-                                    </Tag>
-                                )}
-                            </>
-                        }
-                    >
-                        <RulesForm
-                            rules={optimisticRules}
-                            disabled={!isOwner}
-                            onChange={handleChange}
-                        />
-                    </Island>
-                </div>
-
-                <div className={styles.column}>
                     <Island heading="players">
                         <ul className={styles.players}>
                             {players.map(({ id, name, isBot }) => (
                                 <li key={id} className={styles.player}>
-                                    <span>{name}</span>
+                                    <span className={styles.name}>{name}</span>
                                     {id === myId && <Tag variant="me">me</Tag>}
                                     {id === ownerId && <Tag>owner</Tag>}
                                     {isBot && <Tag variant="bot">bot</Tag>}
@@ -146,14 +218,14 @@ export function RoomScreen({
                                 </li>
                             ))}
                             {/* empty seats to keep the table height */}
-                            {Array.from({ length: MAX_PLAYERS - players.length }, (_, i) => (
+                            {Array.from({ length: maxPlayers - players.length }, (_, i) => (
                                 <li key={`empty-${i}`} className={styles.player} aria-hidden />
                             ))}
                         </ul>
                         {isOwner && (
                             <Button
                                 onClick={() => runAction(onAddBot)}
-                                disabled={isPending || players.length >= MAX_PLAYERS}
+                                disabled={players.length >= maxPlayers}
                             >
                                 add bot
                             </Button>
@@ -164,13 +236,13 @@ export function RoomScreen({
                         <Button
                             className={styles.startButton}
                             onClick={() => runAction(onStartGame)}
-                            disabled={isPending || players.length < MIN_PLAYERS}
+                            disabled={isPending || players.length < minPlayers}
                         >
                             start game
                         </Button>
                     ) : (
                         <Island>
-                            <p className={styles.waiting}>
+                            <p className={styles.message}>
                                 waiting for {ownerName} to start the game
                             </p>
                         </Island>

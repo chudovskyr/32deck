@@ -1,0 +1,42 @@
+.select {
+    min-width: 6rem;
+    min-height: var(--control-height);
+    padding: 0 var(--space-2);
+    border: var(--border-width) solid var(--color-muted);
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    cursor: pointer;
+}
+
+.select:focus-visible {
+    outline: none;
+    border-color: var(--color-fg);
+}
+
+@media (hover: hover) {
+    .select:hover:not(:disabled) {
+        border-color: var(--color-fg);
+        box-shadow: 0 0 0 0.5px var(--color-fg);
+    }
+}
+
+.select:disabled {
+    appearance: none;
+    opacity: 1;
+    border-color: transparent;
+    color: var(--color-muted);
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .select[data-changed='true'] {
+        animation: changed calc(3 * var(--duration-pop)) ease-out;
+    }
+}
+
+@keyframes changed {
+    from {
+        border-color: var(--color-info);
+        scale: 1.05;
+    }
+}

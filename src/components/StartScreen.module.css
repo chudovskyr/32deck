@@ -57,6 +57,12 @@
     padding: var(--space-8);
 }
 
+.github {
+    position: absolute;
+    top: 0;
+    right: var(--space-3);
+}
+
 .card {
     --card-width: clamp(10rem, 22vw, 18rem);
     display: grid;

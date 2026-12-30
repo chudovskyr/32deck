@@ -6,6 +6,7 @@ import type { Result } from '../../shared/result';
 import type { JoinRoomPayload } from '../../shared/socketEvents';
 import { Button } from './Button';
 import { Card } from './Card';
+import { GitHubLink } from './GitHubLink';
 import { Island } from './Island';
 import { Logo } from './Logo';
 import styles from './StartScreen.module.css';
@@ -80,6 +81,8 @@ export function StartScreen({ onJoinRoom, onCreateRoom }: Props) {
 
     return (
         <section className={styles.screen}>
+            <GitHubLink className={styles.github} />
+
             <button
                 type="button"
                 className={styles.card}

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Suit } from '../../shared/deck';
-import type { PlayerView } from '../../shared/game';
+import type { PlayerView } from '../../shared/games/mauMau/game';
 import styles from './EffectBadge.module.css';
 
 type Effect = { text: string; suit?: Suit };

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
-import { SLOVAK_RULES } from '../../shared/rules';
+import { SLOVAK_RULES } from '../../shared/games/mauMau/rules';
 import type { RoomView } from '../../shared/socketEvents';
 import { RoomScreen } from './RoomScreen';
 
@@ -12,6 +12,7 @@ const room: RoomView = {
     roomCode: 'ABC123',
     myId: 'me',
     ownerId: 'me',
+    gameType: 'mauMau',
     rules: SLOVAK_RULES,
     players: [me, otherPlayer],
 };
@@ -25,6 +26,7 @@ test('the owner can start the game', async () => {
             onStartGame={onStartGame}
             onAddBot={vi.fn()}
             onRemoveBot={vi.fn()}
+            onSetGameType={vi.fn()}
             onSetRules={vi.fn()}
             onLeave={vi.fn()}
         />,
@@ -42,6 +44,7 @@ test("the owner can't start the game alone", () => {
             onStartGame={vi.fn()}
             onAddBot={vi.fn()}
             onRemoveBot={vi.fn()}
+            onSetGameType={vi.fn()}
             onSetRules={vi.fn()}
             onLeave={vi.fn()}
         />,
@@ -57,6 +60,7 @@ test('a guest waits for the owner', () => {
             onStartGame={vi.fn()}
             onAddBot={vi.fn()}
             onRemoveBot={vi.fn()}
+            onSetGameType={vi.fn()}
             onSetRules={vi.fn()}
             onLeave={vi.fn()}
         />,
@@ -64,4 +68,5 @@ test('a guest waits for the owner', () => {
 
     expect(screen.getByText('waiting for Player A to start the game')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'start game' })).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'game' })).toBeDisabled();
 });

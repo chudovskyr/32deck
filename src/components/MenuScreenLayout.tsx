@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { GitHubLink } from './GitHubLink';
 import { Logo } from './Logo';
 import styles from './MenuScreenLayout.module.css';
 
@@ -12,7 +13,10 @@ export function MenuScreenLayout({ children, action }: Props) {
         <section className={styles.screen}>
             <header className={styles.header}>
                 <Logo />
-                {action}
+                <div className={styles.actions}>
+                    <GitHubLink />
+                    {action}
+                </div>
             </header>
             <div className={styles.content}>{children}</div>
         </section>

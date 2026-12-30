@@ -1,13 +1,12 @@
-import { useState } from 'react';
 import { RANKS, type Rank } from '../../shared/deck';
+import { isSameRules } from '../../shared/games';
 import {
-    isSameRules,
     MAX_DRAW_COUNT,
     MAX_STARTING_CARDS,
     RULES_PRESETS,
     type Rules,
-} from '../../shared/rules';
-import { useTemporaryHighlight } from '../hooks/useTemporaryHighlight';
+} from '../../shared/games/mauMau/rules';
+import { Select } from './Select';
 import styles from './RulesForm.module.css';
 
 function getPresetName(rules: Rules): string {
@@ -46,30 +45,16 @@ function RuleSelect({
     disabled,
     onChange,
 }: RuleSelectProps) {
-    const [prevValue, setPrevValue] = useState(value);
-    const [highlightId, showHighlight] = useTemporaryHighlight(1000);
-
-    if (value !== prevValue) {
-        setPrevValue(value);
-        showHighlight();
-    }
-
     return (
         <label className={styles.rule}>
             {label}
-            <select
-                className={styles.select}
-                data-changed={highlightId !== null}
-                value={value}
-                disabled={disabled}
-                onChange={(e) => onChange(e.target.value)}
-            >
+            <Select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
                 {options.map((option) => (
                     <option key={option} value={option} disabled={disabledOptions.includes(option)}>
                         {option}
                     </option>
                 ))}
-            </select>
+            </Select>
         </label>
     );
 }
