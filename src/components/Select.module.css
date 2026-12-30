@@ -21,6 +21,7 @@
 }
 
 .select:disabled {
+    appearance: none;
     opacity: 1;
     border-color: transparent;
     color: var(--color-muted);

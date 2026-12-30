@@ -65,7 +65,6 @@
 }
 
 .game select:disabled {
-    appearance: none;
     color: var(--color-fg);
 }
 
