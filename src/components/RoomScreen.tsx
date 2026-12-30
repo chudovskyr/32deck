@@ -192,7 +192,7 @@ export function RoomScreen({
                         <ul className={styles.players}>
                             {players.map(({ id, name, isBot }) => (
                                 <li key={id} className={styles.player}>
-                                    <span>{name}</span>
+                                    <span className={styles.name}>{name}</span>
                                     {id === myId && <Tag variant="me">me</Tag>}
                                     {id === ownerId && <Tag>owner</Tag>}
                                     {isBot && <Tag variant="bot">bot</Tag>}
