@@ -52,10 +52,20 @@ src/      React client
 - **the server holds the only real game state**: it validates every move and sends each player a filtered view: their own hand, opponents' card counts, the draw pile size
 - **players are identified by a token** stored in the browser, not by the socket id, so a reconnect restores the seat
 - **pure engine**: `shared/` is plain functions on plain data, the rules are covered by 120+ unit tests that run without a server or a browser
+- **ready for more games**: the server's room code only knows the `GameDefinition` interface, not the rules of a game ([how to add one](#adding-a-game))
 - **thin socket layer on the client**: the `useOnlineGame` hook owns the socket, components only get state and callbacks
 - **structured logs**: every log line carries its socket id, so you can follow one player's session
 
 More details: [multiplayer](docs/multiplayer.md) (how a move travels, reconnects, leaving, bots, rules) and [errors](docs/errors.md) (when to return an error and when to throw).
+
+## Adding a game
+
+1. **Rules**: write the game in `shared/games/<name>/` and export a `GameDefinition`.
+2. **Register**: add it to `games` in `games.ts`.
+3. **Server checks**: add its Zod schemas to `server/gameSchemas.ts`.
+4. **Frontend**: add a game screen (`OnlineGame.tsx`) and an optional form for custom rules (`RoomScreen.tsx`).
+
+After step 2, TypeScript shows an error everywhere the new game is still missing.
 
 ## Run locally
 
