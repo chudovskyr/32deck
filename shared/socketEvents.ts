@@ -1,4 +1,4 @@
-import type { GameMove, GameRules, GameType, GameView } from './games/games.ts';
+import type { GameMove, GameRules, GameType, GameView } from './games.ts';
 import type { Result } from './result.ts';
 
 export interface RoomView {

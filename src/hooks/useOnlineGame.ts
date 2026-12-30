@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { socket } from '../socket';
 import type { JoinRoomPayload, OnlineState } from '../../shared/socketEvents';
-import type { GameMove, GameRules, GameType } from '../../shared/games/games';
+import type { GameMove, GameRules, GameType } from '../../shared/games';
 import type { Result } from '../../shared/result';
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'replaced';

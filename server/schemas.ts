@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MAX_NAME_LENGTH, ROOM_CODE_LENGTH } from '../shared/constants.ts';
-import { GAMES, type GameType } from '../shared/games/games.ts';
+import { GAMES, type GameType } from '../shared/games.ts';
 import type {
     CreateRoomPayload,
     JoinRoomPayload,

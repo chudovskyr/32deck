@@ -6,7 +6,7 @@ import {
     type GameRules,
     type GameState,
     type GameType,
-} from '../shared/games/games.ts';
+} from '../shared/games.ts';
 import type { Result } from '../shared/result.ts';
 import { ROOM_CODE_LENGTH } from '../shared/constants.ts';
 import type { OnlineState } from '../shared/socketEvents.ts';

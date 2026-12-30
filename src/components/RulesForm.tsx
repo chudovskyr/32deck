@@ -1,5 +1,5 @@
 import { RANKS, type Rank } from '../../shared/deck';
-import { isSameRules } from '../../shared/games/games';
+import { isSameRules } from '../../shared/games';
 import {
     MAX_DRAW_COUNT,
     MAX_STARTING_CARDS,

@@ -61,7 +61,7 @@ More details: [multiplayer](docs/multiplayer.md) (how a move travels, reconnects
 ## Adding a game
 
 1. **Rules**: write the game in `shared/games/<name>/` and export a `GameDefinition`.
-2. **Register**: add it to `games` in `games.ts`.
+2. **Register**: add it to `games` in `shared/games.ts`.
 3. **Server checks**: add its Zod schemas to `server/gameSchemas.ts`.
 4. **Frontend**: add a game screen (`OnlineGame.tsx`) and an optional form for custom rules (`RoomScreen.tsx`).
 

@@ -16,7 +16,8 @@ Other players' cards never leave the server.
 | File                                          | What it does                                   |
 | --------------------------------------------- | ---------------------------------------------- |
 | `shared/`                                     | game rules and event types, used by both sides |
-| `shared/games/`                               | one folder per game, `games.ts` lists them all |
+| `shared/games.ts`                             | the list of all games                          |
+| `shared/games/`                               | one folder per game                            |
 | `server/index.ts`                             | receives events, sends state                   |
 | `server/rooms.ts`                             | rooms and players, no socket code              |
 | `server/schemas.ts`                           | checks incoming data                           |

@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { GameMove, GameType } from '../shared/games/games.ts';
+import type { GameMove, GameType } from '../shared/games.ts';
 import type { SetRulesPayload } from '../shared/socketEvents.ts';
 import * as mauMauGameSchemas from './mauMauSchemas.ts';
 

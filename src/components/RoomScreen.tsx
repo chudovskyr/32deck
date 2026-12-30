@@ -1,5 +1,5 @@
 import { useOptimistic, useState, useTransition } from 'react';
-import { GAMES, isSameRules, type GameRules, type GameType } from '../../shared/games/games';
+import { GAMES, isSameRules, type GameRules, type GameType } from '../../shared/games';
 import type { Result } from '../../shared/result';
 import type { RoomView } from '../../shared/socketEvents';
 import { useTemporaryHighlight } from '../hooks/useTemporaryHighlight';
